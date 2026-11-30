@@ -4,7 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#050505">
-  <title>Menu 3D | Petry</title>
+  <title id="page-title">Menu 3D | Petry</title>
+  <meta name="description" content="Cardápio digital 3D com Realidade Aumentada — Petry, Cabo Frio RJ. Veja cada prato em três dimensões na sua mesa.">
+  <meta property="og:title" content="Petry — Cardápio Digital 3D">
+  <meta property="og:description" content="Cardápio digital 3D com Realidade Aumentada — Petry, Cabo Frio RJ">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://petrytechti.github.io/cardapio-demo/">
+  <meta property="og:image" content="https://petrytechti.github.io/cardapio-demo/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="manifest" href="manifest.json">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -228,6 +235,27 @@
       mask-composite:exclude;
       pointer-events:none; z-index:-1;
     }
+    .cat-icon { font-size:14px; margin-right:6px; display:inline-block; }
+
+    /* ============ FILTROS RÁPIDOS ============ */
+    .filtros-rapidos {
+      display:flex; gap:8px; overflow-x:auto; padding:12px 6% 0;
+      background:var(--bg); border-bottom:1px solid var(--glass-border);
+      scrollbar-width:none;
+    }
+    .filtros-rapidos::-webkit-scrollbar { display:none; }
+    .filtro {
+      font-size:11.5px; padding:7px 14px; border-radius:20px;
+      border:1px solid var(--border); background:transparent;
+      color:var(--muted); cursor:pointer; white-space:nowrap;
+      font-family:'Inter', sans-serif; font-weight:500; transition:all .25s;
+    }
+    .filtro:hover { border-color:var(--gold-dim); color:var(--gold-light); }
+    .filtro.ativo {
+      background:linear-gradient(135deg, var(--gold), var(--gold-dim));
+      color:#040404; border-color:var(--gold);
+      box-shadow:0 6px 16px rgba(197,160,89,0.35);
+    }
 
     /* ============ HERO ============ */
     .hero {
@@ -441,6 +469,9 @@
     .prato-nome {
       font-family:'Playfair Display', serif; font-size:18px; font-weight:700;
       color:var(--text); letter-spacing:0.2px;
+    }
+    .prato-nome mark {
+      background:var(--gold); color:#040404; padding:0 2px; border-radius:2px; font-weight:800;
     }
     .prato-preco {
       font-size:16px; font-weight:800; color:var(--gold-light);
@@ -973,14 +1004,24 @@
   </header>
 
   <nav class="categorias">
-    <button class="cat ativo" data-cat="todos">Todos</button>
-    <button class="cat" data-cat="destaques">Destaques</button>
-    <button class="cat" data-cat="pratos">Pratos</button>
-    <button class="cat" data-cat="lanches">Lanches</button>
-    <button class="cat" data-cat="pizzas">Pizzas</button>
-    <button class="cat" data-cat="sobremesas">Sobremesas</button>
-    <button class="cat" data-cat="bebidas">Bebidas</button>
+    <button class="cat ativo" data-cat="todos"><span class="cat-icon">🍽️</span>Todos</button>
+    <button class="cat" data-cat="destaques"><span class="cat-icon">⭐</span>Destaques</button>
+    <button class="cat" data-cat="pratos"><span class="cat-icon">🍖</span>Pratos</button>
+    <button class="cat" data-cat="lanches"><span class="cat-icon">🍔</span>Lanches</button>
+    <button class="cat" data-cat="pizzas"><span class="cat-icon">🍕</span>Pizzas</button>
+    <button class="cat" data-cat="sobremesas"><span class="cat-icon">🍮</span>Sobremesas</button>
+    <button class="cat" data-cat="bebidas"><span class="cat-icon">🥤</span>Bebidas</button>
   </nav>
+
+  <!-- Filtros rápidos -->
+  <div class="filtros-rapidos">
+    <button class="filtro" data-preco="maximo-30">Até R$ 30</button>
+    <button class="filtro" data-preco="30-60">R$ 30–60</button>
+    <button class="filtro" data-preco="acima-60">Acima de R$ 60</button>
+    <button class="filtro" data-ordenacao="barato">Mais barato</button>
+    <button class="filtro" data-ordenacao="caro">Mais caro</button>
+    <button class="filtro" data-ordenacao="padrao">Padrão</button>
+  </div>
 
   <section class="hero">
     <span class="tag-premium">Cardápio Digital 3D</span>
@@ -1251,6 +1292,7 @@
       const badgeDestaque = (p.tag==="mais-pedido" || p.tag==="novo") ? "<div class='badge-destaque'>"+(p.tag==="mais-pedido"?"Mais pedido":"Novo")+"</div>" : "";
       const tagHtml=p.tag?`<span class="tag ${p.tag}">${tagLabel(p.tag)}</span>`:"";
       const shareText = encodeURIComponent(`${p.nome} — ${p.preco} · ${RESTAURANTE.nome}`);
+      const nomeDestacado = buscaAtual ? p.nome.replace(new RegExp(`(${buscaAtual})`, 'gi'), '<mark>$1</mark>') : p.nome;
       const imgHtml = p.imagem
         ? `<img class="prato-imagem-real" src="${p.imagem}" alt="${p.nome}" loading="lazy" onload="this.classList.add('loaded')">`
         : `<div class="placeholder-3d">🍽️</div>`;
@@ -1258,7 +1300,7 @@
         <div class="prato-img">${badge3d}${badgeDestaque}${dica3d}${imgHtml}</div>
         <div class="prato-info">
           <div class="prato-meta">${tagHtml}</div>
-          <div class="prato-nome">${p.nome}</div>
+          <div class="prato-nome">${nomeDestacado}</div>
           <div class="prato-preco">${p.preco}</div>
           ${p.dimensao?`<div class="prato-dimensao">${p.dimensao}</div>`:""}
           <div class="acoes-prato">
@@ -1280,12 +1322,36 @@
       return card;
     }
 
+    let buscaAtual="";
+    let filtroPreco=""; let ordenacao="";
+
+    function precoNumero(p){ return parseFloat(p.preco.replace("R$","").replace(".","").replace(",",".")); }
+    function passaFiltroPreco(p){
+      if(!filtroPreco) return true;
+      const v=precoNumero(p);
+      if(filtroPreco==="maximo-30") return v<=30;
+      if(filtroPreco==="30-60") return v>30&&v<=60;
+      if(filtroPreco==="acima-60") return v>60;
+      return true;
+    }
+    function ordenarPratos(arr){
+      if(!ordenacao) return arr;
+      return [...arr].sort((a,b)=>{
+        const pa=precoNumero(a), pb=precoNumero(b);
+        if(ordenacao==="barato") return pa-pb;
+        if(ordenacao==="caro") return pb-pa;
+        return 0;
+      });
+    }
     function renderizar(categoria="todos",busca=""){
+      buscaAtual=busca;
       ["destaques","pratos","lanches","pizzas","sobremesas","bebidas"].forEach(id=>{
         const el=document.getElementById("grid-"+id); if(el) el.innerHTML="";
         const s=document.getElementById("secao-"+id); if(s) s.style.display="none";
       });
-      let algo=false; PRATOS.forEach((p,i)=>{
+      let algo=false;
+      const lista=ordenarPratos(PRATOS.filter(p=>passaFiltroPreco(p)));
+      lista.forEach((p,i)=>{
         const mc=(categoria==="todos"||p.cat===categoria);
         const mb=busca===""||p.nome.toLowerCase().includes(busca.toLowerCase());
         if(!mc||!mb) return;
@@ -1554,6 +1620,15 @@
     processarURLInicial();
     cats.forEach(c=>{ c.addEventListener("click",()=>{ cats.forEach(x=>x.classList.remove("ativo")); c.classList.add("ativo"); renderizar(c.dataset.cat,buscaEl.value.trim()); window.scrollTo({top:0,behavior:"smooth"}); }); });
     buscaEl.addEventListener("input",()=>{ const ativo=document.querySelector(".cat.ativo"); renderizar(ativo?ativo.dataset.cat:"todos",buscaEl.value.trim()); });
+    const filtroBtns=document.querySelectorAll(".filtro");
+    filtroBtns.forEach(b=>{ b.addEventListener("click",()=>{
+      filtroBtns.forEach(x=>x.classList.remove("ativo")); b.classList.add("ativo");
+      const ativoCat=document.querySelector(".cat.ativo");
+      if(b.dataset.preco){ filtroPreco=b.dataset.preco; ordenacao=""; }
+      if(b.dataset.ordenacao){ ordenacao=b.dataset.ordenacao; filtroPreco=""; }
+      renderizar(ativoCat?ativoCat.dataset.cat:"todos",buscaEl.value.trim());
+      window.scrollTo({top:0,behavior:"smooth"});
+    }); });
     let ultimoScroll = 0;
     const header = document.querySelector("header");
     window.addEventListener("scroll",()=>{

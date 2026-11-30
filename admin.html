@@ -356,6 +356,18 @@
       <p style="color:var(--muted); font-size:13px; margin-bottom:10px;">Remove tudo que foi salvo neste navegador (localStorage).</p>
       <button class="btn btn-danger" onclick="limparDados()">Limpar localStorage</button>
     </div>
+
+    <!-- Backup / Restaurar -->
+    <div class="section section-backup">
+      <h2>💾 Backup / Restaurar</h2>
+      <p style="color:var(--muted); font-size:13px; margin-bottom:10px;">Exporte ou importe todos os dados do cardápio (pratos, restaurante, configurações) em um arquivo JSON.</p>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <button class="btn btn-outline" onclick="exportarBackup()">Exportar backup (JSON)</button>
+        <button class="btn btn-outline" onclick="document.getElementById('file-backup').click()">Importar backup</button>
+        <input type="file" id="file-backup" accept=".json" style="display:none;">
+      </div>
+      <p style="color:var(--muted); font-size:12px; margin-top:10px;">Útil para trocar de computador ou fazer backup antes de mudanças grandes.</p>
+    </div>
   </main>
 
   <footer>
@@ -455,9 +467,11 @@
       if(tag===null) return;
       const glb = prompt("Arquivo .glb:", p.glb);
       if(glb===null) return;
+      const imagem = prompt("URL da foto do prato (deixe vazio para usar placeholder):", p.imagem||"");
+      if(imagem===null) return;
       const has3d = confirm("Este prato tem modelo 3D/AR?");
       const idx = pratosAdmin.findIndex(x=>x.id===id);
-      pratosAdmin[idx] = { id, nome, preco, cat:cat.trim()||p.cat, tag:tag.trim()||"", has3d, glb:glb.trim()||"", descricao:desc||"", dimensao:dim||"", imagem:p.imagem };
+      pratosAdmin[idx] = { id, nome, preco, cat:cat.trim()||p.cat, tag:tag.trim()||"", has3d, glb:glb.trim()||"", descricao:desc||"", dimensao:dim||"", imagem:imagem.trim()||"" };
       renderTabelaPratos();
       mostrarToast("Prato editado (salve para persistir)");
     }
@@ -500,6 +514,36 @@
       if(!confirm("Tem certeza que deseja limpar todos os dados salvos?")) return;
       localStorage.removeItem(CHAVE);
       location.reload();
+    }
+    function exportarBackup(){
+      const dados = carregarDados();
+      const blob = new Blob([JSON.stringify(dados, null, 2)], {type: "application/json"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "backup-cardapio-petry.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      mostrarToast("Backup exportado");
+    }
+    function importarBackup(){
+      const f = document.getElementById("file-backup").files[0];
+      if(!f){ mostrarToast("Selecione um arquivo JSON"); return; }
+      const reader = new FileReader();
+      reader.onload = (e)=>{
+        try{
+          const dados = JSON.parse(e.target.result);
+          if(!dados.pratos || !dados.nome){ throw new Error("Arquivo inválido"); }
+          salvarDadosLocal(dados);
+          carregarPratos();
+          renderTabelaPratos();
+          preencherFormulario();
+          mostrarToast("Backup importado com sucesso");
+        }catch(err){
+          mostrarToast("Erro ao importar: "+err.message);
+        }
+      };
+      reader.readAsText(f);
     }
 
     // Link dinâmico + QR Code
