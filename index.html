@@ -175,9 +175,15 @@
       animation:carrinhoPulse 2s ease-in-out infinite;
     }
     .carrinho-contador.vazio { animation:none; opacity:0.5; }
+    .carrinho-contador.add-anim { animation:none; animation:carrinhoBounce 0.5s ease; }
     @keyframes carrinhoPulse {
       0%,100% { transform:scale(1); box-shadow:0 0 0 rgba(197,160,89,0); }
       50% { transform:scale(1.15); box-shadow:0 0 0 6px rgba(197,160,89,0.4); }
+    }
+    @keyframes carrinhoBounce {
+      0% { transform:scale(1); }
+      50% { transform:scale(1.4); }
+      100% { transform:scale(1); }
     }
     /* Busca */
     .busca { max-width:250px; flex-shrink:0; }
@@ -394,6 +400,14 @@
       font-family:'Playfair Display', serif; font-size:10px; font-weight:800;
       padding:5px 12px; border-radius:9px; letter-spacing:1.5px;
       text-transform:uppercase; box-shadow:0 6px 16px rgba(197,160,89,0.35);
+      z-index:2;
+    }
+    .badge-sem3d {
+      position:absolute; top:14px; right:14px;
+      background:rgba(138,138,130,0.15); color:var(--muted);
+      font-family:'Playfair Display', serif; font-size:10px; font-weight:800;
+      padding:5px 12px; border-radius:9px; letter-spacing:1.5px;
+      text-transform:uppercase; border:1px solid var(--border);
       z-index:2;
     }
     .badge-destaque {
@@ -742,6 +756,20 @@
     }
     .btn-finalizar:hover { transform:translateY(-3px); box-shadow:0 0 45px rgba(197,160,89,0.55); }
     .btn-finalizar:disabled { opacity:.55; cursor:not-allowed; box-shadow:none; }
+    .obs-input {
+      margin-top:14px;
+    }
+    .obs-input label {
+      display:block; font-size:12px; color:var(--muted); margin-bottom:7px; font-weight:600; letter-spacing:0.5px;
+    }
+    .obs-input textarea {
+      width:100%; padding:12px 16px; border-radius:12px;
+      border:1px solid var(--border); background:#000; color:var(--text);
+      font-size:14px; font-family:'Inter', sans-serif; resize:vertical;
+    }
+    .obs-input textarea:focus {
+      border-color:var(--gold); outline:none;
+    }
     .btn-limpar {
       width:100%; background:transparent; border:1px solid var(--border);
       color:var(--muted); padding:12px; border-radius:12px;
@@ -749,6 +777,41 @@
       font-family:'Inter', sans-serif; transition:all .25s;
     }
     .btn-limpar:hover { border-color:var(--gold); color:var(--gold); }
+    /* ============ TELA DE CONFIRMAÇÃO ============ */
+    #confirmacao-overlay {
+      display:none; position:fixed; inset:0; z-index:900;
+      background:rgba(5,5,5,0.85); backdrop-filter:blur(8px);
+      align-items:center; justify-content:center;
+    }
+    .confirmacao-card {
+      background:var(--surface); border:1px solid var(--glass-border);
+      border-radius:24px; padding:40px 32px; text-align:center;
+      max-width:400px; width:90vw; box-shadow:var(--shadow);
+      animation:confirmaUp 0.4s ease;
+    }
+    .confirmacao-icone {
+      font-size:56px; color:var(--success); margin-bottom:16px;
+      display:block;
+    }
+    .confirmacao-card h2 {
+      font-family:'Playfair Display', serif; font-size:24px;
+      color:var(--text); margin-bottom:12px;
+    }
+    .confirmacao-card p {
+      color:var(--muted); font-size:14px; margin-bottom:24px;
+    }
+    .btn-ok {
+      width:100%; background:linear-gradient(135deg, var(--gold), var(--gold-dim));
+      color:#040404; border:0; padding:14px; border-radius:14px;
+      font-weight:800; font-size:15px; font-family:'Inter', sans-serif;
+      transition:all .25s; box-shadow:var(--glow);
+    }
+    .btn-ok:hover { transform:translateY(-2px); box-shadow:0 0 35px rgba(197,160,89,0.55); }
+    @keyframes confirmaUp {
+      from { opacity:0; transform:translateY(20px); }
+      to { opacity:1; transform:translateY(0); }
+    }
+
     #modal-detalhes {
       display:none; position:fixed; inset:0; z-index:800;
       background:rgba(5,5,5,0.8); backdrop-filter:blur(6px);
@@ -1043,6 +1106,16 @@
     </div>
   </div>
 
+  <!-- Tela de confirmação -->
+  <div id="confirmacao-overlay">
+    <div class="confirmacao-card">
+      <div class="confirmacao-icone">✓</div>
+      <h2 id="confirmacao-titulo">Pedido enviado!</h2>
+      <p id="confirmacao-texto">Resumo copiado para a área de transferência.</p>
+      <button class="btn btn-ok" id="btn-ok-confirmacao">Ok, voltar ao cardápio</button>
+    </div>
+  </div>
+
   <!-- Carrinho lateral -->
   <div id="carrinho-overlay" onclick="fecharCarrinho()"></div>
   <div id="carrinho-lateral">
@@ -1060,6 +1133,10 @@
       <div class="mesa-input">
         <label>Número da mesa</label>
         <input type="number" id="carrinho-input-mesa" min="1" placeholder="Ex: 4">
+      </div>
+      <div class="obs-input">
+        <label>Observações (opcional)</label>
+        <textarea id="carrinho-obs" rows="2" placeholder="Ex: sem cebola, ponto ao molho…"></textarea>
       </div>
       <button class="btn-finalizar" id="btn-finalizar" disabled>Resumo do Pedido</button>
       <button class="btn-limpar" id="btn-limpar-carrinho" type="button">Limpar carrinho</button>
@@ -1169,7 +1246,7 @@
       const card=document.createElement("article");
       card.className="prato-card";
       card.style.animationDelay=(Math.random()*0.15)+"s";
-      const badge3d=p.has3d?"<div class='badge-3d'>3D</div>":"";
+      const badge3d=p.has3d?"<div class='badge-3d'>3D</div>":(!p.imagem?"<div class='badge-sem3d'>Sem 3D</div>":"");
       const dica3d=p.has3d?"<div class='dica-3d'>🔍 Girar 360°</div>":"";
       const badgeDestaque = (p.tag==="mais-pedido" || p.tag==="novo") ? "<div class='badge-destaque'>"+(p.tag==="mais-pedido"?"Mais pedido":"Novo")+"</div>" : "";
       const tagHtml=p.tag?`<span class="tag ${p.tag}">${tagLabel(p.tag)}</span>`:"";
@@ -1290,6 +1367,11 @@
       const totalItens = carrinho.reduce((s,i)=>s+i.qtd,0);
       contadorCarrinho.textContent=totalItens;
       contadorCarrinho.classList.toggle("vazio", totalItens===0);
+      if(totalItens>0){
+        contadorCarrinho.classList.remove("pulse");
+        void contadorCarrinho.offsetHeight; // reflow
+        contadorCarrinho.classList.add("pulse");
+      }
       conteudoCarrinho.innerHTML="";
       if(carrinho.length===0){
         conteudoCarrinho.innerHTML=`<div class="carrinho-vazio"><p>Seu carrinho está vazio</p><p style="font-size:12px;">Adicione pratos para começar seu pedido</p></div>`;
@@ -1414,14 +1496,22 @@
     btnFinalizar.addEventListener("click",()=>{
       if(carrinho.length===0) return;
       if(!mesaSelecionada){ mostrarToast("Informe o número da mesa"); inputMesa.focus(); return; }
+      const obs=document.getElementById("carrinho-obs").value.trim();
       let resumo=`Resumo do pedido — ${RESTAURANTE.nome}\nMesa: ${mesaSelecionada}\n\nItens:\n`;
       let total=0; carrinho.forEach((item,i)=>{ const subt=item.precoNumero*item.qtd; total+=subt; resumo+=`${i+1}. ${item.nome} x${item.qtd} — ${formatarPreco(subt)}\n`; });
+      if(obs) resumo+=`\nObservações: ${obs}\n`;
       resumo+=`\nTotal: ${formatarPreco(total)}\n\nEnviado pelo cardápio 3D.`;
       navigator.clipboard.writeText(resumo).then(()=>{
-        mostrarToast("Resumo copiado. Envie ao restaurante por onde preferir.");
+        document.getElementById("confirmacao-texto").textContent="Resumo copiado. Envie ao restaurante por onde preferir.";
+        document.getElementById("confirmacao-overlay").style.display="flex";
       }).catch(()=>{
-        mostrarToast("Não foi possível copiar o resumo");
+        document.getElementById("confirmacao-texto").textContent="Resumo pronto. Copie e envie ao restaurante.";
+        document.getElementById("confirmacao-overlay").style.display="flex";
       });
+    });
+    document.getElementById("btn-ok-confirmacao").addEventListener("click",()=>{
+      document.getElementById("confirmacao-overlay").style.display="none";
+      fecharCarrinho();
     });
     btnAddCarrinho.addEventListener("click",()=>{ if(!pratoSelecionado) return; const qtd=parseInt(modalQtd.value,10)||1; adicionarAoCarrinho(pratoSelecionado,qtd); });
     document.getElementById("btn-limpar-carrinho").addEventListener("click",()=>{
