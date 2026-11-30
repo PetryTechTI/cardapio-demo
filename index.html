@@ -81,8 +81,16 @@
       font-size:21px; font-weight:800;
       letter-spacing:4px; color:var(--text);
       filter:drop-shadow(0 0 12px rgba(197,160,89,0.35));
+      transition:all .35s ease;
     }
     .logo span { color:var(--gold); }
+    .header-compacto .logo { font-size:16px; letter-spacing:2px; }
+    .header-compacto { padding:10px 6% !important; }
+    .header-compacto .contato-topo { font-size:11px; }
+    .header-compacto .contato-topo a { font-size:11px; }
+    .header-compacto .mesa { font-size:11px; padding:4px 12px; }
+    .header-compacto .busca input { padding:8px 14px; font-size:12px; }
+    .header-compacto .carrinho-header { padding:6px 12px; font-size:11px; }
     .contato-topo {
       display:flex; gap:10px; align-items:center;
       font-size:12px; color:var(--gold-light);
@@ -1306,7 +1314,20 @@
     processarURLInicial();
     cats.forEach(c=>{ c.addEventListener("click",()=>{ cats.forEach(x=>x.classList.remove("ativo")); c.classList.add("ativo"); renderizar(c.dataset.cat,buscaEl.value.trim()); window.scrollTo({top:0,behavior:"smooth"}); }); });
     buscaEl.addEventListener("input",()=>{ const ativo=document.querySelector(".cat.ativo"); renderizar(ativo?ativo.dataset.cat:"todos",buscaEl.value.trim()); });
-    window.addEventListener("scroll",()=>{ if(window.scrollY>300) btnTopo.classList.add("visivel"); else btnTopo.classList.remove("visivel"); });
+    let ultimoScroll = 0;
+    const header = document.querySelector("header");
+    window.addEventListener("scroll",()=>{
+      const scrolled = window.scrollY;
+      if(scrolled>300) btnTopo.classList.add("visivel"); else btnTopo.classList.remove("visivel");
+      if(header){
+        if(scrolled>60){
+          header.classList.add("header-compacto");
+        } else {
+          header.classList.remove("header-compacto");
+        }
+      }
+      ultimoScroll=scrolled;
+    },{passive:true});
     btnTopo.addEventListener("click",()=>{ window.scrollTo({top:0,behavior:"smooth"}); });
     setTimeout(()=>{ entrada.classList.add("saida"); setTimeout(()=>{ entrada.style.display="none"; },700); },900);
   </script>
