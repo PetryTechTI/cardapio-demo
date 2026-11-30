@@ -1325,7 +1325,6 @@
     inputMesa.addEventListener("input",()=>{ mesaSelecionada=inputMesa.value.trim(); try{ localStorage.setItem("petry3d_mesa",mesaSelecionada);}catch(e){}; atualizarCarrinho(); sincronizarMesaHeader(); });
 
     /* ============ MESA NO HEADER ============ */
-    const mesaEl=document.getElementById("mesa");
     const mesaTexto=document.getElementById("mesa-texto");
     const mesaInputInline=document.getElementById("mesa-input-inline");
     const mesaInputNumero=document.getElementById("mesa-input-numero");
