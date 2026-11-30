@@ -1190,6 +1190,8 @@
         const m = localStorage.getItem("petry3d_mesa");
         if(m){ mesaSelecionada = m; inputMesa.value = m; }
       }catch(e){}
+      // Sincroniza UI da mesa (botão habilitado e texto) ao carregar
+      atualizarCarrinho();
     }
     function salvarCarrinho(){
       try{ localStorage.setItem(CHAVE_CARRINHO, JSON.stringify(carrinho)); }catch(e){}
