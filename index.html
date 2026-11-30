@@ -13,12 +13,14 @@
   <meta property="og:image" content="https://petrytechti.github.io/cardapio-demo/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="manifest" href="manifest.json">
+  <link rel="preload" href="prato.glb" as="fetch" crossorigin="anonymous">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Petry Menu 3D">
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://ajax.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
     /* ============ DESIGN SYSTEM PREMIUM ============ */
@@ -36,6 +38,7 @@
       --muted:#8a8a82;
       --border:#1f1f1f;
       --success:#4ade80;
+      --error:#ff6b6b;
       --shadow:0 20px 40px rgba(0,0,0,0.6);
       --radius:20px;
       --glow:0 0 30px rgba(197,160,89,0.35);
@@ -182,6 +185,13 @@
       animation:carrinhoPulse 2s ease-in-out infinite;
     }
     .carrinho-contador.vazio { animation:none; opacity:0.5; }
+    .btn-historico {
+      background:var(--surface-2); border:1px solid var(--border);
+      color:var(--text); padding:7px 12px; border-radius:30px;
+      font-size:12px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:6px;
+      transition:all .25s;
+    }
+    .btn-historico:hover { border-color:var(--gold); color:var(--gold); background:rgba(197,160,89,0.1); }
     .carrinho-contador.add-anim { animation:none; animation:carrinhoBounce 0.5s ease; }
     @keyframes carrinhoPulse {
       0%,100% { transform:scale(1); box-shadow:0 0 0 rgba(197,160,89,0); }
@@ -762,6 +772,7 @@
       background:linear-gradient(to top, var(--surface-2), transparent);
     }
     .resumo-linha { display:flex; justify-content:space-between; font-size:13px; color:var(--muted); margin-bottom:7px; }
+    .resumo-linha.desconto-linha { color:var(--success); font-weight:700; }
     .resumo-total {
       font-size:19px; font-weight:800; color:var(--text);
       margin-top:14px; padding-top:14px; border-top:1px solid var(--glass-border);
@@ -801,6 +812,30 @@
     .obs-input textarea:focus {
       border-color:var(--gold); outline:none;
     }
+    .cupom-input {
+      margin-top:14px;
+    }
+    .cupom-input label {
+      display:block; font-size:12px; color:var(--muted); margin-bottom:7px; font-weight:600; letter-spacing:0.5px;
+    }
+    .cupom-row {
+      display:flex; gap:8px;
+    }
+    .cupom-row input {
+      flex:1; padding:11px 16px; border-radius:12px;
+      border:1px solid var(--border); background:#000; color:var(--text);
+      font-size:14px; font-family:'Inter', sans-serif;
+    }
+    .cupom-row input:focus {
+      border-color:var(--gold); outline:none;
+    }
+    .btn-cupom {
+      padding:11px 18px; border-radius:12px;
+      background:linear-gradient(135deg, var(--gold), var(--gold-dim));
+      color:#040404; font-weight:800; font-size:12px;
+      box-shadow:var(--glow-weak); transition:all .25s;
+    }
+    .btn-cupom:hover { box-shadow:var(--glow); transform:translateY(-1px); }
     .btn-limpar {
       width:100%; background:transparent; border:1px solid var(--border);
       color:var(--muted); padding:12px; border-radius:12px;
@@ -808,6 +843,22 @@
       font-family:'Inter', sans-serif; transition:all .25s;
     }
     .btn-limpar:hover { border-color:var(--gold); color:var(--gold); }
+
+    /* Histórico */
+    #historico-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.6); backdrop-filter:blur(4px); z-index:45; display:none; }
+    #historico-panel { position:fixed; inset:auto; top:10vh; left:50%; transform:translateX(-50%); width:min(92vw,420px); max-height:82vh; background:var(--surface-2); border:1px solid var(--glass-border); border-radius:var(--radius); z-index:46; display:none; flex-direction:column; overflow:hidden; box-shadow:var(--shadow); }
+    #historico-panel.shown, #historico-overlay.shown { display:block; }
+    .historico-header { display:flex; align-items:center; justify-content:space-between; padding:16px 20px; border-bottom:1px solid var(--glass-border); }
+    .historico-titulo { font-family:'Playfair Display', serif; font-size:18px; color:var(--gold); font-weight:700; letter-spacing:0.5px; }
+    .btn-fechar-historico { background:transparent; border:none; color:var(--text); font-size:20px; cursor:pointer; line-height:1; padding:2px 8px; border-radius:8px; }
+    .btn-fechar-historico:hover { color:var(--gold); }
+    .historico-lista { padding:14px 16px; overflow-y:auto; }
+    .historico-vazio { text-align:center; color:var(--muted); padding:26px 8px; }
+    .historico-item { border-bottom:1px solid var(--glass-border); padding:12px 0; display:flex; flex-direction:column; gap:6px; }
+    .historico-item:last-child { border-bottom:none; }
+    .historico-meta { display:flex; justify-content:space-between; font-size:11px; color:var(--muted); }
+    .historico-itens { font-size:12px; color:var(--text); }
+    .historico-total { font-size:14px; font-weight:800; color:var(--gold); margin-top:4px; }
     /* ============ TELA DE CONFIRMAÇÃO ============ */
     #confirmacao-overlay {
       display:none; position:fixed; inset:0; z-index:900;
@@ -1001,6 +1052,7 @@
     <div class="carrinho-header" id="carrinho-header" title="Carrinho">
       🛒 Carrinho <span class="carrinho-contador" id="carrinho-contador">0</span>
     </div>
+    <button class="btn-historico" id="btn-historico" title="Meus pedidos">🧾 Histórico</button>
   </header>
 
   <nav class="categorias">
@@ -1169,6 +1221,7 @@
     </div>
     <div class="carrinho-resumo">
       <div class="resumo-linha"><span>Subtotal</span><span id="carrinho-subtotal">R$ 0,00</span></div>
+      <div class="resumo-linha desconto-linha"><span>Desconto</span><span id="carrinho-desconto">- R$ 0,00</span></div>
       <div class="resumo-linha"><span>Mesa</span><span id="carrinho-mesa">-</span></div>
       <div class="resumo-total" id="carrinho-total">Total: R$ 0,00</div>
       <div class="mesa-input">
@@ -1179,9 +1232,30 @@
         <label>Observações (opcional)</label>
         <textarea id="carrinho-obs" rows="2" placeholder="Ex: sem cebola, ponto ao molho…"></textarea>
       </div>
+      <div class="cupom-input">
+        <label>Cupom de desconto</label>
+        <div class="cupom-row">
+          <input type="text" id="carrinho-cupom" placeholder="Ex: PRIMEIRA10" maxlength="20">
+          <button class="btn-cupom" id="btn-aplicar-cupom">Aplicar</button>
+        </div>
+        <span id="cupom-mensagem" style="font-size:11px; color:var(--success); margin-top:6px; display:block;"></span>
+      </div>
       <button class="btn-finalizar" id="btn-finalizar" disabled>Resumo do Pedido</button>
       <button class="btn-limpar" id="btn-limpar-carrinho" type="button">Limpar carrinho</button>
     </div>
+  </div>
+
+  <!-- Histórico de pedidos -->
+  <div id="historico-overlay" onclick="fecharHistorico()"></div>
+  <div id="historico-panel">
+    <div class="historico-header">
+      <div class="historico-titulo">Meus Pedidos</div>
+      <button class="btn-fechar-historico" id="btn-fechar-historico">✕</button>
+    </div>
+    <div class="historico-lista" id="historico-lista">
+      <div class="historico-vazio"><p>Nenhum pedido ainda</p><p style="font-size:12px; color:var(--muted);">Seus pedidos concluídos aparecem aqui.</p></div>
+    </div>
+    <button class="btn-limpar" id="btn-limpar-historico" type="button" style="margin-top:14px;">Limpar histórico</button>
   </div>
 
   <!-- Toast -->
@@ -1215,9 +1289,12 @@
     let pratoSelecionado = null;
     let carrinho = [];
     let mesaSelecionada = "";
+    let cupomAplicado = null; // { codigo, tipo, valor } tipo: "percentual" | "fixo"
 
     const CHAVE_ADMIN = "petry3d_admin";
     const CHAVE_CARRINHO = "petry3d_carrinho";
+    const CHAVE_PEDIDOS = "petry3d_pedidos";
+    let PEDIDOS = [];
 
     /* ============ DOM ============ */
     const nomeEl=document.getElementById("nome-restaurante"), descEl=document.getElementById("desc-restaurante");
@@ -1235,6 +1312,16 @@
     const subtotalEl=document.getElementById("carrinho-subtotal"); const totalEl=document.getElementById("carrinho-total");
     const mesaCarrinhoEl=document.getElementById("carrinho-mesa"); const inputMesa=document.getElementById("carrinho-input-mesa");
     const btnFinalizar=document.getElementById("btn-finalizar");
+    const btnAplicarCupom=document.getElementById("btn-aplicar-cupom");
+    const cupomInput=document.getElementById("carrinho-cupom");
+    const cupomMsg=document.getElementById("cupom-mensagem");
+    const carrinhoDescontoEl=document.getElementById("carrinho-desconto");
+    const btnHistorico=document.getElementById("btn-historico");
+    const historicoOverlay=document.getElementById("historico-overlay");
+    const historicoPanel=document.getElementById("historico-panel");
+    const historicoLista=document.getElementById("historico-lista");
+    const btnFecharHistorico=document.getElementById("btn-fechar-historico");
+    const btnLimparHistorico=document.getElementById("btn-limpar-historico");
     const modal=document.getElementById("modal-detalhes"); const btnFecharModal=document.getElementById("fechar-modal");
     const btnFecharModalTexto=document.getElementById("btn-fechar-modal-texto"); const btnAddCarrinho=document.getElementById("btn-add-carrinho");
     const modalNome=document.getElementById("modal-nome"); const modalPreco=document.getElementById("modal-preco");
@@ -1294,7 +1381,7 @@
       const shareText = encodeURIComponent(`${p.nome} — ${p.preco} · ${RESTAURANTE.nome}`);
       const nomeDestacado = buscaAtual ? p.nome.replace(new RegExp(`(${buscaAtual})`, 'gi'), '<mark>$1</mark>') : p.nome;
       const imgHtml = p.imagem
-        ? `<img class="prato-imagem-real" src="${p.imagem}" alt="${p.nome}" loading="lazy" onload="this.classList.add('loaded')">`
+        ? `<img class="prato-imagem-real" src="${p.imagem}" alt="${p.nome}" loading="lazy" decoding="async" onload="this.classList.add('loaded')">`
         : `<div class="placeholder-3d">🍽️</div>`;
       card.innerHTML=`
         <div class="prato-img">${badge3d}${badgeDestaque}${dica3d}${imgHtml}</div>
@@ -1423,11 +1510,17 @@
         const m = localStorage.getItem("petry3d_mesa");
         if(m){ mesaSelecionada = m; inputMesa.value = m; }
       }catch(e){}
+      // restaura cupom aplicado
+      try{
+        const c = localStorage.getItem("petry3d_cupom");
+        if(c) cupomAplicado = JSON.parse(c);
+      }catch(e){ cupomAplicado = null; }
       // Sincroniza UI da mesa (botão habilitado e texto) ao carregar
       atualizarCarrinho();
     }
     function salvarCarrinho(){
       try{ localStorage.setItem(CHAVE_CARRINHO, JSON.stringify(carrinho)); }catch(e){}
+      try{ localStorage.setItem("petry3d_cupom", JSON.stringify(cupomAplicado)); }catch(e){}
     }
     function atualizarCarrinho(){
       const totalItens = carrinho.reduce((s,i)=>s+i.qtd,0);
@@ -1467,7 +1560,17 @@
           </div>`;
         conteudoCarrinho.appendChild(el);
       });
-      subtotalEl.textContent=formatarPreco(subtotal); totalEl.textContent="Total: "+formatarPreco(subtotal);
+      let desconto=0;
+      if(cupomAplicado){
+        if(cupomAplicado.tipo==="percentual") desconto=subtotal*(cupomAplicado.valor/100);
+        else desconto=cupomAplicado.valor;
+        desconto=Math.min(desconto,subtotal);
+      }
+      const total=subtotal-desconto;
+      subtotalEl.textContent=formatarPreco(subtotal);
+      carrinhoDescontoEl.textContent="- "+formatarPreco(desconto);
+      carrinhoDescontoEl.style.color=desconto>0?"var(--success)":"";
+      totalEl.textContent="Total: "+formatarPreco(total);
       mesaCarrinhoEl.textContent=mesaSelecionada||"Não informada";
       btnFinalizar.disabled=!mesaSelecionada||mesaSelecionada.trim()==="";
       salvarCarrinho();
@@ -1563,10 +1666,20 @@
       if(carrinho.length===0) return;
       if(!mesaSelecionada){ mostrarToast("Informe o número da mesa"); inputMesa.focus(); return; }
       const obs=document.getElementById("carrinho-obs").value.trim();
+      let subtotal=0; carrinho.forEach((item)=>{ subtotal+=item.precoNumero*item.qtd; });
+      let desconto=0;
+      if(cupomAplicado){
+        if(cupomAplicado.tipo==="percentual") desconto=subtotal*(cupomAplicado.valor/100);
+        else desconto=cupomAplicado.valor;
+        desconto=Math.min(desconto,subtotal);
+      }
+      const total=subtotal-desconto;
       let resumo=`Resumo do pedido — ${RESTAURANTE.nome}\nMesa: ${mesaSelecionada}\n\nItens:\n`;
-      let total=0; carrinho.forEach((item,i)=>{ const subt=item.precoNumero*item.qtd; total+=subt; resumo+=`${i+1}. ${item.nome} x${item.qtd} — ${formatarPreco(subt)}\n`; });
+      carrinho.forEach((item,i)=>{ const subt=item.precoNumero*item.qtd; resumo+=`${i+1}. ${item.nome} x${item.qtd} — ${formatarPreco(subt)}\n`; });
+      if(cupomAplicado) resumo+=`\nDesconto (${cupomAplicado.codigo}): -${formatarPreco(desconto)}`;
       if(obs) resumo+=`\nObservações: ${obs}\n`;
-      resumo+=`\nTotal: ${formatarPreco(total)}\n\nEnviado pelo cardápio 3D.`;
+      resumo+=`\nSubtotal: ${formatarPreco(subtotal)}\nTotal: ${formatarPreco(total)}\n\nEnviado pelo cardápio 3D.`;
+      adicionarPedido(subtotal,desconto,total,mesaSelecionada,obs,carrinho);
       navigator.clipboard.writeText(resumo).then(()=>{
         document.getElementById("confirmacao-texto").textContent="Resumo copiado. Envie ao restaurante por onde preferir.";
         document.getElementById("confirmacao-overlay").style.display="flex";
@@ -1585,6 +1698,71 @@
       carrinho=[]; salvarCarrinho(); atualizarCarrinho();
       fecharCarrinho(); mostrarToast("Carrinho limpo");
     });
+
+    btnHistorico.addEventListener("click",abrirHistorico);
+    btnFecharHistorico.addEventListener("click",fecharHistorico);
+    btnLimparHistorico.addEventListener("click",limparHistorico);
+    historicoPanel.addEventListener("click",(e)=>e.stopPropagation());
+    document.addEventListener("keydown",(e)=>{ if(e.key==="Escape") fecharHistorico(); });
+
+    /* ============ CUPOM DE DESCONTO ============ */
+    const CUPOM_VALIDOS = {
+      PRIMEIRA10:{ tipo:"percentual", valor:10 },
+      PETRY15:{ tipo:"percentual", valor:15 },
+      DESCONTO20:{ tipo:"fixo", valor:20 },
+      LAUNCH50:{ tipo:"fixo", valor:50 }
+    };
+    btnAplicarCupom.addEventListener("click",()=>{
+      const codigo=cupomInput.value.trim().toUpperCase();
+      if(!codigo){ cupomMsg.textContent="Informe um código de cupom"; cupomMsg.style.color="var(--error)"; return; }
+      const cupom=CUPOM_VALIDOS[codigo];
+      if(!cupom){ cupomMsg.textContent="Cupom inválido"; cupomMsg.style.color="var(--error)"; return; }
+      cupomAplicado={ codigo, tipo:cupom.tipo, valor:cupom.valor };
+      salvarCarrinho(); atualizarCarrinho();
+      cupomMsg.textContent="Cupom aplicado: "+(cupom.tipo==="percentual"?cupom.valor+"% de desconto":"R$ "+cupom.valor.toFixed(2).replace(".",","));
+      cupomMsg.style.color="var(--success)";
+      mostrarToast("Cupom "+codigo+" aplicado");
+    });
+
+    /* ============ HISTÓRICO DE PEDIDOS ============ */
+    function carregarHistorico(){
+      try{
+        const salvo = localStorage.getItem(CHAVE_PEDIDOS);
+        if(salvo) PEDIDOS = JSON.parse(salvo);
+      }catch(e){ PEDIDOS = []; }
+      renderHistorico();
+    }
+    function salvarHistorico(){
+      try{ localStorage.setItem(CHAVE_PEDIDOS, JSON.stringify(PEDIDOS)); }catch(e){}
+    }
+    function adicionarPedido(subtotal,desconto,total,mesa,obs,itens){
+      const pedido={ id:Date.now(), data:new Date().toISOString(), mesa, obs, subtotal, desconto, total, itens:itens.map(i=>({nome:i.nome,qtd:i.qtd,subtotal:i.precoNumero*i.qtd})) };
+      PEDIDOS.unshift(pedido);
+      if(PEDIDOS.length>50) PEDIDOS.length=50;
+      salvarHistorico();
+    }
+    function renderHistorico(){
+      if(!historicoLista) return;
+      historicoLista.innerHTML="";
+      if(PEDIDOS.length===0){
+        historicoLista.innerHTML=`<div class="historico-vazio"><p>Nenhum pedido ainda</p><p style="font-size:12px; color:var(--muted);">Seus pedidos concluídos aparecem aqui.</p></div>`;
+        return;
+      }
+      PEDIDOS.forEach(p=>{
+        const d=new Date(p.data).toLocaleString("pt-BR");
+        const itensHtml=p.itens.map(i=>i.nome+" x"+i.qtd).join(" · ");
+        const el=document.createElement("div"); el.className="historico-item";
+        el.innerHTML=`
+          <div class="historico-meta"><span>${d}</span><span>Mesa ${p.mesa||"-"}</span></div>
+          <div class="historico-itens">${itensHtml}</div>
+          <div class="historico-total">Total: ${formatarPreco(p.total)}</div>
+        `;
+        historicoLista.appendChild(el);
+      });
+    }
+    function abrirHistorico(){ carregarHistorico(); historicoOverlay.classList.add("shown"); historicoPanel.classList.add("shown"); document.body.style.overflow="hidden"; }
+    function fecharHistorico(){ historicoOverlay.classList.remove("shown"); historicoPanel.classList.remove("shown"); document.body.style.overflow=""; }
+    function limparHistorico(){ PEDIDOS=[]; salvarHistorico(); renderHistorico(); mostrarToast("Histórico limpo"); }
 
 
     /* ============ VIEWER EVENTS ============ */
