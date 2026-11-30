@@ -613,6 +613,15 @@
     // Inicializa
     carregarPratos();
     preencherFormulario();
+
+    // Registra Service Worker para cache offline (PWA)
+    if("serviceWorker" in navigator){
+      navigator.serviceWorker.register("./service-worker.js").then(()=>{
+        console.log("SW admin registrado");
+      }).catch((err)=>{
+        console.log("Erro ao registrar SW admin:", err);
+      });
+    }
     renderTabelaPratos();
     atualizarLink();
   </script>

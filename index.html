@@ -1645,6 +1645,15 @@
     },{passive:true});
     btnTopo.addEventListener("click",()=>{ window.scrollTo({top:0,behavior:"smooth"}); });
     setTimeout(()=>{ entrada.classList.add("saida"); setTimeout(()=>{ entrada.style.display="none"; },700); },900);
+
+    // Registra Service Worker para cache offline (PWA)
+    if("serviceWorker" in navigator){
+      navigator.serviceWorker.register("./service-worker.js").then(()=>{
+        console.log("SW registrado");
+      }).catch((err)=>{
+        console.log("Erro ao registrar SW:", err);
+      });
+    }
   </script>
 </body>
 </html>
