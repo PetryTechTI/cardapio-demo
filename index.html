@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0a0a0a">
+  <title>Menu 3D | Petry</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Petry Menu 3D">
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --gold:#c5a059;
+      --gold-soft:#e8dcc8;
+      --gold-dark:#8f703c;
+      --background:#070707;
+      --surface:#0f0f0f;
+      --surface-2:#141414;
+      --text:#f5f5f0;
+      --muted:#8a8a82;
+      --border:#1f1f1f;
+      --success:#4ade80;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background:var(--background);
+      color:var(--text);
+      font-family:'Inter', sans-serif;
+      min-height:100vh;
+      line-height:1.6;
+      overflow-x:hidden;
+    }
+    /* ===== HEADER ===== */
+    header {
+      position:sticky;
+      top:0;
+      z-index:200;
+      padding:14px 6%;
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+      align-items:center;
+      justify-content:space-between;
+      border-bottom:1px solid var(--border);
+      background:rgba(7,7,7,0.94);
+      backdrop-filter:blur(8px);
+    }
+    .logo {
+      font-family:'Playfair Display', serif;
+      font-size:22px;
+      font-weight:700;
+      letter-spacing:3px;
+      color:var(--text);
+      text-decoration:none;
+    }
+    .logo span { color:var(--gold); }
+    .contato-topo {
+      display:flex;
+      gap:10px;
+      align-items:center;
+      font-size:12px;
+      color:var(--gold-soft);
+    }
+    .contato-topo a {
+      color:var(--gold);
+      text-decoration:none;
+      font-weight:600;
+      font-size:12px;
+    }
+    .contato-topo a:hover { text-decoration:underline; }
+    .mesa {
+      font-family:'Playfair Display', serif;
+      font-size:13px;
+      color:var(--gold-soft);
+      letter-spacing:2px;
+      background:rgba(197,160,89,0.08);
+      padding:6px 16px;
+      border-radius:30px;
+      border:1px solid rgba(197,160,89,0.25);
+      text-transform:uppercase;
+    }
+    /* ===== CARRINHO NO HEADER ===== */
+    .carrinho-header {
+      position:relative;
+      display:flex;
+      align-items:center;
+      gap:6px;
+      background:rgba(197,160,89,0.1);
+      border:1px solid rgba(197,160,89,0.25);
+      color:var(--gold);
+      padding:6px 12px;
+      border-radius:30px;
+      font-size:12px;
+      font-weight:600;
+      cursor:pointer;
+      transition:all .2s;
+    }
+    .carrinho-header:hover { background:rgba(197,160,89,0.2); transform:scale(1.02); }
+    .carrinho-contador {
+      background:var(--gold);
+      color:#050505;
+      font-size:10px;
+      font-weight:700;
+      padding:2px 7px;
+      border-radius:10px;
+      min-width:18px;
+      text-align:center;
+    }
+    /* ===== BUSCA ===== */
+    .busca {
+      max-width:260px;
+      flex-shrink:0;
+    }
+    .busca input {
+      width:100%;
+      padding:10px 14px;
+      border-radius:10px;
+      border:1px solid var(--border);
+      background:var(--surface);
+      color:var(--text);
+      font-size:13px;
+    }
+    .busca input::placeholder { color:var(--muted); }
+    /* ===== CATEGORIAS ===== */
+    .categorias {
+      display:flex;
+      gap:10px;
+      overflow-x:auto;
+      padding:12px 6%;
+      background:var(--background);
+      border-bottom:1px solid var(--border);
+      scrollbar-width:none;
+    }
+    .categorias::-webkit-scrollbar { display:none; }
+    .cat {
+      font-size:13px;
+      padding:8px 16px;
+      border-radius:20px;
+      border:1px solid var(--border);
+      background:transparent;
+      color:var(--muted);
+      cursor:pointer;
+      white-space:nowrap;
+      transition:all .2s;
+      font-family:'Inter', sans-serif;
+    }
+    .cat:hover, .cat.ativo {
+      border-color:var(--gold);
+      color:var(--gold);
+    }
+    /* ===== HERO ===== */
+    .hero {
+      text-align:center;
+      padding:60px 6% 40px;
+      background:radial-gradient(circle at 50% 0%, #121211 0%, #070707 70%);
+      border-bottom:1px solid var(--border);
+    }
+    .hero .tag-premium {
+      font-family:'Playfair Display', serif;
+      font-size:13px;
+      color:var(--gold);
+      letter-spacing:4px;
+      text-transform:uppercase;
+      display:block;
+      margin-bottom:10px;
+    }
+    .hero h1 {
+      font-family:'Playfair Display', serif;
+      font-size:clamp(36px,9vw,64px);
+      font-weight:700;
+      margin:8px 0 14px;
+      line-height:1.1;
+    }
+    .hero p {
+      color:var(--muted);
+      max-width:620px;
+      margin:0 auto 22px;
+      font-size:15px;
+    }
+    .ar-hint {
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      margin-top:16px;
+      padding:12px 22px;
+      background:rgba(197,160,89,0.08);
+      border:1px solid rgba(197,160,89,0.25);
+      border-radius:12px;
+      color:var(--gold);
+      font-size:13px;
+      font-weight:500;
+      letter-spacing:0.5px;
+    }
+    /* ===== CONTEÚDO ===== */
+    main { max-width:1100px; margin:0 auto; padding:0 6% 80px; }
+    .secao { margin-bottom:55px; opacity:0; transform:translateY(20px); transition:all .6s ease; }
+    .secao.visible { opacity:1; transform:translateY(0); }
+    .secao h2 {
+      font-family:'Playfair Display', serif;
+      font-size:20px;
+      font-weight:600;
+      margin-bottom:24px;
+      color:var(--gold);
+      letter-spacing:1px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .secao h2::before { content:''; width:3px; height:24px; background:var(--gold); display:inline-block; }
+    /* ===== GRID DE PRATOS ===== */
+    .pratos-grid {
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+      gap:24px;
+    }
+    .prato-card {
+      background:var(--surface);
+      border:1px solid var(--border);
+      border-radius:20px;
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      transition:all .35s ease;
+      opacity:0;
+      transform:translateY(30px);
+      animation:cardIn .5s ease forwards;
+    }
+    @keyframes cardIn {
+      to { opacity:1; transform:translateY(0); }
+    }
+    .prato-card:hover {
+      transform:translateY(-7px);
+      border-color:var(--gold);
+      box-shadow:0 24px 48px rgba(0,0,0,0.55);
+    }
+    .prato-img {
+      width:100%;
+      height:210px;
+      background:#000;
+      border-bottom:1px solid var(--border);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:var(--muted);
+      font-size:11px;
+      position:relative;
+      overflow:hidden;
+    }
+    .prato-img img { width:100%; height:100%; object-fit:cover; display:none; }
+    .prato-img .icone-3d {
+      font-size:52px;
+      opacity:0.45;
+      filter:drop-shadow(0 4px 6px rgba(0,0,0,0.4));
+    }
+    .badge-3d {
+      position:absolute;
+      top:14px;
+      right:14px;
+      background:var(--gold);
+      color:#050505;
+      font-family:'Playfair Display', serif;
+      font-size:10px;
+      font-weight:800;
+      padding:5px 11px;
+      border-radius:7px;
+      letter-spacing:1.5px;
+      text-transform:uppercase;
+      box-shadow:0 4px 12px rgba(197,160,89,0.35);
+    }
+    .prato-info { padding:20px; display:flex; flex-direction:column; gap:10px; flex:1; }
+    .prato-nome {
+      font-family:'Playfair Display', serif;
+      font-size:19px;
+      font-weight:600;
+      color:var(--text);
+    }
+    .prato-meta { display:flex; gap:8px; flex-wrap:wrap; }
+    .tag {
+      font-size:10px;
+      padding:3px 10px;
+      border-radius:10px;
+      font-weight:700;
+      letter-spacing:1px;
+      text-transform:uppercase;
+    }
+    .tag.exclusivo { background:rgba(197,160,89,0.12); color:var(--gold); border:1px solid rgba(197,160,89,0.3); }
+    .tag.novo { background:rgba(0,200,120,0.12); color:#6ee7b7; border:1px solid rgba(110,231,183,0.3); }
+    .tag.mais-pedido { background:rgba(220,80,80,0.12); color:#f4a261; border:1px solid rgba(244,162,97,0.3); }
+    .prato-preco {
+      font-size:17px;
+      font-weight:700;
+      color:var(--gold-soft);
+      margin-top:auto;
+      font-family:'Playfair Display', serif;
+    }
+    .prato-desc { font-size:12.5px; color:var(--muted); line-height:1.6; display:none; }
+    .prato-dimensao { font-size:11px; color:var(--muted); margin-top:8px; }
+    .acoes-prato {
+      display:flex;
+      gap:8px;
+      margin-top:12px;
+    }
+    .btn-3d, .btn-zap-prato, .btn-detalhes {
+      flex:1;
+      padding:10px 14px;
+      border-radius:10px;
+      font-size:12px;
+      font-weight:600;
+      cursor:pointer;
+      transition:all .2s;
+      font-family:'Inter', sans-serif;
+      border:0;
+      text-align:center;
+    }
+    .btn-3d {
+      background:transparent;
+      border:1px solid var(--gold);
+      color:var(--gold);
+    }
+    .btn-3d:hover { background:var(--gold); color:#050505; }
+    .btn-3d:disabled { opacity:.5; cursor:not-allowed; border-color:var(--muted); color:var(--muted); }
+    .btn-zap-prato { background:#25d366; color:#fff; }
+    .btn-zap-prato:hover { background:#20bd5a; }
+    .btn-detalhes {
+      background:var(--surface-2);
+      border:1px solid var(--border);
+      color:var(--text);
+    }
+    .btn-detalhes:hover { border-color:var(--gold); color:var(--gold); }
+    /* ===== MODAL DETALHES ===== */
+    #modal-detalhes {
+      display:none;
+      position:fixed;
+      inset:0;
+      z-index:500;
+      background:rgba(0,0,0,0.8);
+      backdrop-filter:blur(6px);
+    }
+    #modal-detalhes.ativo { display:flex; align-items:center; justify-content:center; }
+    .modal-content {
+      background:var(--surface);
+      border:1px solid var(--border);
+      border-radius:24px;
+      width:90%;
+      max-width:480px;
+      max-height:85vh;
+      display:flex;
+      flex-direction:column;
+      overflow:hidden;
+      position:relative;
+      animation:modalUp .35s ease;
+    }
+    @keyframes modalUp {
+      from { opacity:0; transform:translateY(25px); }
+      to { opacity:1; transform:translateY(0); }
+    }
+    .modal-close {
+      position:absolute;
+      top:14px;
+      right:16px;
+      background:transparent;
+      border:none;
+      color:var(--muted);
+      font-size:22px;
+      cursor:pointer;
+      z-index:10;
+      line-height:1;
+    }
+    .modal-close:hover { color:var(--text); }
+    .modal-img {
+      width:100%;
+      height:240px;
+      background:#000;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:var(--muted);
+      font-size:11px;
+    }
+    .modal-img .icone-3d { font-size:56px; opacity:0.5; }
+    .modal-badge {
+      position:absolute;
+      top:14px;
+      right:14px;
+      background:var(--gold);
+      color:#050505;
+      font-size:10px;
+      font-weight:800;
+      padding:5px 11px;
+      border-radius:7px;
+      text-transform:uppercase;
+    }
+    .modal-info { padding:24px; display:flex; flex-direction:column; gap:14px; }
+    .modal-nome {
+      font-family:'Playfair Display', serif;
+      font-size:22px;
+      font-weight:700;
+      color:var(--text);
+    }
+    .modal-preco {
+      font-size:20px;
+      font-weight:700;
+      color:var(--gold);
+      font-family:'Playfair Display', serif;
+    }
+    .modal-desc {
+      color:var(--muted);
+      font-size:14px;
+      line-height:1.7;
+    }
+    .modal-dimensao {
+      font-size:12px;
+      color:var(--gold-soft);
+      font-weight:600;
+    }
+    .modal-tags { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:4px; }
+    .modal-opcoes {
+      margin-top:10px;
+      padding-top:14px;
+      border-top:1px solid var(--border);
+    }
+    .modal-opcoes label {
+      font-size:12px;
+      color:var(--muted);
+      display:block;
+      margin-bottom:6px;
+      font-weight:600;
+      letter-spacing:0.5px;
+    }
+    .modal-opcoes select {
+      width:100%;
+      padding:10px 14px;
+      border-radius:10px;
+      border:1px solid var(--border);
+      background:#000;
+      color:var(--text);
+      font-size:14px;
+      font-family:'Inter', sans-serif;
+    }
+    .modal-acoes {
+      margin-top:16px;
+      display:flex;
+      gap:10px;
+    }
+    .modal-acoes .btn { flex:1; padding:14px; font-weight:700; font-size:14px; border-radius:12px; border:0; cursor:pointer; font-family:'Inter', sans-serif; transition:all .2s; }
+    .btn-add { background:var(--gold); color:#050505; }
+    .btn-add:hover { background:var(--gold-soft); transform:translateY(-1px); }
+    .btn-fechar-modal {
+      background:transparent;
+      border:1px solid var(--border);
+      color:var(--text);
+    }
+    .btn-fechar-modal:hover { border-color:var(--gold); color:var(--gold); }
+    /* ===== CARRINHO LATERAL ===== */
+    #carrinho-lateral {
+      position:fixed;
+      top:0;
+      right:-420px;
+      width:420px;
+      height:100vh;
+      background:var(--surface);
+      border-left:1px solid var(--border);
+      z-index:600;
+      display:flex;
+      flex-direction:column;
+      transition:right .35s ease;
+      box-shadow:-20px 0 60px rgba(0,0,0,0.6);
+    }
+    #carrinho-lateral.aberto { right:0; }
+    .carrinho-header-panel {
+      padding:24px;
+      border-bottom:1px solid var(--border);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+    .carrinho-titulo {
+      font-family:'Playfair Display', serif;
+      font-size:18px;
+      font-weight:700;
+      color:var(--text);
+      letter-spacing:1px;
+    }
+    .btn-fechar-carrinho {
+      background:transparent;
+      border:none;
+      color:var(--muted);
+      font-size:20px;
+      cursor:pointer;
+      line-height:1;
+    }
+    .btn-fechar-carrinho:hover { color:var(--text); }
+    .carrinho-conteudo {
+      flex:1;
+      overflow-y:auto;
+      padding:20px;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+    }
+    .carrinho-vazio {
+      text-align:center;
+      color:var(--muted);
+      padding:40px 20px;
+    }
+    .carrinho-vazio p { font-size:14px; margin-bottom:16px; }
+    .item-carrinho {
+      display:flex;
+      gap:12px;
+      background:var(--surface-2);
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:12px;
+      align-items:center;
+    }
+    .item-img {
+      width:60px;
+      height:60px;
+      background:#000;
+      border-radius:10px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:var(--muted);
+      font-size:28px;
+      flex-shrink:0;
+    }
+    .item-info { flex:1; min-width:0; }
+    .item-nome {
+      font-weight:600;
+      font-size:14px;
+      color:var(--text);
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      margin-bottom:2px;
+    }
+    .item-preco {
+      font-size:13px;
+      color:var(--gold-soft);
+      font-weight:600;
+      display:block;
+      margin-bottom:4px;
+    }
+    .item-qtd {
+      font-size:12px;
+      color:var(--muted);
+    }
+    .item-acoes {
+      display:flex;
+      gap:6px;
+      align-items:center;
+    }
+    .btn-qtd {
+      width:30px;
+      height:30px;
+      border-radius:8px;
+      border:1px solid var(--border);
+      background:#000;
+      color:var(--text);
+      font-size:16px;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .btn-qtd:hover { border-color:var(--gold); color:var(--gold); }
+    .btn-remover-item {
+      background:none;
+      border:none;
+      color:var(--muted);
+      font-size:14px;
+      cursor:pointer;
+    }
+    .btn-remover-item:hover { color:#f4a261; }
+    .carrinho-resumo {
+      padding:20px;
+      border-top:1px solid var(--border);
+      background:var(--surface-2);
+    }
+    .resumo-linha {
+      display:flex;
+      justify-content:space-between;
+      font-size:13px;
+      color:var(--muted);
+      margin-bottom:6px;
+    }
+    .resumo-total {
+      font-size:18px;
+      font-weight:700;
+      color:var(--text);
+      margin-top:12px;
+      padding-top:12px;
+      border-top:1px solid var(--border);
+      font-family:'Playfair Display', serif;
+    }
+    .btn-finalizar {
+      width:100%;
+      background:var(--gold);
+      color:#050505;
+      border:0;
+      padding:16px;
+      border-radius:12px;
+      font-weight:800;
+      font-size:15px;
+      cursor:pointer;
+      margin-top:16px;
+      font-family:'Inter', sans-serif;
+      transition:all .2s;
+      letter-spacing:0.5px;
+    }
+    .btn-finalizar:hover { background:var(--gold-soft); transform:translateY(-1px); }
+    .btn-finalizar:disabled { opacity:.6; cursor:not-allowed; }
+    /* ===== TOAST ===== */
+    #toast {
+      position:fixed;
+      bottom:30px;
+      left:50%;
+      transform:translateX(-50%) translateY(100px);
+      background:var(--surface);
+      border:1px solid var(--border);
+      color:var(--text);
+      padding:12px 20px;
+      border-radius:10px;
+      font-size:13px;
+      z-index:700;
+      box-shadow:0 10px 30px rgba(0,0,0,0.5);
+      opacity:0;
+      transition:all .35s ease;
+      pointer-events:none;
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    #toast.mostrar { transform:translateX(-50%) translateY(0); opacity:1; pointer-events:auto; }
+    #toast.sucesso { border-color:var(--success); color:var(--success); }
+    /* ===== SOBRE ===== */
+    .sobre {
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+      gap:25px;
+      margin-top:40px;
+    }
+    .sobre-card { background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:28px 22px; text-align:center; }
+    .sobre-card h4 {
+      font-family:'Playfair Display', serif;
+      font-size:15px;
+      margin-bottom:10px;
+      color:var(--gold);
+    }
+    .sobre-card p { font-size:13px; color:var(--muted); line-height:1.6; }
+    .contato-card {
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content:center;
+      margin-top:14px;
+    }
+    .contato-card a {
+      display:flex;
+      align-items:center;
+      gap:6px;
+      font-size:12.5px;
+      color:var(--text);
+      text-decoration:none;
+    }
+    .contato-card a:hover { color:var(--gold); }
+    /* ===== FOOTER ===== */
+    footer {
+      text-align:center;
+      padding:35px 15px;
+      color:#55524a;
+      font-size:11.5px;
+      border-top:1px solid var(--border);
+      margin-top:50px;
+      letter-spacing:0.5px;
+    }
+    footer a { color:var(--gold); text-decoration:none; }
+    footer a:hover { text-decoration:underline; }
+    /* ===== VOLTAR AO TOPO ===== */
+    #voltar-topo {
+      position:fixed;
+      bottom:30px;
+      left:30px;
+      width:48px;
+      height:48px;
+      background:var(--gold);
+      color:#050505;
+      border:none;
+      border-radius:50%;
+      font-size:20px;
+      cursor:pointer;
+      z-index:150;
+      opacity:0;
+      transform:translateY(100px);
+      transition:all .35s ease;
+      box-shadow:0 4px 14px rgba(197,160,89,0.35);
+    }
+    #voltar-topo.visivel { opacity:1; transform:translateY(0); }
+    #voltar-topo:hover { background:var(--gold-soft); transform:translateY(-2px); }
+    /* ===== RESPONSIVO ===== */
+    @media (max-width:600px) {
+      header { flex-direction:column; align-items:stretch; gap:10px; }
+      .contato-topo { order:3; width:100%; justify-content:center; }
+      .busca { max-width:none; }
+      .categorias { padding:12px 5%; }
+      model-viewer { height:340px; }
+      .viewer-footer { flex-direction:column; text-align:center; }
+      .ar-button { width:100%; }
+      #carrinho-lateral { width:100%; right:-100%; }
+      .acoes-prato { flex-direction:column; }
+      #voltar-topo { left:15px; bottom:20px; width:44px; height:44px; font-size:18px; }
+    }
+    @media (max-width:480px) {
+      .pratos-grid { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a href="#" class="logo">PETRY<span>3D</span></a>
+    <div class="contato-topo" id="contato-topo">
+      <!-- Telefone e endereço injetados pelo JS -->
+    </div>
+    <div class="mesa" id="mesa">Sua Mesa</div>
+    <div class="busca">
+      <input type="text" id="busca" placeholder="Buscar…">
+    </div>
+    <div class="carrinho-header" id="carrinho-header" title="Carrinho">
+      🛒 Carrinho <span class="carrinho-contador" id="carrinho-contador">0</span>
+    </div>
+  </header>
+
+  <nav class="categorias">
+    <button class="cat ativo" data-cat="todos">Todos</button>
+    <button class="cat" data-cat="destaques">Destaques</button>
+    <button class="cat" data-cat="pratos">Pratos</button>
+    <button class="cat" data-cat="lanches">Lanches</button>
+    <button class="cat" data-cat="pizzas">Pizzas</button>
+    <button class="cat" data-cat="sobremesas">Sobremesas</button>
+    <button class="cat" data-cat="bebidas">Bebidas</button>
+  </nav>
+
+  <section class="hero">
+    <span class="tag-premium">Cardápio Digital 3D</span>
+    <h1 id="nome-restaurante">Petry</h1>
+    <p id="desc-restaurante">Experiência gastronômica premium. Veja cada prato em três dimensões na sua mesa, com realidade aumentada — sem instalar nada.</p>
+    <div class="ar-hint">📱 Toque no prato e aponte o celular para a mesa</div>
+  </section>
+
+  <main>
+    <section class="secao" id="secao-destaques">
+      <h2>Destaques</h2>
+      <div class="pratos-grid" id="grid-destaques"></div>
+    </section>
+    <section class="secao" id="secao-pratos">
+      <h2>Pratos</h2>
+      <div class="pratos-grid" id="grid-pratos"></div>
+    </section>
+    <section class="secao" id="secao-lanches">
+      <h2>Lanches</h2>
+      <div class="pratos-grid" id="grid-lanches"></div>
+    </section>
+    <section class="secao" id="secao-pizzas">
+      <h2>Pizzas</h2>
+      <div class="pratos-grid" id="grid-pizzas"></div>
+    </section>
+    <section class="secao" id="secao-sobremesas">
+      <h2>Sobremesas</h2>
+      <div class="pratos-grid" id="grid-sobremesas"></div>
+    </section>
+    <section class="secao" id="secao-bebidas">
+      <h2>Bebidas</h2>
+      <div class="pratos-grid" id="grid-bebidas"></div>
+    </section>
+
+    <!-- Viewer 3D -->
+    <section class="viewer-container" id="viewer-container" hidden>
+      <button id="fechar-viewer" style="position:absolute;top:14px;right:18px;background:transparent;border:none;color:var(--muted);font-size:24px;cursor:pointer;z-index:10;">✕</button>
+      <model-viewer
+        id="dish"
+        src="prato.glb"
+        alt="Modelo 3D do prato"
+        camera-controls
+        touch-action="pan-y"
+        auto-rotate
+        rotation-per-second="20deg"
+        shadow-intensity="1"
+        exposure="1"
+        ar
+        ar-modes="webxr scene-viewer quick-look"
+        ar-scale="auto"
+        ar-placement="floor"
+        loading="eager"
+        reveal="auto">
+        <!-- ios-src="prato.usdz" -->
+      </model-viewer>
+
+      <div class="loading" id="loading">Carregando modelo 3D…<br><small>Coloque o arquivo prato.glb na mesma pasta que este index.html.</small></div>
+
+      <div class="viewer-footer">
+        <div>
+          <p id="viewer-nome" class="viewer-prato">Nome do prato</p>
+          <p id="viewer-preco" style="color:var(--muted);font-size:12px;">Preço</p>
+        </div>
+        <button class="ar-button" id="arButton" type="button" disabled>Carregando modelo…</button>
+      </div>
+      <div class="ar-message" id="arMessage" role="status"></div>
+    </section>
+
+    <!-- Sobre / contato / admin -->
+    <section class="sobre" id="sobre">
+      <div class="sobre-card">
+        <h4>📍 Endereço</h4>
+        <p id="info-endereco">Cabo Frio · Rua da Abobrinha, 7</p>
+        <div class="contato-card">
+          <a id="link-endereco" href="#" target="_blank">Abrir no Google Maps</a>
+        </div>
+      </div>
+      <div class="sobre-card">
+        <h4>⏰ Horário</h4>
+        <p id="info-horario">Aberto 24h / 7 dias</p>
+      </div>
+      <div class="sobre-card">
+        <h4>📞 Telefone</h4>
+        <p id="info-telefone">(22) 99999-9999</p>
+        <div class="contato-card">
+          <a id="link-ligar" href="#" style="color:var(--text);">Ligar para o restaurante</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    PETRY 3D © 2026 · Cardápio Digital · <a href="admin.html" target="_blank" style="color:var(--gold);">Painel Admin</a>
+  </footer>
+
+  <button id="voltar-topo" title="Voltar ao topo">↑</button>
+
+  <!-- ===== MODAL DETALHES ===== -->
+  <div id="modal-detalhes">
+    <div class="modal-content">
+      <button class="modal-close" id="fechar-modal">✕</button>
+      <div class="modal-img">
+        <div class="icone-3d">🍽️</div>
+        <div class="modal-badge" id="modal-badge">3D</div>
+      </div>
+      <div class="modal-info">
+        <div class="modal-tags" id="modal-tags"></div>
+        <h2 class="modal-nome" id="modal-nome">Nome do prato</h2>
+        <p class="modal-preco" id="modal-preco">R$ 0,00</p>
+        <p class="modal-dimensao" id="modal-dimensao">Dimensão</p>
+        <p class="modal-desc" id="modal-desc">Descrição do prato.</p>
+        <div class="modal-opcoes">
+          <label for="modal-qtd">Quantidade</label>
+          <select id="modal-qtd">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+          </select>
+        </div>
+        <div class="modal-acoes">
+          <button class="btn btn-fechar-modal" id="btn-fechar-modal">Não, obrigado</button>
+          <button class="btn btn-add" id="btn-add-carrinho">Adicionar ao carrinho</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== CARRINHO LATERAL ===== -->
+  <div id="carrinho-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:590;backdrop-filter:blur(2px);" onclick="fecharCarrinho()"></div>
+  <div id="carrinho-lateral">
+    <div class="carrinho-header-panel">
+      <div class="carrinho-titulo">Seu Pedido</div>
+      <button class="btn-fechar-carrinho" id="btn-fechar-carrinho">✕</button>
+    </div>
+    <div class="carrinho-conteudo" id="carrinho-conteudo">
+      <div class="carrinho-vazio">
+        <p>Seu carrinho está vazio</p>
+        <p style="font-size:12px;">Adicione pratos para começar seu pedido</p>
+      </div>
+    </div>
+    <div class="carrinho-resumo">
+      <div class="resumo-linha">
+        <span>Subtotal</span>
+        <span id="carrinho-subtotal">R$ 0,00</span>
+      </div>
+      <div class="resumo-linha">
+        <span>Mesa</span>
+        <span id="carrinho-mesa">-</span>
+      </div>
+      <div class="resumo-total" id="carrinho-total">Total: R$ 0,00</div>
+      <div style="margin-top:12px;">
+        <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:6px;">Número da mesa</label>
+        <input type="number" id="carrinho-input-mesa" min="1" placeholder="Ex: 4" style="width:100%;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:#000;color:var(--text);font-size:14px;">
+      </div>
+      <button class="btn-finalizar" id="btn-finalizar" disabled>Finalizar Pedido pelo WhatsApp</button>
+    </div>
+  </div>
+
+  <!-- ===== TOAST ===== -->
+  <div id="toast">
+    <span id="toast-icone">✓</span>
+    <span id="toast-texto">Item adicionado</span>
+  </div>
+
+  <script>
+    // ==================== CONFIGURAÇÃO ====================
+    const RESTAURANTE = {
+      nome: "Petry",
+      descricao: "Experiência gastronômica premium. Veja cada prato em três dimensões na sua mesa, com realidade aumentada — sem instalar nada.",
+      mesa: "Sua Mesa",
+      endereco: "Cabo Frio · Rua da Abobrinha, 7",
+      enderecoMaps: "Cabo Frio, Rua da Abobrinha, 7, RJ",
+      horario: "Aberto 24h / 7 dias",
+      telefone: "5522999999999", // apenas números com DDD e código do país
+      whatsapp: "5522999999999"
+    };
+
+    // PRATOS — cada prato que tem AR precisa de um arquivo .glb na mesma pasta.
+    // Campos: id, cat, nome, preco, tag (exclusivo|novo|mais-pedido|""), has3d, glb, descricao, dimensao
+    const PRATOS = [
+      { id:1, cat:"destaques", nome:"Moqueca de Peixe", preco:"R$ 48,00", tag:"mais-pedido", has3d:true, glb:"prato.glb", descricao:"Peixe fresco com leite de coco, dendê e farofa de banana. Acompanha arroz e pirão.", dimensao:"Prato 27 cm" },
+      { id:2, cat:"destaques", nome:"Pizza Margherita", preco:"R$ 42,00", tag:"novo", has3d:true, glb:"prato.glb", descricao:"Molho de tomate, muçarela de búfala e manjericão fresco. Forno a lenha.", dimensao:"Diâmetro 30 cm" },
+      { id:3, cat:"pratos", nome:"Feijoada Completa", preco:"R$ 52,00", tag:"mais-pedido", has3d:true, glb:"prato.glb", descricao:"Feijão preto com carnes suínas, acompanhamentos e farofa.", dimensao:"Prato 27 cm" },
+      { id:4, cat:"pratos", nome:"Strogonoff de Frango", preco:"R$ 38,00", tag:"", has3d:true, glb:"prato.glb", descricao:"Frango ao molho cremoso com batata palha e arroz branco.", dimensao:"Prato 24 cm" },
+      { id:5, cat:"lanches", nome:"X-Bacon", preco:"R$ 26,00", tag:"", has3d:false, glb:"", descricao:"Carne 150g, queijo prato, bacon crocante e molho especial.", dimensao:"Lanche 14 cm" },
+      { id:6, cat:"pizzas", nome:"Pizza Calabresa", preco:"R$ 44,00", tag:"", has3d:false, glb:"", descricao:"Calabresa, cebola e queijo mussarela. Forno a lenha.", dimensao:"Diâmetro 30 cm" },
+      { id:7, cat:"sobremesas", nome:"Pudim de Leite", preco:"R$ 14,00", tag:"", has3d:false, glb:"", descricao:"Pudim clássico com calda de caramelo.", dimensao:"Porção 100 ml" },
+      { id:8, cat:"bebidas", nome:"Refrigerante Lata", preco:"R$ 6,00", tag:"", has3d:false, glb:"", descricao:"Lata 350 ml gelada.", dimensao:"Lata 350 ml" },
+    ];
+
+    // ==================== ESTADO ====================
+    let pratoSelecionado = null;
+    let carrinho = []; // { id, nome, precoNumero, qtd, selecao }
+    let mesaSelecionada = "";
+
+    // ==================== ELEMENTOS DOM ====================
+    const nomeEl = document.getElementById("nome-restaurante");
+    const descEl = document.getElementById("desc-restaurante");
+    const mesaEl = document.getElementById("mesa");
+    const enderecoEl = document.getElementById("info-endereco");
+    const horarioEl = document.getElementById("info-horario");
+    const telefoneEl = document.getElementById("info-telefone");
+    const buscaEl = document.getElementById("busca");
+    const cats = document.querySelectorAll(".cat");
+    const viewerContainer = document.getElementById("viewer-container");
+    const viewer = document.getElementById("dish");
+    const arButton = document.getElementById("arButton");
+    const loading = document.getElementById("loading");
+    const arMessage = document.getElementById("arMessage");
+    const viewerNome = document.getElementById("viewer-nome");
+    const viewerPreco = document.getElementById("viewer-preco");
+    const fecharViewer = document.getElementById("fechar-viewer");
+    const contatoTopo = document.getElementById("contato-topo");
+    const linkEndereco = document.getElementById("link-endereco");
+    const linkLigar = document.getElementById("link-ligar");
+
+    // Carrinho
+    const btnCarrinho = document.getElementById("carrinho-header");
+    const contadorCarrinho = document.getElementById("carrinho-contador");
+    const carrinhoLateral = document.getElementById("carrinho-lateral");
+    const carrinhoOverlay = document.getElementById("carrinho-overlay");
+    const conteudoCarrinho = document.getElementById("carrinho-conteudo");
+    const btnFecharCarrinho = document.getElementById("btn-fechar-carrinho");
+    const subtotalEl = document.getElementById("carrinho-subtotal");
+    const totalEl = document.getElementById("carrinho-total");
+    const mesaCarrinhoEl = document.getElementById("carrinho-mesa");
+    const inputMesa = document.getElementById("carrinho-input-mesa");
+    const btnFinalizar = document.getElementById("btn-finalizar");
+
+    // Modal detalhes
+    const modal = document.getElementById("modal-detalhes");
+    const btnFecharModal = document.getElementById("fechar-modal");
+    const btnFecharModalTexto = document.getElementById("btn-fechar-modal");
+    const btnAddCarrinho = document.getElementById("btn-add-carrinho");
+    const modalNome = document.getElementById("modal-nome");
+    const modalPreco = document.getElementById("modal-preco");
+    const modalDimensao = document.getElementById("modal-dimensao");
+    const modalDesc = document.getElementById("modal-desc");
+    const modalTags = document.getElementById("modal-tags");
+    const modalQtd = document.getElementById("modal-qtd");
+    const modalBadge = document.getElementById("modal-badge");
+
+    // Toast
+    const toast = document.getElementById("toast");
+    const toastTexto = document.getElementById("toast-texto");
+
+    // Voltar ao topo
+    const btnTopo = document.getElementById("voltar-topo");
+
+    // ==================== FUNÇÕES ====================
+    function formatarPreco(num) {
+      return "R$ " + num.toFixed(2).replace(".", ",");
+    }
+
+    function formatarTelefone(num) {
+      const d = num.replace(/\D/g,"");
+      if (d.length >= 13) return `(${d.slice(2,4)}) ${d.slice(4,9)}-${d.slice(9)}`;
+      return num;
+    }
+
+    function aplicarConfiguracao() {
+      if (nomeEl) nomeEl.textContent = RESTAURANTE.nome;
+      if (descEl) descEl.textContent = RESTAURANTE.descricao;
+      if (mesaEl) mesaEl.textContent = RESTAURANTE.mesa;
+      if (enderecoEl) enderecoEl.textContent = RESTAURANTE.endereco;
+      if (horarioEl) horarioEl.textContent = RESTAURANTE.horario;
+      if (telefoneEl) telefoneEl.textContent = formatarTelefone(RESTAURANTE.telefone);
+
+      if (contatoTopo) {
+        contatoTopo.innerHTML = `
+          <a href="tel:${RESTAURANTE.telefone}">📞 Ligar</a>
+          <a href="https://maps.google.com/?q=${encodeURIComponent(RESTAURANTE.enderecoMaps)}" target="_blank">📍 Endereço</a>
+        `;
+      }
+      if (linkEndereco) linkEndereco.href = `https://maps.google.com/?q=${encodeURIComponent(RESTAURANTE.enderecoMaps)}`;
+      if (linkLigar) linkLigar.href = `tel:${RESTAURANTE.telefone}`;
+    }
+
+    function tagLabel(tag) {
+      if (tag === "exclusivo") return "Exclusivo";
+      if (tag === "mais-pedido") return "Mais pedido";
+      if (tag === "novo") return "Novo";
+      return tag;
+    }
+
+    function criarCard(prato) {
+      const card = document.createElement("article");
+      card.className = "prato-card";
+      card.style.animationDelay = (Math.random() * 0.2) + "s";
+      const badge3d = prato.has3d ? "<div class='badge-3d'>3D</div>" : "";
+      const tagHtml = prato.tag ? `<span class="tag ${prato.tag}">${tagLabel(prato.tag)}</span>` : "";
+      card.innerHTML = `
+        <div class="prato-img">${badge3d}<div class="icone-3d">🍽️</div></div>
+        <div class="prato-info">
+          <div class="prato-meta">${tagHtml}</div>
+          <div class="prato-nome">${prato.nome}</div>
+          <div class="prato-preco">${prato.preco}</div>
+          ${prato.dimensao ? `<div class="prato-dimensao">${prato.dimensao}</div>` : ""}
+          <div class="acoes-prato">
+            ${prato.has3d ? `<button class="btn-3d" type="button">Ver em 3D</button>` : `<button class="btn-3d" type="button" disabled>Sem 3D</button>`}
+            <button class="btn-detalhes" type="button">Detalhes</button>
+          </div>
+        </div>
+      `;
+
+      card.querySelector(".btn-3d").addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (prato.has3d) abrirViewer(prato);
+      });
+      card.querySelector(".btn-detalhes").addEventListener("click", (e) => {
+        e.stopPropagation();
+        abrirDetalhes(prato);
+      });
+
+      return card;
+    }
+
+    function renderizar(categoria = "todos", busca = "") {
+      const ids = ["destaques","pratos","lanches","pizzas","sobremesas","bebidas"];
+      ids.forEach(id => {
+        const el = document.getElementById("grid-" + id);
+        if (el) el.innerHTML = "";
+        const secao = document.getElementById("secao-" + id);
+        if (secao) secao.style.display = "none";
+      });
+
+      let algoExibido = false;
+      PRATOS.forEach((p, index) => {
+        const matchCat = (categoria === "todos" || p.cat === categoria);
+        const matchBusca = busca === "" || p.nome.toLowerCase().includes(busca.toLowerCase());
+        if (!matchCat || !matchBusca) return;
+        const grid = document.getElementById("grid-" + p.cat);
+        const secao = document.getElementById("secao-" + p.cat);
+        if (grid && secao) {
+          const card = criarCard(p);
+          card.style.animationDelay = (index * 0.08) + "s";
+          grid.appendChild(card);
+          secao.style.display = "";
+          algoExibido = true;
+        }
+      });
+
+      // Ativar animação das seções visíveis
+      document.querySelectorAll(".secao").forEach(s => {
+        if (s.style.display !== "none") s.classList.add("visible");
+      });
+
+      if (!algoExibido) {
+        const primeiroGrid = document.getElementById("grid-destaques");
+        if (primeiroGrid) {
+          primeiroGrid.innerHTML = "<div style='grid-column:1/-1;text-align:center;color:var(--muted);padding:40px;'>Nenhum prato encontrado.</div>";
+          document.getElementById("secao-destaques").style.display = "";
+          document.getElementById("secao-destaques").classList.add("visible");
+        }
+      }
+    }
+
+    // Observer para animação ao rolar
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add("visible");
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll(".secao").forEach(s => observer.observe(s));
+
+    function abrirViewer(prato) {
+      pratoSelecionado = prato;
+      viewerContainer.hidden = false;
+      loading.hidden = false;
+      arButton.disabled = true;
+      arButton.textContent = "Carregando modelo…";
+      arMessage.classList.remove("show");
+      viewerNome.textContent = prato.nome;
+      viewerPreco.textContent = prato.preco;
+      viewer.src = prato.glb;
+      viewerContainer.scrollIntoView({ behavior: "smooth" });
+      const url = new URL(window.location);
+      url.searchParams.set("prato", prato.id);
+      window.history.pushState({}, "", url);
+    }
+
+    function fecharViewerFn() {
+      viewerContainer.hidden = true;
+      const url = new URL(window.location);
+      url.searchParams.delete("prato");
+      window.history.pushState({}, "", url);
+    }
+
+    function abrirDetalhes(prato) {
+      pratoSelecionado = prato;
+      modalNome.textContent = prato.nome;
+      modalPreco.textContent = prato.preco;
+      modalDimensao.textContent = prato.dimensao || "";
+      modalDesc.textContent = prato.descricao;
+      modalBadge.textContent = prato.has3d ? "3D" : "";
+      modalBadge.style.display = prato.has3d ? "block" : "none";
+
+      modalTags.innerHTML = "";
+      if (prato.tag) {
+        const t = document.createElement("span");
+        t.className = "tag " + prato.tag;
+        t.textContent = tagLabel(prato.tag);
+        modalTags.appendChild(t);
+      }
+
+      modalQtd.value = 1;
+      modal.classList.add("ativo");
+      document.body.style.overflow = "hidden";
+    }
+
+    function fecharDetalhes() {
+      modal.classList.remove("ativo");
+      document.body.style.overflow = "";
+    }
+
+    function mostrarToast(texto, tipo = "sucesso") {
+      toastTexto.textContent = texto;
+      toast.className = "mostrar " + tipo;
+      setTimeout(() => { toast.className = ""; }, 2500);
+    }
+
+    // ==================== CARRINHO ====================
+    function atualizarCarrinho() {
+      contadorCarrinho.textContent = carrinho.reduce((s, i) => s + i.qtd, 0);
+      conteudoCarrinho.innerHTML = "";
+
+      if (carrinho.length === 0) {
+        conteudoCarrinho.innerHTML = `
+          <div class="carrinho-vazio">
+            <p>Seu carrinho está vazio</p>
+            <p style="font-size:12px;">Adicione pratos para começar seu pedido</p>
+          </div>
+        `;
+        subtotalEl.textContent = formatarPreco(0);
+        totalEl.textContent = "Total: " + formatarPreco(0);
+        mesaCarrinhoEl.textContent = "-";
+        btnFinalizar.disabled = true;
+        return;
+      }
+
+      let subtotal = 0;
+      carrinho.forEach((item, idx) => {
+        subtotal += item.precoNumero * item.qtd;
+        const el = document.createElement("div");
+        el.className = "item-carrinho";
+        el.innerHTML = `
+          <div class="item-img">🍽️</div>
+          <div class="item-info">
+            <div class="item-nome">${item.nome}</div>
+            <div class="item-preco">${formatarPreco(item.precoNumero)}</div>
+            <div class="item-qtd">Qtd: ${item.qtd}</div>
+          </div>
+          <div class="item-acoes">
+            <button class="btn-qtd" onclick="alterarQtd(${idx}, -1)">−</button>
+            <button class="btn-qtd" onclick="alterarQtd(${idx}, 1)">+</button>
+            <button class="btn-remover-item" onclick="removerItem(${idx})" title="Remover">×</button>
+          </div>
+        `;
+        conteudoCarrinho.appendChild(el);
+      });
+
+      subtotalEl.textContent = formatarPreco(subtotal);
+      totalEl.textContent = "Total: " + formatarPreco(subtotal);
+      mesaCarrinhoEl.textContent = mesaSelecionada || "Não informada";
+      btnFinalizar.disabled = !mesaSelecionada || mesaSelecionada.trim() === "";
+    }
+
+    window.alterarQtd = function(idx, delta) {
+      carrinho[idx].qtd += delta;
+      if (carrinho[idx].qtd <= 0) carrinho.splice(idx, 1);
+      atualizarCarrinho();
+      mostrarToast("Carrinho atualizado");
+    };
+
+    window.removerItem = function(idx) {
+      const removido = carrinho.splice(idx, 1)[0];
+      atualizarCarrinho();
+      mostrarToast(removido.nome + " removido");
+    };
+
+    function adicionarAoCarrinho(prato, qtd) {
+      const precoNumero = parseFloat(prato.preco.replace("R$", "").replace(".", "").replace(",", "."));
+      const existente = carrinho.find(i => i.id === prato.id);
+      if (existente) {
+        existente.qtd += qtd;
+      } else {
+        carrinho.push({ id: prato.id, nome: prato.nome, precoNumero, qtd });
+      }
+      atualizarCarrinho();
+      mostrarToast(prato.nome + " adicionado ao carrinho");
+      fecharDetalhes();
+    }
+
+    // Abrir carrinho lateral
+    btnCarrinho.addEventListener("click", () => {
+      carrinhoLateral.classList.add("aberto");
+      carrinhoOverlay.style.display = "block";
+      document.body.style.overflow = "hidden";
+    });
+    btnFecharCarrinho.addEventListener("click", fecharCarrinho);
+
+    function fecharCarrinho() {
+      carrinhoLateral.classList.remove("aberto");
+      carrinhoOverlay.style.display = "none";
+      document.body.style.overflow = "";
+    }
+
+    inputMesa.addEventListener("input", () => {
+      mesaSelecionada = inputMesa.value.trim();
+      atualizarCarrinho();
+    });
+
+    // Finalizar pedido pelo WhatsApp
+    btnFinalizar.addEventListener("click", () => {
+      if (carrinho.length === 0) return;
+      if (!mesaSelecionada) {
+        mostrarToast("Informe o número da mesa", "sucesso");
+        inputMesa.focus();
+        return;
+      }
+
+      let msg = `*Novo pedido - ${RESTAURANTE.nome}*%0A`;
+      msg += `Mesa: ${mesaSelecionada}%0A%0A`;
+      msg += `_Itens:_%0A`;
+      let total = 0;
+      carrinho.forEach((item, i) => {
+        const subt = item.precoNumero * item.qtd;
+        total += subt;
+        msg += `${i + 1}. ${item.nome} x${item.qtd} — ${formatarPreco(subt)}%0A`;
+      });
+      msg += `%0A*Total: ${formatarPreco(total)}*%0A%0A`;
+      msg += `Enviado pelo cardápio 3D.`;
+
+      const url = `https://wa.me/${RESTAURANTE.whatsapp}?text=${msg}`;
+      window.open(url, "_blank");
+    });
+
+    btnAddCarrinho.addEventListener("click", () => {
+      if (!pratoSelecionado) return;
+      const qtd = parseInt(modalQtd.value, 10) || 1;
+      adicionarAoCarrinho(pratoSelecionado, qtd);
+    });
+
+    // ==================== COMPARTILHAMENTO WHATSAPP (prato individual) =====
+    // (mantido do código anterior, integrado nos cards via btn-zap se necessário)
+
+    // ==================== INICIALIZAÇÃO ====================
+    aplicarConfiguracao();
+    renderizar("todos", "");
+    processarURLInicial();
+
+    cats.forEach(c => {
+      c.addEventListener("click", () => {
+        cats.forEach(x => x.classList.remove("ativo"));
+        c.classList.add("ativo");
+        renderizar(c.dataset.cat, buscaEl.value.trim());
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    buscaEl.addEventListener("input", () => {
+      const ativo = document.querySelector(".cat.ativo");
+      renderizar(ativo ? ativo.dataset.cat : "todos", buscaEl.value.trim());
+    });
+
+    fecharViewer.addEventListener("click", fecharViewerFn);
+    btnFecharModal.addEventListener("click", fecharDetalhes);
+    btnFecharModalTexto.addEventListener("click", fecharDetalhes);
+
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) fecharDetalhes();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (!viewerContainer.hidden) fecharViewerFn();
+        if (modal.classList.contains("ativo")) fecharDetalhes();
+        if (carrinhoLateral.classList.contains("aberto")) fecharCarrinho();
+      }
+    });
+
+    // Detecta prato direto na URL
+    function processarURLInicial() {
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get("prato");
+      if (id) {
+        const prato = PRATOS.find(p => p.id == id);
+        if (prato && prato.has3d) {
+          setTimeout(() => abrirViewer(prato), 300);
+        } else if (prato) {
+          setTimeout(() => abrirDetalhes(prato), 300);
+        }
+      }
+    }
+
+    // ==================== EVENTOS DO MODEL-VIEWER ====================
+    if (!window.isSecureContext) {
+      setTimeout(() => mostrarToast("AR requer HTTPS. Publique no GitHub Pages/Netlify/Vercel.", "sucesso"), 1500);
+    }
+
+    viewer.addEventListener("load", () => {
+      loading.hidden = true;
+      arButton.disabled = false;
+      arButton.textContent = "◈ VER NA MINHA MESA";
+    });
+
+    viewer.addEventListener("error", () => {
+      loading.hidden = false;
+      loading.innerHTML = "Não foi possível carregar o modelo 3D.<br><small>Confirme se o arquivo prato.glb está na mesma pasta.</small>";
+      arButton.textContent = "Modelo indisponível";
+    });
+
+    viewer.addEventListener("ar-status", (event) => {
+      if (event.detail.status === "failed") {
+        mostrarToast("Não foi possível iniciar a AR. Permita o acesso à câmera.");
+      }
+    });
+
+    const ua = navigator.userAgent;
+    const isAndroid = /Android/i.test(ua);
+    const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+    function abrirSceneViewerAndroid() {
+      const file = new URL(viewer.getAttribute("src"), window.location.href).href;
+      const fallback = encodeURIComponent(window.location.href);
+      const intent =
+        "intent://arvr.google.com/scene-viewer/1.0?file=" + encodeURIComponent(file) +
+        "&mode=ar_preferred&resizable=true" +
+        "#Intent;scheme=https;package=com.google.android.googlequicksearchbox;" +
+        "action=android.intent.action.VIEW;S.browser_fallback_url=" + fallback + ";end;";
+      window.location.href = intent;
+    }
+
+    arButton.addEventListener("click", async () => {
+      arMessage.classList.remove("show");
+      if (viewer.canActivateAR) {
+        try {
+          await viewer.activateAR();
+        } catch (error) {
+          console.error("Erro ao iniciar AR:", error);
+          if (isAndroid) abrirSceneViewerAndroid();
+          else mostrarToast("Não foi possível iniciar a AR. Tente novamente.");
+        }
+        return;
+      }
+      if (isAndroid && window.isSecureContext) {
+        abrirSceneViewerAndroid();
+      } else if (isIOS) {
+        mostrarToast("No iPhone, abra no Safari e adicione prato.usdz para AR estável.");
+      } else {
+        mostrarToast("AR funciona em celulares compatíveis via HTTPS.");
+      }
+    });
+
+    // ==================== VOLTAR AO TOPO ====================
+    window.addEventListener("scroll", () => {
+      if (window.scrollY > 300) btnTopo.classList.add("visivel");
+      else btnTopo.classList.remove("visivel");
+    });
+    btnTopo.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  </script>
+</body>
+</html>
