@@ -380,11 +380,6 @@
     }
     .btn-3d:hover { background:var(--gold); color:#040404; transform:translateY(-2px); box-shadow:var(--glow); }
     .btn-3d:disabled { opacity:.45; cursor:not-allowed; border-color:var(--muted); color:var(--muted); box-shadow:none; }
-    .btn-copiar-prato {
-      background:var(--surface-2); border:1px solid var(--border); color:var(--gold-light);
-      box-shadow:var(--glow-weak);
-    }
-    .btn-copiar-prato:hover { border-color:var(--gold); color:var(--gold); transform:translateY(-2px); box-shadow:var(--glow); }
     .btn-detalhes {
       background:var(--surface-2); border:1px solid var(--border); color:var(--text);
       box-shadow:var(--glow-weak);
@@ -1065,13 +1060,11 @@
           ${p.dimensao?`<div class="prato-dimensao">${p.dimensao}</div>`:""}
           <div class="acoes-prato">
             ${p.has3d?`<button class="btn-3d" type="button">Ver em 3D</button>`:`<button class="btn-3d" type="button" disabled>Sem 3D</button>`}
-            <button class="btn-copiar-prato" type="button" title="Copiar link do prato">🔗</button>
             <button class="btn-detalhes" type="button">Detalhes</button>
           </div>
         </div>`;
       card.querySelector(".prato-img").addEventListener("click",(e)=>{ e.stopPropagation(); if(p.has3d) abrirViewer(p); else mostrarToast("Modelo 3D deste prato ainda não disponível"); });
       card.querySelector(".btn-3d").addEventListener("click",(e)=>{ e.stopPropagation(); if(p.has3d) abrirViewer(p); else mostrarToast("Modelo 3D deste prato ainda não disponível"); });
-      card.querySelector(".btn-copiar-prato").addEventListener("click",(e)=>{ e.stopPropagation(); copiarLinkPrato(p); });
       card.querySelector(".btn-detalhes").addEventListener("click",(e)=>{ e.stopPropagation(); abrirDetalhes(p); });
       return card;
     }
@@ -1208,15 +1201,6 @@
     });
     btnAddCarrinho.addEventListener("click",()=>{ if(!pratoSelecionado) return; const qtd=parseInt(modalQtd.value,10)||1; adicionarAoCarrinho(pratoSelecionado,qtd); });
 
-    /* Copiar link individual do prato (sem WhatsApp) */
-    function copiarLinkPrato(p){
-      const link = window.location.origin + window.location.pathname + "?prato=" + p.id;
-      navigator.clipboard.writeText(link).then(()=>{
-        mostrarToast("Link do prato copiado");
-      }).catch(()=>{
-        mostrarToast("Não foi possível copiar");
-      });
-    }
 
     /* ============ VIEWER EVENTS ============ */
     if(!window.isSecureContext){ setTimeout(()=>mostrarToast("AR requer HTTPS. Publique no GitHub Pages/Netlify/Vercel."),1500); }
