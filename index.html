@@ -249,7 +249,19 @@
       opacity:0; transition:opacity .3s;
     }
     .prato-card:hover .prato-img::after { opacity:1; }
-    .icone-3d { font-size:54px; opacity:0.5; filter:drop-shadow(0 6px 12px rgba(0,0,0,0.5)); }
+    .placeholder-3d {
+      width:70px; height:70px; border-radius:50%;
+      background:radial-gradient(circle at 30% 30%, rgba(197,160,89,0.35), transparent 60%),
+                  conic-gradient(from 0deg, var(--gold), transparent);
+      border:2px solid var(--gold-dim);
+      box-shadow:0 0 24px rgba(197,160,89,0.25);
+      display:grid; place-items:center; font-size:32px;
+      animation:float 4s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%,100% { transform:translateY(0); }
+      50% { transform:translateY(-8px); }
+    }
     .badge-3d {
       position:absolute; top:14px; right:14px;
       background:var(--gold); color:#040404;
@@ -257,6 +269,14 @@
       padding:5px 12px; border-radius:9px; letter-spacing:1.5px;
       text-transform:uppercase; box-shadow:0 6px 16px rgba(197,160,89,0.35);
       z-index:2;
+    }
+    .badge-destaque {
+      position:absolute; top:14px; left:14px;
+      background:var(--gold-dim); color:#fff;
+      font-family:'Playfair Display', serif; font-size:10px; font-weight:800;
+      padding:5px 12px; border-radius:9px; letter-spacing:1.5px;
+      text-transform:uppercase; z-index:2;
+      box-shadow:0 6px 16px rgba(197,160,89,0.2);
     }
     .prato-info { padding:22px; display:flex; flex-direction:column; gap:10px; flex:1; }
     .prato-meta { display:flex; gap:8px; flex-wrap:wrap; }
@@ -524,7 +544,7 @@
       display:flex; align-items:center; justify-content:center;
       color:var(--muted); font-size:11px; position:relative;
     }
-    .modal-img .icone-3d { font-size:60px; opacity:0.5; }
+    .modal-img .placeholder-3d { width:64px; height:64px; font-size:28px; animation:none; }
     .modal-badge {
       position:absolute; top:14px; right:16px;
       background:var(--gold); color:#040404; font-size:10px; font-weight:800;
@@ -721,7 +741,7 @@
     <div class="modal-content">
       <button class="modal-close" id="fechar-modal">✕</button>
       <div class="modal-img">
-        <div class="icone-3d">🍽️</div>
+        <div class="placeholder-3d">🍽️</div>
         <div class="modal-badge" id="modal-badge">3D</div>
       </div>
       <div class="modal-info">
@@ -771,8 +791,8 @@
   <div id="toast"><span id="toast-icone">✓</span><span id="toast-texto">Item adicionado</span></div>
 
   <script>
-    /* ============ CONFIGURAÇÃO ============ */
-    const RESTAURANTE = {
+    /* ============ CONFIGURAÇÃO (padrões) ============ */
+    const RESTAURANTE_PADRAO = {
       nome: "Petry",
       descricao: "Experiência gastronômica premium. Veja cada prato em três dimensões na sua mesa, com realidade aumentada — sem instalar nada.",
       mesa: "Sua Mesa",
@@ -783,20 +803,25 @@
       whatsapp: "5522999999999"
     };
 
-    const PRATOS = [
-      { id:1, cat:"destaques", nome:"Moqueca de Peixe", preco:"R$ 48,00", tag:"mais-pedido", has3d:true, glb:"prato.glb", descricao:"Peixe fresco com leite de coco, dendê e farofa de banana. Acompanha arroz e pirão.", dimensao:"Prato 27 cm" },
-      { id:2, cat:"destaques", nome:"Pizza Margherita", preco:"R$ 42,00", tag:"novo", has3d:true, glb:"prato.glb", descricao:"Molho de tomate, muçarela de búfala e manjericão fresco. Forno a lenha.", dimensao:"Diâmetro 30 cm" },
-      { id:3, cat:"pratos", nome:"Feijoada Completa", preco:"R$ 52,00", tag:"mais-pedido", has3d:true, glb:"prato.glb", descricao:"Feijão preto com carnes suínas, acompanhamentos e farofa.", dimensao:"Prato 27 cm" },
-      { id:4, cat:"pratos", nome:"Strogonoff de Frango", preco:"R$ 38,00", tag:"", has3d:true, glb:"prato.glb", descricao:"Frango ao molho cremoso com batata palha e arroz branco.", dimensao:"Prato 24 cm" },
-      { id:5, cat:"lanches", nome:"X-Bacon", preco:"R$ 26,00", tag:"", has3d:false, glb:"", descricao:"Carne 150g, queijo prato, bacon crocante e molho especial.", dimensao:"Lanche 14 cm" },
-      { id:6, cat:"pizzas", nome:"Pizza Calabresa", preco:"R$ 44,00", tag:"", has3d:false, glb:"", descricao:"Calabresa, cebola e queijo mussarela. Forno a lenha.", dimensao:"Diâmetro 30 cm" },
-      { id:7, cat:"sobremesas", nome:"Pudim de Leite", preco:"R$ 14,00", tag:"", has3d:false, glb:"", descricao:"Pudim clássico com calda de caramelo.", dimensao:"Porção 100 ml" },
-      { id:8, cat:"bebidas", nome:"Refrigerante Lata", preco:"R$ 6,00", tag:"", has3d:false, glb:"", descricao:"Lata 350 ml gelada.", dimensao:"Lata 350 ml" },
+    const PRATOS_PADRAO = [
+      { id:1, cat:"destaques", nome:"Moqueca de Peixe", preco:"R$ 48,00", tag:"mais-pedido", has3d:true, glb:"prato.glb", descricao:"Peixe fresco com leite de coco, dendê e farofa de banana. Acompanha arroz e pirão.", dimensao:"Prato 27 cm", imagem:"" },
+      { id:2, cat:"destaques", nome:"Pizza Margherita", preco:"R$ 42,00", tag:"novo", has3d:true, glb:"prato.glb", descricao:"Molho de tomate, muçarela de búfala e manjericão fresco. Forno a lenha.", dimensao:"Diâmetro 30 cm", imagem:"" },
+      { id:3, cat:"pratos", nome:"Feijoada Completa", preco:"R$ 52,00", tag:"mais-pedido", has3d:true, glb:"prato.glb", descricao:"Feijão preto com carnes suínas, acompanhamentos e farofa.", dimensao:"Prato 27 cm", imagem:"" },
+      { id:4, cat:"pratos", nome:"Strogonoff de Frango", preco:"R$ 38,00", tag:"", has3d:true, glb:"prato.glb", descricao:"Frango ao molho cremoso com batata palha e arroz branco.", dimensao:"Prato 24 cm", imagem:"" },
+      { id:5, cat:"lanches", nome:"X-Bacon", preco:"R$ 26,00", tag:"", has3d:false, glb:"", descricao:"Carne 150g, queijo prato, bacon crocante e molho especial.", dimensao:"Lanche 14 cm", imagem:"" },
+      { id:6, cat:"pizzas", nome:"Pizza Calabresa", preco:"R$ 44,00", tag:"", has3d:false, glb:"", descricao:"Calabresa, cebola e queijo mussarela. Forno a lenha.", dimensao:"Diâmetro 30 cm", imagem:"" },
+      { id:7, cat:"sobremesas", nome:"Pudim de Leite", preco:"R$ 14,00", tag:"", has3d:false, glb:"", descricao:"Pudim clássico com calda de caramelo.", dimensao:"Porção 100 ml", imagem:"" },
+      { id:8, cat:"bebidas", nome:"Refrigerante Lata", preco:"R$ 6,00", tag:"", has3d:false, glb:"", descricao:"Lata 350 ml gelada.", dimensao:"Lata 350 ml", imagem:"" },
     ];
 
+    let RESTAURANTE = { ...RESTAURANTE_PADRAO };
+    let PRATOS = [...PRATOS_PADRAO];
     let pratoSelecionado = null;
     let carrinho = [];
     let mesaSelecionada = "";
+
+    const CHAVE_ADMIN = "petry3d_admin";
+    const CHAVE_CARRINHO = "petry3d_carrinho";
 
     /* ============ DOM ============ */
     const nomeEl=document.getElementById("nome-restaurante"), descEl=document.getElementById("desc-restaurante");
@@ -827,6 +852,25 @@
     function formatarTelefone(num){ const d=num.replace(/\D/g,""); if(d.length>=13) return `(${d.slice(2,4)}) ${d.slice(4,9)}-${d.slice(9)}`; return num; }
     function tagLabel(t){ if(t==="exclusivo")return "Exclusivo"; if(t==="mais-pedido")return "Mais pedido"; if(t==="novo")return "Novo"; return t; }
 
+    // Carrega dados salvos pelo admin (localStorage compartilhado)
+    function carregarDadosAdmin(){
+      try{
+        const salvo = localStorage.getItem(CHAVE_ADMIN);
+        if(!salvo) return false;
+        const d = JSON.parse(salvo);
+        if(d.nome) RESTAURANTE.nome = d.nome;
+        if(d.descricao) RESTAURANTE.descricao = d.descricao;
+        if(d.mesa) RESTAURANTE.mesa = d.mesa;
+        if(d.endereco) RESTAURANTE.endereco = d.endereco;
+        if(d.enderecoMaps) RESTAURANTE.enderecoMaps = d.enderecoMaps;
+        if(d.horario) RESTAURANTE.horario = d.horario;
+        if(d.telefone) RESTAURANTE.telefone = d.telefone;
+        if(d.whatsapp) RESTAURANTE.whatsapp = d.whatsapp;
+        if(d.pratos && Array.isArray(d.pratos) && d.pratos.length) PRATOS = d.pratos;
+        return true;
+      }catch(e){ return false; }
+    }
+
     function aplicarConfiguracao(){
       if(nomeEl) nomeEl.textContent=RESTAURANTE.nome;
       if(descEl) descEl.textContent=RESTAURANTE.descricao;
@@ -849,9 +893,11 @@
       card.className="prato-card";
       card.style.animationDelay=(Math.random()*0.15)+"s";
       const badge3d=p.has3d?"<div class='badge-3d'>3D</div>":"";
+      const badgeDestaque = (p.tag==="mais-pedido" || p.tag==="novo") ? "<div class='badge-destaque'>"+(p.tag==="mais-pedido"?"Mais pedido":"Novo")+"</div>" : "";
       const tagHtml=p.tag?`<span class="tag ${p.tag}">${tagLabel(p.tag)}</span>`:"";
+      const shareText = encodeURIComponent(`${p.nome} — ${p.preco} · ${RESTAURANTE.nome}`);
       card.innerHTML=`
-        <div class="prato-img">${badge3d}<div class="icone-3d">🍽️</div></div>
+        <div class="prato-img">${badge3d}${badgeDestaque}<div class="placeholder-3d">🍽️</div></div>
         <div class="prato-info">
           <div class="prato-meta">${tagHtml}</div>
           <div class="prato-nome">${p.nome}</div>
@@ -859,10 +905,12 @@
           ${p.dimensao?`<div class="prato-dimensao">${p.dimensao}</div>`:""}
           <div class="acoes-prato">
             ${p.has3d?`<button class="btn-3d" type="button">Ver em 3D</button>`:`<button class="btn-3d" type="button" disabled>Sem 3D</button>`}
+            <button class="btn-zap-prato" type="button" title="Compartilhar prato">📱</button>
             <button class="btn-detalhes" type="button">Detalhes</button>
           </div>
         </div>`;
       card.querySelector(".btn-3d").addEventListener("click",(e)=>{ e.stopPropagation(); if(p.has3d) abrirViewer(p); });
+      card.querySelector(".btn-zap-prato").addEventListener("click",(e)=>{ e.stopPropagation(); compartilharPrato(p); });
       card.querySelector(".btn-detalhes").addEventListener("click",(e)=>{ e.stopPropagation(); abrirDetalhes(p); });
       return card;
     }
@@ -922,14 +970,28 @@
       setTimeout(()=>{ toast.className=""; },2500);
     }
 
-    /* ============ CARRINHO ============ */
+    /* ============ CARRINHO (persistente) ============ */
+    function carregarCarrinho(){
+      try{
+        const salvo = localStorage.getItem(CHAVE_CARRINHO);
+        if(salvo) carrinho = JSON.parse(salvo);
+      }catch(e){ carrinho = []; }
+      // também restaura mesa se houver
+      try{
+        const m = localStorage.getItem("petry3d_mesa");
+        if(m){ mesaSelecionada = m; inputMesa.value = m; }
+      }catch(e){}
+    }
+    function salvarCarrinho(){
+      try{ localStorage.setItem(CHAVE_CARRINHO, JSON.stringify(carrinho)); }catch(e){}
+    }
     function atualizarCarrinho(){
       contadorCarrinho.textContent=carrinho.reduce((s,i)=>s+i.qtd,0);
       conteudoCarrinho.innerHTML="";
       if(carrinho.length===0){
         conteudoCarrinho.innerHTML=`<div class="carrinho-vazio"><p>Seu carrinho está vazio</p><p style="font-size:12px;">Adicione pratos para começar seu pedido</p></div>`;
         subtotalEl.textContent=formatarPreco(0); totalEl.textContent="Total: "+formatarPreco(0);
-        mesaCarrinhoEl.textContent="-"; btnFinalizar.disabled=true; return;
+        mesaCarrinhoEl.textContent="-"; btnFinalizar.disabled=true; salvarCarrinho(); return;
       }
       let subtotal=0; carrinho.forEach((item,idx)=>{
         subtotal+=item.precoNumero*item.qtd;
@@ -951,6 +1013,7 @@
       subtotalEl.textContent=formatarPreco(subtotal); totalEl.textContent="Total: "+formatarPreco(subtotal);
       mesaCarrinhoEl.textContent=mesaSelecionada||"Não informada";
       btnFinalizar.disabled=!mesaSelecionada||mesaSelecionada.trim()==="";
+      salvarCarrinho();
     }
     window.alterarQtd=function(idx,delta){ carrinho[idx].qtd+=delta; if(carrinho[idx].qtd<=0) carrinho.splice(idx,1); atualizarCarrinho(); mostrarToast("Carrinho atualizado"); };
     window.removerItem=function(idx){ const r=carrinho.splice(idx,1)[0]; atualizarCarrinho(); mostrarToast(r.nome+" removido"); };
@@ -963,7 +1026,7 @@
     btnCarrinho.addEventListener("click",()=>{ carrinhoLateral.classList.add("aberto"); carrinhoOverlay.classList.add("aberto"); document.body.style.overflow="hidden"; });
     btnFecharCarrinho.addEventListener("click",fecharCarrinho);
     function fecharCarrinho(){ carrinhoLateral.classList.remove("aberto"); carrinhoOverlay.classList.remove("aberto"); document.body.style.overflow=""; }
-    inputMesa.addEventListener("input",()=>{ mesaSelecionada=inputMesa.value.trim(); atualizarCarrinho(); });
+    inputMesa.addEventListener("input",()=>{ mesaSelecionada=inputMesa.value.trim(); try{ localStorage.setItem("petry3d_mesa",mesaSelecionada);}catch(e){}; atualizarCarrinho(); });
     btnFinalizar.addEventListener("click",()=>{
       if(carrinho.length===0) return;
       if(!mesaSelecionada){ mostrarToast("Informe o número da mesa"); inputMesa.focus(); return; }
@@ -973,6 +1036,13 @@
       window.open(`https://wa.me/${RESTAURANTE.whatsapp}?text=${msg}`,"_blank");
     });
     btnAddCarrinho.addEventListener("click",()=>{ if(!pratoSelecionado) return; const qtd=parseInt(modalQtd.value,10)||1; adicionarAoCarrinho(pratoSelecionado,qtd); });
+
+    /* Compartilhar prato individual pelo WhatsApp */
+    function compartilharPrato(p){
+      const msg = `*${p.nome}* — ${p.preco}%0A${encodeURIComponent(p.descricao||"")}%0A%0AVeja no cardápio 3D: ${window.location.origin}${window.location.pathname}?prato=${p.id}%0A%0A${RESTAURANTE.nome}`;
+      window.open(`https://wa.me/?text=${msg}`,"_blank");
+      mostrarToast("Prato compartilhado");
+    }
 
     /* ============ VIEWER EVENTS ============ */
     if(!window.isSecureContext){ setTimeout(()=>mostrarToast("AR requer HTTPS. Publique no GitHub Pages/Netlify/Vercel."),1500); }
@@ -999,7 +1069,11 @@
     }
 
     /* ============ INIT ============ */
-    aplicarConfiguracao(); renderizar("todos",""); processarURLInicial();
+    carregarDadosAdmin();
+    carregarCarrinho();
+    aplicarConfiguracao();
+    renderizar("todos","");
+    processarURLInicial();
     cats.forEach(c=>{ c.addEventListener("click",()=>{ cats.forEach(x=>x.classList.remove("ativo")); c.classList.add("ativo"); renderizar(c.dataset.cat,buscaEl.value.trim()); window.scrollTo({top:0,behavior:"smooth"}); }); });
     buscaEl.addEventListener("input",()=>{ const ativo=document.querySelector(".cat.ativo"); renderizar(ativo?ativo.dataset.cat:"todos",buscaEl.value.trim()); });
     window.addEventListener("scroll",()=>{ if(window.scrollY>300) btnTopo.classList.add("visivel"); else btnTopo.classList.remove("visivel"); });
