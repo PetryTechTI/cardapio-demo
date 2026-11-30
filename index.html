@@ -742,8 +742,13 @@
     }
     .btn-finalizar:hover { transform:translateY(-3px); box-shadow:0 0 45px rgba(197,160,89,0.55); }
     .btn-finalizar:disabled { opacity:.55; cursor:not-allowed; box-shadow:none; }
-
-    /* ============ MODAL DETALHES (glass) ============ */
+    .btn-limpar {
+      width:100%; background:transparent; border:1px solid var(--border);
+      color:var(--muted); padding:12px; border-radius:12px;
+      font-weight:700; font-size:13px; margin-top:10px;
+      font-family:'Inter', sans-serif; transition:all .25s;
+    }
+    .btn-limpar:hover { border-color:var(--gold); color:var(--gold); }
     #modal-detalhes {
       display:none; position:fixed; inset:0; z-index:800;
       background:rgba(5,5,5,0.8); backdrop-filter:blur(6px);
@@ -1057,6 +1062,7 @@
         <input type="number" id="carrinho-input-mesa" min="1" placeholder="Ex: 4">
       </div>
       <button class="btn-finalizar" id="btn-finalizar" disabled>Resumo do Pedido</button>
+      <button class="btn-limpar" id="btn-limpar-carrinho" type="button">Limpar carrinho</button>
     </div>
   </div>
 
@@ -1418,6 +1424,11 @@
       });
     });
     btnAddCarrinho.addEventListener("click",()=>{ if(!pratoSelecionado) return; const qtd=parseInt(modalQtd.value,10)||1; adicionarAoCarrinho(pratoSelecionado,qtd); });
+    document.getElementById("btn-limpar-carrinho").addEventListener("click",()=>{
+      if(carrinho.length===0){ mostrarToast("Carrinho já está vazio"); return; }
+      carrinho=[]; salvarCarrinho(); atualizarCarrinho();
+      fecharCarrinho(); mostrarToast("Carrinho limpo");
+    });
 
 
     /* ============ VIEWER EVENTS ============ */
