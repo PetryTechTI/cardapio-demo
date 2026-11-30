@@ -291,6 +291,10 @@
           <label>Mesa padrão (exibida no cardápio)</label>
           <input type="text" id="input-mesa" value="Sua Mesa">
         </div>
+        <div class="form-group">
+          <label>Chave Pix (CPF/CNPJ/e-mail/celular)</label>
+          <input type="text" id="input-pix" value="" placeholder="Ex: 123.456.789-00">
+        </div>
       </div>
       <button class="btn" onclick="salvarDados()">Salvar dados do restaurante</button>
     </div>
@@ -309,6 +313,7 @@
             <th>Modelo 3D</th>
             <th>AR</th>
             <th>Tag</th>
+            <th>Disponível</th>
             <th>Ações</th>
           </tr>
         </thead>
@@ -379,16 +384,16 @@
     const PADRAO = {
       nome: "Petry", endereco: "Cabo Frio · Rua da Abobrinha, 7",
       enderecoMaps: "Cabo Frio, Rua da Abobrinha, 7, RJ", horario: "24h / 7 dias",
-      telefone: "5522999999999", mesa: "Sua Mesa", modelo: "prato.glb",
+      telefone: "5522999999999", mesa: "Sua Mesa", modelo: "prato.glb", pix: "",
       pratos: [
-        { id:1, nome:"Moqueca de Peixe", cat:"destaques", preco:"R$ 48,00", tag:"mais-pedido", has3d:true, glb:"prato.glb", descricao:"Peixe fresco com leite de coco, dendê e farofa de banana. Acompanha arroz e pirão.", dimensao:"Prato 27 cm", imagem:"" },
-        { id:2, nome:"Pizza Margherita", cat:"destaques", preco:"R$ 42,00", tag:"novo", has3d:true, glb:"prato.glb", descricao:"Molho de tomate, muçarela de búfala e manjericão fresco. Forno a lenha.", dimensao:"Diâmetro 30 cm", imagem:"" },
-        { id:3, nome:"Feijoada Completa", cat:"pratos", preco:"R$ 52,00", tag:"mais-pedido", has3d:true, glb:"prato.glb", descricao:"Feijão preto com carnes suínas, acompanhamentos e farofa.", dimensao:"Prato 27 cm", imagem:"" },
-        { id:4, nome:"Strogonoff de Frango", cat:"pratos", preco:"R$ 38,00", tag:"", has3d:true, glb:"prato.glb", descricao:"Frango ao molho cremoso com batata palha e arroz branco.", dimensao:"Prato 24 cm", imagem:"" },
-        { id:5, nome:"X-Bacon", cat:"lanches", preco:"R$ 26,00", tag:"", has3d:false, glb:"", descricao:"Carne 150g, queijo prato, bacon crocante e molho especial.", dimensao:"Lanche 14 cm", imagem:"" },
-        { id:6, nome:"Pizza Calabresa", cat:"pizzas", preco:"R$ 44,00", tag:"", has3d:false, glb:"", descricao:"Calabresa, cebola e queijo mussarela. Forno a lenha.", dimensao:"Diâmetro 30 cm", imagem:"" },
-        { id:7, nome:"Pudim de Leite", cat:"sobremesas", preco:"R$ 14,00", tag:"", has3d:false, glb:"", descricao:"Pudim clássico com calda de caramelo.", dimensao:"Porção 100 ml", imagem:"" },
-        { id:8, nome:"Refrigerante Lata", cat:"bebidas", preco:"R$ 6,00", tag:"", has3d:false, glb:"", descricao:"Lata 350 ml gelada.", dimensao:"Lata 350 ml", imagem:"" },
+        { id:1, nome:"Moqueca de Peixe", cat:"destaques", preco:"R$ 48,00", tag:"mais-pedido", has3d:true, glb:"prato.glb", descricao:"Peixe fresco com leite de coco, dendê e farofa de banana. Acompanha arroz e pirão.", dimensao:"Prato 27 cm", imagem:"", disponivel:true },
+        { id:2, nome:"Pizza Margherita", cat:"destaques", preco:"R$ 42,00", tag:"novo", has3d:true, glb:"prato.glb", descricao:"Molho de tomate, muçarela de búfala e manjericão fresco. Forno a lenha.", dimensao:"Diâmetro 30 cm", imagem:"", disponivel:true },
+        { id:3, nome:"Feijoada Completa", cat:"pratos", preco:"R$ 52,00", tag:"mais-pedido", has3d:true, glb:"prato.glb", descricao:"Feijão preto com carnes suínas, acompanhamentos e farofa.", dimensao:"Prato 27 cm", imagem:"", disponivel:true },
+        { id:4, nome:"Strogonoff de Frango", cat:"pratos", preco:"R$ 38,00", tag:"", has3d:true, glb:"prato.glb", descricao:"Frango ao molho cremoso com batata palha e arroz branco.", dimensao:"Prato 24 cm", imagem:"", disponivel:true },
+        { id:5, nome:"X-Bacon", cat:"lanches", preco:"R$ 26,00", tag:"", has3d:false, glb:"", descricao:"Carne 150g, queijo prato, bacon crocante e molho especial.", dimensao:"Lanche 14 cm", imagem:"", disponivel:true },
+        { id:6, nome:"Pizza Calabresa", cat:"pizzas", preco:"R$ 44,00", tag:"", has3d:false, glb:"", descricao:"Calabresa, cebola e queijo mussarela. Forno a lenha.", dimensao:"Diâmetro 30 cm", imagem:"", disponivel:true },
+        { id:7, nome:"Pudim de Leite", cat:"sobremesas", preco:"R$ 14,00", tag:"", has3d:false, glb:"", descricao:"Pudim clássico com calda de caramelo.", dimensao:"Porção 100 ml", imagem:"", disponivel:true },
+        { id:8, nome:"Refrigerante Lata", cat:"bebidas", preco:"R$ 6,00", tag:"", has3d:false, glb:"", descricao:"Lata 350 ml gelada.", dimensao:"Lata 350 ml", imagem:"", disponivel:true },
       ]
     };
 
@@ -414,6 +419,7 @@
       document.getElementById("input-horario").value = d.horario;
       document.getElementById("input-telefone").value = d.telefone;
       document.getElementById("input-mesa").value = d.mesa;
+      document.getElementById("input-pix").value = d.pix || "";
       document.getElementById("admin-nome").textContent = d.nome;
       document.getElementById("admin-endereco").textContent = d.endereco;
       document.getElementById("admin-horario").textContent = d.horario;
@@ -439,6 +445,11 @@
           <td><span class="arquivo-nome" style="font-size:11px;">${p.glb||"—"}</span></td>
           <td><span class="label-chip ${p.has3d?'chip-sim':'chip-nao'}">${p.has3d?'Sim':'Não'}</span></td>
           <td><span class="tag-chip ${p.tag?'chip-'+p.tag:'chip-nenhum'}">${tagLabel(p.tag)}</span></td>
+          <td>
+            <span class="label-chip ${p.disponivel!==false?'chip-sim':'chip-nao'}" onclick="toggleDisponivel(${p.id})" title="Alternar disponível/indisponível" style="cursor:pointer;">
+              ${p.disponivel!==false?'Sim':'Não'}
+            </span>
+          </td>
           <td>
             <a href="#" class="acao" onclick="moverPrato(${p.id},-1)" title="Mover para cima">↑</a>
             <a href="#" class="acao" onclick="moverPrato(${p.id},1)" title="Mover para baixo">↓</a>
@@ -497,6 +508,14 @@
       mostrarToast("Ordem atualizada — clique em Salvar pratos para persistir");
     }
 
+    function toggleDisponivel(id){
+      const p = pratosAdmin.find(x=>x.id===id);
+      if(!p) return;
+      p.disponivel = p.disponivel!==false;
+      renderTabelaPratos();
+      mostrarToast(p.disponivel?"Prato disponível":"Prato indisponível (não aparece no cardápio)");
+    }
+
     function salvarDados(){
       const dados = {
         nome: document.getElementById("input-nome").value.trim() || PADRAO.nome,
@@ -505,6 +524,7 @@
         horario: document.getElementById("input-horario").value.trim() || PADRAO.horario,
         telefone: document.getElementById("input-telefone").value.trim() || PADRAO.telefone,
         mesa: document.getElementById("input-mesa").value.trim() || PADRAO.mesa,
+        pix: document.getElementById("input-pix").value.trim() || "",
         modelo: document.getElementById("admin-modelo").textContent || PADRAO.modelo,
         pratos: pratosAdmin
       };

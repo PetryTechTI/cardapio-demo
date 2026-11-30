@@ -12,6 +12,7 @@
   <meta property="og:url" content="https://petrytechti.github.io/cardapio-demo/">
   <meta property="og:image" content="https://petrytechti.github.io/cardapio-demo/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
   <link rel="manifest" href="manifest.json">
   <link rel="preload" href="prato.glb" as="fetch" crossorigin="anonymous">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -448,6 +449,14 @@
       text-transform:uppercase; border:1px solid var(--border);
       z-index:2;
     }
+    .badge-indisponivel {
+      position:absolute; top:14px; right:14px;
+      background:rgba(244,162,97,0.15); color:#f4a261;
+      font-family:'Playfair Display', serif; font-size:10px; font-weight:800;
+      padding:5px 12px; border-radius:9px; letter-spacing:1.5px;
+      text-transform:uppercase; border:1px solid rgba(244,162,97,0.3);
+      z-index:2;
+    }
     .badge-destaque {
       position:absolute; top:14px; left:14px;
       background:var(--gold-dim); color:#fff;
@@ -530,6 +539,13 @@
     }
     .btn-3d:hover { background:var(--gold); color:#040404; transform:translateY(-2px); box-shadow:var(--glow); }
     .btn-3d:disabled { opacity:.45; cursor:not-allowed; border-color:var(--muted); color:var(--muted); box-shadow:none; }
+    .btn-favorito {
+      width:36px; height:36px; border-radius:10px; border:1px solid var(--border);
+      background:var(--surface-2); color:var(--muted); font-size:16px; display:flex; align-items:center; justify-content:center;
+      cursor:pointer; transition:all .25s;
+    }
+    .btn-favorito.ativo { border-color:var(--gold); color:var(--gold); background:rgba(197,160,89,0.15); box-shadow:var(--glow-weak); }
+    .btn-favorito:hover { border-color:var(--gold); color:var(--gold); }
     .btn-detalhes {
       background:var(--surface-2); border:1px solid var(--border); color:var(--text);
       box-shadow:var(--glow-weak);
@@ -893,6 +909,24 @@
       from { opacity:0; transform:translateY(20px); }
       to { opacity:1; transform:translateY(0); }
     }
+
+    /* Pagamento Pix */
+    #pix-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.7); backdrop-filter:blur(6px); z-index:48; display:none; }
+    #pix-panel { position:fixed; inset:auto; top:8vh; left:50%; transform:translateX(-50%); width:min(92vw,430px); background:var(--surface-2); border:1px solid var(--glass-border); border-radius:var(--radius); z-index:49; display:none; flex-direction:column; overflow:hidden; box-shadow:var(--shadow); animation:confirmaUp 0.4s ease; }
+    #pix-panel.shown, #pix-overlay.shown { display:flex; }
+    #pix-panel { display:flex; }
+    .pix-header { display:flex; align-items:center; justify-content:space-between; padding:18px 22px; border-bottom:1px solid var(--glass-border); }
+    .pix-titulo { font-family:'Playfair Display', serif; font-size:20px; color:var(--gold); font-weight:700; letter-spacing:0.5px; }
+    .btn-fechar-pix { background:transparent; border:none; color:var(--text); font-size:20px; cursor:pointer; line-height:1; padding:2px 8px; border-radius:8px; }
+    .btn-fechar-pix:hover { color:var(--gold); }
+    .pix-conteudo { padding:24px 22px; display:flex; flex-direction:column; align-items:center; gap:14px; }
+    .pix-valor { font-family:'Playfair Display', serif; font-size:32px; font-weight:800; color:var(--text); }
+    #pix-qrcode { width:210px; height:210px; background:#fff; padding:12px; border-radius:14px; box-shadow:0 12px 30px rgba(0,0,0,0.5); }
+    .pix-copia { width:100%; display:flex; flex-direction:column; gap:6px; margin-top:8px; }
+    .pix-label { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px; font-weight:700; }
+    .pix-codigo { font-family:'monospace'; font-size:12px; color:var(--text); word-break:break-all; background:#000; border:1px solid var(--border); padding:10px 14px; border-radius:10px; }
+    .btn-copia-pix { width:100%; background:var(--surface); border:1px solid var(--border); color:var(--text); padding:10px 14px; border-radius:10px; font-size:13px; font-weight:700; transition:all .2s; }
+    .btn-copia-pix:hover { border-color:var(--gold); color:var(--gold); }
 
     #modal-detalhes {
       display:none; position:fixed; inset:0; z-index:800;
@@ -1261,6 +1295,29 @@
   <!-- Toast -->
   <div id="toast"><span id="toast-icone">✓</span><span id="toast-texto">Item adicionado</span></div>
 
+  <!-- Pagamento Pix -->
+  <div id="pix-overlay" onclick="fecharPix()"></div>
+  <div id="pix-panel">
+    <div class="pix-header">
+      <div class="pix-titulo">Pagamento Pix</div>
+      <button class="btn-fechar-pix" id="btn-fechar-pix">✕</button>
+    </div>
+    <div class="pix-conteudo">
+      <div class="pix-valor"><span id="pix-valor-total">R$ 0,00</span></div>
+      <div id="pix-qrcode"></div>
+      <div class="pix-copia">
+        <div class="pix-label">Chave Pix</div>
+        <div class="pix-codigo" id="pix-codigo">—</div>
+        <button class="btn-copia-pix" id="btn-copia-pix">Copiar código Pix</button>
+      </div>
+      <div class="pix-instrucoes" style="font-size:12px; color:var(--muted); margin-top:10px; line-height:1.5;">
+        Abra o app do seu banco → Pix → Pagar com QR Code (ou cole a chave acima).<br>
+        Valor: <span id="pix-valor-instrucao">R$ 0,00</span>. Após pagar, informe o número da mesa ao restaurante.
+      </div>
+    </div>
+    <button class="btn btn-ok" id="btn-ok-pix" style="margin-top:14px;">Pagamento realizado</button>
+  </div>
+
   <script>
     /* ============ CONFIGURAÇÃO (padrões) ============ */
     const RESTAURANTE_PADRAO = {
@@ -1294,7 +1351,9 @@
     const CHAVE_ADMIN = "petry3d_admin";
     const CHAVE_CARRINHO = "petry3d_carrinho";
     const CHAVE_PEDIDOS = "petry3d_pedidos";
+    const CHAVE_FAVORITOS = "petry3d_favoritos";
     let PEDIDOS = [];
+    let FAVORITOS = new Set();
 
     /* ============ DOM ============ */
     const nomeEl=document.getElementById("nome-restaurante"), descEl=document.getElementById("desc-restaurante");
@@ -1317,6 +1376,15 @@
     const cupomMsg=document.getElementById("cupom-mensagem");
     const carrinhoDescontoEl=document.getElementById("carrinho-desconto");
     const btnHistorico=document.getElementById("btn-historico");
+    const pixOverlay=document.getElementById("pix-overlay");
+    const pixPanel=document.getElementById("pix-panel");
+    const pixQrEl=document.getElementById("pix-qrcode");
+    const pixValorEl=document.getElementById("pix-valor-total");
+    const pixValorInstrucaoEl=document.getElementById("pix-valor-instrucao");
+    const pixCodigoEl=document.getElementById("pix-codigo");
+    const btnCopiaPix=document.getElementById("btn-copia-pix");
+    const btnOkPix=document.getElementById("btn-ok-pix");
+    const btnFecharPix=document.getElementById("btn-fechar-pix");
     const historicoOverlay=document.getElementById("historico-overlay");
     const historicoPanel=document.getElementById("historico-panel");
     const historicoLista=document.getElementById("historico-lista");
@@ -1374,7 +1442,11 @@
       const card=document.createElement("article");
       card.className="prato-card";
       card.style.animationDelay=(Math.random()*0.15)+"s";
-      const badge3d=p.has3d?"<div class='badge-3d'>3D</div>":(!p.imagem?"<div class='badge-sem3d'>Sem 3D</div>":"");
+      const indisponivel = p.disponivel===false;
+      let badgeTopRight = "";
+      if(indisponivel) badgeTopRight = "<div class='badge-indisponivel'>Indisponível</div>";
+      else if(p.has3d) badgeTopRight = "<div class='badge-3d'>3D</div>";
+      else if(!p.imagem) badgeTopRight = "<div class='badge-sem3d'>Sem 3D</div>";
       const dica3d=p.has3d?"<div class='dica-3d'>🔍 Girar 360°</div>":"";
       const badgeDestaque = (p.tag==="mais-pedido" || p.tag==="novo") ? "<div class='badge-destaque'>"+(p.tag==="mais-pedido"?"Mais pedido":"Novo")+"</div>" : "";
       const tagHtml=p.tag?`<span class="tag ${p.tag}">${tagLabel(p.tag)}</span>`:"";
@@ -1384,7 +1456,7 @@
         ? `<img class="prato-imagem-real" src="${p.imagem}" alt="${p.nome}" loading="lazy" decoding="async" onload="this.classList.add('loaded')">`
         : `<div class="placeholder-3d">🍽️</div>`;
       card.innerHTML=`
-        <div class="prato-img">${badge3d}${badgeDestaque}${dica3d}${imgHtml}</div>
+        <div class="prato-img">${badgeTopRight}${badgeDestaque}${dica3d}${imgHtml}</div>
         <div class="prato-info">
           <div class="prato-meta">${tagHtml}</div>
           <div class="prato-nome">${nomeDestacado}</div>
@@ -1393,6 +1465,7 @@
           <div class="acoes-prato">
             ${p.has3d?`<button class="btn-3d" type="button">Ver em 3D</button>`:`<button class="btn-3d" type="button" disabled>Sem 3D</button>`}
             <button class="btn-detalhes" type="button">Detalhes</button>
+            <button class="btn-favorito ${isFavorito(p.id)?'ativo':''}" type="button" data-fav-id="${p.id}" onclick="toggleFavorito(${p.id})">${isFavorito(p.id)?'♥':'♡'}</button>
           </div>
           <div class="acoes-rapidas">
             <div class="qtd-controle">
@@ -1400,7 +1473,7 @@
               <span class="num-qtd-rapido" id="qtd-rapido-${p.id}">1</span>
               <button class="btn-qtd-rapido" type="button" onclick="addQtdRapido(${p.id},1)">+</button>
             </div>
-            <button class="btn-add-rapido" type="button" onclick="adicionarRapido(${p.id})">Adicionar</button>
+            <button class="btn-add-rapido${indisponivel?' desativado':''}" type="button" ${indisponivel?'disabled':''} onclick="adicionarRapido(${p.id})">${indisponivel?'Indisponível':'Adicionar'}</button>
           </div>
         </div>`;
       card.querySelector(".prato-img").addEventListener("click",(e)=>{ e.stopPropagation(); if(p.has3d) abrirViewer(p); else mostrarToast("Modelo 3D deste prato ainda não disponível"); });
@@ -1597,7 +1670,7 @@
     }
     function adicionarRapido(id){
       const p=PRATOS.find(x=>x.id===id);
-      if(!p) return;
+      if(!p||p.disponivel===false){ mostrarToast("Este prato está indisponível no momento"); return; }
       const qtd=qtdRapido[id]||1;
       adicionarAoCarrinho(p,qtd);
       qtdRapido[id]=1;
@@ -1681,11 +1754,11 @@
       resumo+=`\nSubtotal: ${formatarPreco(subtotal)}\nTotal: ${formatarPreco(total)}\n\nEnviado pelo cardápio 3D.`;
       adicionarPedido(subtotal,desconto,total,mesaSelecionada,obs,carrinho);
       navigator.clipboard.writeText(resumo).then(()=>{
-        document.getElementById("confirmacao-texto").textContent="Resumo copiado. Envie ao restaurante por onde preferir.";
-        document.getElementById("confirmacao-overlay").style.display="flex";
+        mostrarToast("Resumo copiado. Abra o Pix para pagar.");
+        abrirPix(total);
       }).catch(()=>{
-        document.getElementById("confirmacao-texto").textContent="Resumo pronto. Copie e envie ao restaurante.";
-        document.getElementById("confirmacao-overlay").style.display="flex";
+        mostrarToast("Resumo pronto. Copie e envie ao restaurante.");
+        abrirPix(total);
       });
     });
     document.getElementById("btn-ok-confirmacao").addEventListener("click",()=>{
@@ -1703,7 +1776,19 @@
     btnFecharHistorico.addEventListener("click",fecharHistorico);
     btnLimparHistorico.addEventListener("click",limparHistorico);
     historicoPanel.addEventListener("click",(e)=>e.stopPropagation());
-    document.addEventListener("keydown",(e)=>{ if(e.key==="Escape") fecharHistorico(); });
+    document.addEventListener("keydown",(e)=>{ if(e.key==="Escape"){ fecharHistorico(); fecharPix(); } });
+
+    btnCopiaPix.addEventListener("click",()=>{
+      const codigo=pixCodigoEl.textContent;
+      if(codigo&&codigo!=="—"&&!codigo.startsWith("(")){
+        navigator.clipboard.writeText(codigo).then(()=>mostrarToast("Código Pix copiado"));
+      }
+    });
+    btnOkPix.addEventListener("click",()=>{
+      fecharPix(); fecharCarrinho(); mostrarToast("Ótimo! Confira o pagamento no seu app bancário.");
+    });
+    btnFecharPix.addEventListener("click",fecharPix);
+    pixPanel.addEventListener("click",(e)=>e.stopPropagation());
 
     /* ============ CUPOM DE DESCONTO ============ */
     const CUPOM_VALIDOS = {
@@ -1764,6 +1849,90 @@
     function fecharHistorico(){ historicoOverlay.classList.remove("shown"); historicoPanel.classList.remove("shown"); document.body.style.overflow=""; }
     function limparHistorico(){ PEDIDOS=[]; salvarHistorico(); renderHistorico(); mostrarToast("Histórico limpo"); }
 
+    /* ============ PIX ============ */
+    function crc16(str){
+      let crc=0xFFFF;
+      for(let i=0;i<str.length;i++){
+        crc^=str.charCodeAt(i)<<8;
+        for(let j=0;j<8;j++){
+          if(crc&0x8000)crc=(crc<<1)^0x1021;
+          else crc=crc<<1;
+          crc&=0xFFFF;
+        }
+      }
+      return crc;
+    }
+    function gerarPayloadPix(chave, valorReais, txid){
+      const campo=(id,v)=>id+("00"+v.length).slice(-2)+v;
+      const nome=(RESTAURANTE.nome||"Petry").slice(0,25);
+      const cidade="Cabo Frio".slice(0,15);
+      const merchantAccount="26"+campo("58","00"+campo("00","BR.GOV.BCB.PIX")+campo("01",chave));
+      let s="000201";
+      s+=merchantAccount;
+      s+="52040000";
+      s+="5303986";
+      s+=campo("54", valorReais.toFixed(2).replace(/[^0-9]/g,""));
+      s+="5802BR";
+      s+=campo("59", nome);
+      s+=campo("60", cidade);
+      s+=campo("62", campo("05", txid));
+      s+="6304";
+      return s+crc16(s).toString(16).toUpperCase().padStart(4,"0");
+    }
+    function gerarTxid(){
+      let t=""; const chars="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+      for(let i=0;i<25;i++)t+=chars.charAt(Math.floor(Math.random()*chars.length));
+      return t;
+    }
+    function abrirPix(valor){
+      const chave=RESTAURANTE.pix||"";
+      const txid=gerarTxid();
+      const payload=chave?gerarPayloadPix(chave,valor,txid):"";
+      pixValorEl.textContent=formatarPreco(valor);
+      pixValorInstrucaoEl.textContent=formatarPreco(valor);
+      pixCodigoEl.textContent=chave?chave:"(Cadastre a Chave Pix no painel admin)";
+      pixQrEl.innerHTML="";
+      if(payload&&window.QRCode){
+        QRCode.toCanvas(pixQrEl,payload,{width:210,margin:2,color:{dark:"#000000",light:"#ffffff"}},()=>{});
+      }else if(!chave){
+        pixQrEl.innerHTML="<div style='font-size:20px;'>⚠️</div><div style='font-size:12px;color:var(--muted);'>Cadastre a Chave Pix no admin para gerar o QR.</div>";
+      }
+      pixOverlay.classList.add("shown");
+      pixPanel.classList.add("shown");
+      document.body.style.overflow="hidden";
+    }
+    function fecharPix(){
+      pixOverlay.classList.remove("shown");
+      pixPanel.classList.remove("shown");
+      document.body.style.overflow="";
+    }
+
+    /* ============ FAVORITOS ============ */
+    function carregarFavoritos(){
+      try{
+        const salvo = localStorage.getItem(CHAVE_FAVORITOS);
+        if(salvo){
+          const arr = JSON.parse(salvo);
+          if(Array.isArray(arr)) arr.forEach(id=>FAVORITOS.add(id));
+        }
+      }catch(e){ FAVORITOS = new Set(); }
+    }
+    function salvarFavoritos(){
+      try{ localStorage.setItem(CHAVE_FAVORITOS, JSON.stringify([...FAVORITOS])); }catch(e){}
+    }
+    function isFavorito(id){ return FAVORITOS.has(id); }
+    function toggleFavorito(id){
+      if(FAVORITOS.has(id)) FAVORITOS.delete(id);
+      else FAVORITOS.add(id);
+      salvarFavoritos();
+      const btn = document.querySelector(`.btn-favorito[data-fav-id="${id}"]`);
+      if(btn){
+        const on = FAVORITOS.has(id);
+        btn.classList.toggle("ativo", on);
+        btn.textContent = on?"♥":"♡";
+        mostrarToast(on?"Adicionado aos favoritos":"Removido dos favoritos");
+      }
+    }
 
     /* ============ VIEWER EVENTS ============ */
     if(!window.isSecureContext){ setTimeout(()=>mostrarToast("AR requer HTTPS. Publique no GitHub Pages/Netlify/Vercel."),1500); }
@@ -1792,6 +1961,7 @@
     /* ============ INIT ============ */
     carregarDadosAdmin();
     carregarCarrinho();
+    carregarFavoritos();
     sincronizarMesaHeader();
     aplicarConfiguracao();
     renderizar("todos","");
