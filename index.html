@@ -935,38 +935,53 @@
 
     /* Modal proposta / termo */
     #proposta-overlay {
-      position:fixed; inset:0; background:rgba(5,5,5,0.85); backdrop-filter:blur(8px);
-      z-index:910; display:none; align-items:center; justify-content:center;
+      position:fixed; inset:0; background:rgba(5,5,5,0.9); backdrop-filter:blur(12px);
+      z-index:920; display:none; align-items:center; justify-content:center;
+      padding:32px;
     }
     #proposta-panel {
       background:var(--surface); border:1px solid var(--glass-border);
-      border-radius:24px; padding:34px 28px; max-width:440px; width:92vw;
-      max-height:88vh; overflow-y:auto; box-shadow:var(--shadow);
+      border-radius:26px; padding:40px 32px; max-width:480px; width:94vw;
+      max-height:90vh; overflow-y:auto; box-shadow:var(--shadow);
+      text-align:center; animation:modalUp .5s cubic-bezier(.2,0,0,1);
     }
     #proposta-panel h2 {
-      font-family:'Playfair Display', serif; font-size:22px; color:var(--gold);
-      margin-bottom:14px; letter-spacing:0.5px;
+      font-family:'Playfair Display', serif; font-size:24px; color:var(--gold);
+      margin-bottom:6px; letter-spacing:0.5px; display:flex; align-items:center; justify-content:center; gap:10px;
     }
-    #proposta-panel p {
-      color:var(--text); font-size:13.5px; line-height:1.7; margin-bottom:12px;
+    #proposta-panel h2::before { content:'📋'; font-size:22px; }
+    #proposta-panel p.intro {
+      color:var(--text); font-size:15px; margin-bottom:24px; line-height:1.8;
     }
     #proposta-panel ul {
-      color:var(--text); font-size:13.5px; line-height:1.7;
-      margin:8px 0 14px 18px;
+      color:var(--muted); font-size:14px; line-height:1.9; margin:0 0 26px 0;
+      padding-left:0; list-style:none; text-align:left;
     }
-    #proposta-panel ul li { margin-bottom:6px; }
+    #proposta-panel ul li {
+      margin-bottom:11px; padding-left:26px; position:relative;
+    }
+    #proposta-panel ul li::before {
+      content:'✦'; position:absolute; left:0; top:1px; color:var(--gold);
+      font-size:13px; font-weight:800;
+    }
     #proposta-panel .termo-destaque {
-      background:rgba(197,160,89,0.08); border:1px solid rgba(197,160,89,0.2);
-      border-radius:12px; padding:14px 16px; margin:16px 0; color:var(--gold-light);
-      font-size:13px; line-height:1.6;
+      background:linear-gradient(180deg, rgba(197,160,89,0.11), rgba(197,160,89,0.05));
+      border:1px solid rgba(197,160,89,0.4);
+      border-radius:18px; padding:22px 24px; margin-bottom:30px; color:var(--gold-light);
+      font-size:13.5px; line-height:1.75;
+    }
+    #proposta-panel .termo-destaque strong {
+      color:var(--gold); display:block; margin-bottom:8px; font-size:15px;
     }
     #btn-fechar-proposta {
-      width:100%; background:linear-gradient(135deg, var(--gold), var(--gold-dim));
-      color:#040404; border:0; padding:14px; border-radius:14px;
-      font-weight:800; font-size:15px; font-family:'Inter', sans-serif;
-      transition:all .25s; box-shadow:var(--glow); margin-top:6px;
+      width:100%; max-width:340px; background:linear-gradient(135deg, var(--gold), var(--gold-dim));
+      color:#040404; border:0; padding:18px; border-radius:18px;
+      font-weight:800; font-size:16px; font-family:'Inter', sans-serif;
+      cursor:pointer; transition:all .25s; margin:0 auto; display:block;
+      box-shadow:0 12px 28px rgba(197,160,89,0.35);
     }
-    #btn-fechar-proposta:hover { transform:translateY(-2px); box-shadow:0 0 35px rgba(197,160,89,0.55); }
+    #btn-fechar-proposta:hover { transform:translateY(-2px); box-shadow:0 0 50px rgba(197,160,89,0.6); }
+    #btn-fechar-proposta:active { transform:translateY(0); }
 
     /* Histórico */
     #historico-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.6); backdrop-filter:blur(4px); z-index:45; display:none; }
@@ -1473,7 +1488,7 @@
   <div id="proposta-overlay" onclick="fecharProposta()"></div>
   <div id="proposta-panel">
     <h2>Proposta / Termo do Pedido</h2>
-    <p>Ao concluir este pedido, você concorda com as seguintes condições:</p>
+    <p class="intro">Ao concluir este pedido, você concorda com as seguintes condições:</p>
     <ul>
       <li>O valor total será pago via Pix (QR Code gerado após a confirmação).</li>
       <li>Informe corretamente o número da mesa para atendimento no salão.</li>
@@ -2600,43 +2615,55 @@
       window.scrollTo({top:0,behavior:"smooth"});
     }); });
     /* ============ CONFIG EVENTS ============ */
-    btnConfig.addEventListener("click",()=>{
-      configOverlay.classList.add("shown");
-      configPanel.classList.add("shown");
-      document.body.style.overflow="hidden";
-    });
-    function fecharConfig(){
-      configOverlay.classList.remove("shown");
-      configPanel.classList.remove("shown");
-      document.body.style.overflow="";
+    if(btnConfig&&configOverlay&&configPanel&&btnFecharConfig){
+      btnConfig.addEventListener("click",()=>{
+        configOverlay.classList.add("shown");
+        configPanel.classList.add("shown");
+        document.body.style.overflow="hidden";
+      });
+      function fecharConfig(){
+        configOverlay.classList.remove("shown");
+        configPanel.classList.remove("shown");
+        document.body.style.overflow="";
+      }
+      btnFecharConfig.addEventListener("click",fecharConfig);
+      configOverlay.addEventListener("click",fecharConfig);
     }
-    btnFecharConfig.addEventListener("click",fecharConfig);
-    configOverlay.addEventListener("click",fecharConfig);
 
-    toggleTema.addEventListener("click",()=>{
-      CONFIG.tema = CONFIG.tema==="claro"?"escuro":"claro";
-      document.body.classList.toggle("tema-claro", CONFIG.tema==="claro");
-      toggleTema.classList.toggle("ativo", CONFIG.tema==="claro");
-      salvarConfig();
-    });
-    selectIdioma.addEventListener("change",()=>{
-      CONFIG.idioma = selectIdioma.value;
-      aplicarIdioma(CONFIG.idioma);
-      salvarConfig();
-    });
-    toggleModo.addEventListener("click",()=>{
-      CONFIG.modo = CONFIG.modo==="3d"?"2d":"3d";
-      document.body.classList.toggle("modo-2d", CONFIG.modo==="2d");
-      toggleModo.classList.toggle("ativo", CONFIG.modo==="3d");
-      salvarConfig();
-      renderizar(document.querySelector(".cat.ativo")?.dataset.cat||"todos", buscaEl.value.trim());
-    });
-    toggleAr.addEventListener("click",()=>{
-      CONFIG.ar = !CONFIG.ar;
-      toggleAr.classList.toggle("ativo", CONFIG.ar);
-      salvarConfig();
-      mostrarToast(CONFIG.ar?"AR ativada":"AR desativada");
-    });
+    if(toggleTema){
+      toggleTema.addEventListener("click",()=>{
+        CONFIG.tema = CONFIG.tema==="claro"?"escuro":"claro";
+        document.body.classList.toggle("tema-claro", CONFIG.tema==="claro");
+        toggleTema.classList.toggle("ativo", CONFIG.tema==="claro");
+        salvarConfig();
+        mostrarToast(CONFIG.tema==="claro"?"Tema claro":"Tema escuro");
+      });
+    }
+    if(selectIdioma){
+      selectIdioma.addEventListener("change",()=>{
+        CONFIG.idioma = selectIdioma.value;
+        aplicarIdioma(CONFIG.idioma);
+        salvarConfig();
+      });
+    }
+    if(toggleModo){
+      toggleModo.addEventListener("click",()=>{
+        CONFIG.modo = CONFIG.modo==="3d"?"2d":"3d";
+        document.body.classList.toggle("modo-2d", CONFIG.modo==="2d");
+        toggleModo.classList.toggle("ativo", CONFIG.modo==="3d");
+        salvarConfig();
+        renderizar(document.querySelector(".cat.ativo")?.dataset.cat||"todos", buscaEl.value.trim());
+        mostrarToast(CONFIG.modo==="3d"?"Modo 3D":"Modo 2D");
+      });
+    }
+    if(toggleAr){
+      toggleAr.addEventListener("click",()=>{
+        CONFIG.ar = !CONFIG.ar;
+        toggleAr.classList.toggle("ativo", CONFIG.ar);
+        salvarConfig();
+        mostrarToast(CONFIG.ar?"AR ativada":"AR desativada");
+      });
+    }
 
     let ultimoScroll = 0;
     const header = document.querySelector("header");
