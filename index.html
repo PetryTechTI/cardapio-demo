@@ -1325,14 +1325,14 @@
     /* Modal de avaliação após pedido */
     #avaliacao-overlay {
       display:none; position:fixed; inset:0; z-index:1000;
-      background:rgba(5,5,5,0.85); backdrop-filter:blur(8px);
+      background:rgba(5,5,5,0.85); backdrop-filter:blur(10px);
       align-items:center; justify-content:center;
     }
     .avaliacao-card {
       background:var(--surface); border:1px solid var(--glass-border);
-      border-radius:24px; padding:32px 28px; text-align:center;
-      max-width:420px; width:90vw; box-shadow:var(--shadow);
-      animation:confirmaUp 0.4s ease;
+      border-radius:28px; padding:36px 30px; text-align:center;
+      max-width:440px; width:92vw; box-shadow:var(--shadow);
+      position:relative; animation:confirmaUp 0.45s cubic-bezier(.2,0,0,1);
     }
     .avaliacao-card h2 {
       font-family:'Playfair Display', serif; font-size:22px; color:var(--text);
@@ -1384,6 +1384,8 @@
       from { opacity:0; transform:translateY(20px); }
       to { opacity:1; transform:translateY(0); }
     }
+    #avaliacao-overlay.shown { display:flex; }
+    .avaliacao-card.shown { display:block; }
 
     /* Pagamento Pix */
     #pix-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.7); backdrop-filter:blur(6px); z-index:48; display:none; }
