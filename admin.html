@@ -62,10 +62,14 @@
       overflow:hidden;
     }
     aside {
-      position:fixed; inset-y:0; left:0; width:260px;
+      position:sticky; top:0; height:100vh; width:260px;
       background:rgba(5,5,5,0.9); border-right:1px solid var(--glass-border);
       z-index:150; display:flex; flex-direction:column;
       backdrop-filter:blur(12px);
+    }
+    main {
+      grid-column: 2;
+      padding-left:0;
     }
     .aside-top { padding:20px 20px 10px; }
     .logo {
@@ -108,7 +112,7 @@
     .btn-voltar:hover { background:var(--gold); color:#040404; transform:translateY(-1px); }
 
     /* ============ CONTEÚDO ============ */
-    main { max-width:none; margin:0; padding:32px; overflow-y:auto; width:100%; }
+    main { max-width:none; margin:0; padding:32px; overflow-y:auto; }
     .page-head {
       margin-bottom:32px; display:flex; flex-direction:column; gap:8px;
     }
