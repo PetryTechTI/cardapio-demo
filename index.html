@@ -462,10 +462,11 @@
       border:2px solid var(--gold-dim);
       box-shadow:0 0 35px rgba(197,160,89,0.45), inset 0 0 20px rgba(255,255,255,0.25);
       display:grid; place-items:center; font-size:34px;
-      animation:float 5s ease-in-out infinite;
+      animation:float 5s ease-in-out infinite, girar3d 8s linear infinite;
       position:relative;
       cursor:pointer;
       transition:all .3s ease;
+      transform-style: preserve-3d;
     }
     .prato-imagem-real {
       width:100%; height:100%; object-fit:cover; display:block;
