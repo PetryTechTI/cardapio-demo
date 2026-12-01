@@ -13,6 +13,8 @@
   <meta property="og:image" content="https://petrytechti.github.io/cardapio-demo/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <link rel="manifest" href="manifest.json">
   <link rel="preload" href="prato.glb" as="fetch" crossorigin="anonymous">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -44,6 +46,58 @@
       --radius:20px;
       --glow:0 0 30px rgba(197,160,89,0.35);
       --glow-weak:0 0 20px rgba(197,160,89,0.15);
+    }
+
+    /* Tema claro */
+    body.tema-claro {
+      --bg:#fafaf6;
+      --surface:#ffffff;
+      --surface-2:#f5f5f0;
+      --text:#1a1a18;
+      --muted:#6b685e;
+      --border:#e0dede;
+      --glass:rgba(0,0,0,0.04);
+      --glass-border:rgba(0,0,0,0.08);
+      --success:#2e9e5b;
+      --error:#c0392b;
+    }
+    body.tema-claro .prato-card,
+    body.tema-claro .sobre-card,
+    body.tema-claro .passo,
+    body.tema-claro .card,
+    body.tema-claro .tabela-wrap,
+    body.tema-claro .carrinho-lateral,
+    body.tema-claro .carrinho-conteudo,
+    body.tema-claro .item-carrinho,
+    body.tema-claro .modal-content,
+    body.tema-claro #pix-panel,
+    body.tema-claro #proposta-panel,
+    body.tema-claro #historico-panel,
+    body.tema-claro #confirmacao-card {
+      background:var(--surface-2) !important;
+      border-color:var(--border) !important;
+      color:var(--text) !important;
+    }
+    body.tema-claro .prato-img,
+    body.tema-claro .item-img {
+      background:#000 !important;
+    }
+    body.tema-claro .muted,
+    body.tema-claro .prato-desc,
+    body.tema-claro .prato-dimensao,
+    body.tema-claro .item-qtd,
+    body.tema-claro .item-subtotal,
+    body.tema-claro .resumo-linha span:first-child {
+      color:var(--muted) !important;
+    }
+    body.tema-claro #entrada { background:var(--bg); }
+    body.tema-claro header { background:rgba(250,250,246,0.85) !important; }
+    body.tema-claro #carrinho-lateral { background:var(--surface-2) !important; }
+    body.tema-claro .placeholder-3d {
+      background:radial-gradient(circle at 35% 35%, rgba(255,255,255,0.3) 0%, rgba(197,160,89,0.5) 45%, rgba(120,80,30,0.6) 100%) !important;
+    }
+    body.tema-claro .placeholder-2d {
+      background:radial-gradient(circle at 35% 35%, rgba(255,255,255,0.3) 0%, rgba(197,160,89,0.5) 45%, rgba(120,80,30,0.6) 100%) !important;
     }
     html { scroll-behavior: smooth; }
     body {
@@ -193,6 +247,13 @@
       transition:all .25s;
     }
     .btn-historico:hover { border-color:var(--gold); color:var(--gold); background:rgba(197,160,89,0.1); }
+    .btn-config {
+      background:var(--surface-2); border:1px solid var(--border);
+      color:var(--text); width:40px; height:40px; border-radius:12px;
+      font-size:18px; cursor:pointer; display:flex; align-items:center; justify-content:center;
+      transition:all .25s;
+    }
+    .btn-config:hover { border-color:var(--gold); color:var(--gold); background:rgba(197,160,89,0.1); transform:rotate(15deg); }
     .carrinho-contador.add-anim { animation:none; animation:carrinhoBounce 0.5s ease; }
     @keyframes carrinhoPulse {
       0%,100% { transform:scale(1); box-shadow:0 0 0 rgba(197,160,89,0); }
@@ -216,57 +277,50 @@
       outline:none; border-color:var(--gold);
       box-shadow:0 0 0 3px rgba(197,160,89,0.1);
     }
-    /* Categorias */
-    .categorias {
-      display:flex; gap:10px; overflow-x:auto;
-      padding:14px 6% 0; background:var(--bg);
+    /* ============ FILTRO BAR ============ */
+    .filtro-bar {
+      display:flex; gap:14px; overflow-x:auto;
+      padding:16px 6% 0; background:var(--bg);
       border-bottom:1px solid var(--glass-border);
       scrollbar-width:none;
     }
-    .categorias::-webkit-scrollbar { display:none; }
-    .cat {
-      font-size:12.5px; padding:8px 18px; border-radius:24px;
+    .filtro-bar::-webkit-scrollbar { display:none; }
+
+    .filtro-grupo {
+      display:flex; flex-direction:column; gap:8px;
+    }
+
+    .filtro-label {
+      font-size:10px; font-weight:800; color:var(--muted);
+      text-transform:uppercase; letter-spacing:0.6px;
+    }
+
+    .filtro-chips {
+      display:flex; gap:8px; flex-wrap:wrap;
+    }
+
+    /* Chip base (aplica a .cat e .filtro) */
+    .filtro-chips .cat,
+    .filtro-chips .filtro {
+      font-size:12px; padding:8px 14px; border-radius:20px;
       border:1px solid var(--border); background:transparent;
       color:var(--muted); cursor:pointer; white-space:nowrap;
       font-family:'Inter', sans-serif; font-weight:500;
       transition:all .25s;
+      display:inline-flex; align-items:center; gap:6px;
     }
-    .cat:hover { border-color:var(--gold-dim); color:var(--gold-light); }
-    .cat.ativo {
-      background:linear-gradient(135deg, var(--gold), var(--gold-dim));
-      color:#040404; border-color:var(--gold);
-      box-shadow:0 8px 24px rgba(197,160,89,0.45);
-      transform:translateY(-2px);
+    .filtro-chips .cat:hover,
+    .filtro-chips .filtro:hover {
+      border-color:var(--gold-dim); color:var(--gold-light);
     }
-    .cat.ativo::after {
-      content:''; position:absolute; inset:-2px; border-radius:24px;
-      padding:2px; background:linear-gradient(135deg, var(--gold), transparent, var(--gold-dim));
-      -webkit-mask:linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-      -webkit-mask-composite:destination-out;
-      mask-composite:exclude;
-      pointer-events:none; z-index:-1;
-    }
-    .cat-icon { font-size:14px; margin-right:6px; display:inline-block; }
-
-    /* ============ FILTROS RÁPIDOS ============ */
-    .filtros-rapidos {
-      display:flex; gap:8px; overflow-x:auto; padding:12px 6% 0;
-      background:var(--bg); border-bottom:1px solid var(--glass-border);
-      scrollbar-width:none;
-    }
-    .filtros-rapidos::-webkit-scrollbar { display:none; }
-    .filtro {
-      font-size:11.5px; padding:7px 14px; border-radius:20px;
-      border:1px solid var(--border); background:transparent;
-      color:var(--muted); cursor:pointer; white-space:nowrap;
-      font-family:'Inter', sans-serif; font-weight:500; transition:all .25s;
-    }
-    .filtro:hover { border-color:var(--gold-dim); color:var(--gold-light); }
-    .filtro.ativo {
+    .filtro-chips .cat.ativo,
+    .filtro-chips .filtro.ativo {
       background:linear-gradient(135deg, var(--gold), var(--gold-dim));
       color:#040404; border-color:var(--gold);
       box-shadow:0 6px 16px rgba(197,160,89,0.35);
+      transform:translateY(-1px);
     }
+    .cat-icon { font-size:14px; }
 
     /* ============ HERO ============ */
     .hero {
@@ -401,6 +455,17 @@
       background:radial-gradient(circle, rgba(255,255,255,0.5), transparent 70%);
       border-radius:50%; opacity:0;
       animation:brilho 4s ease-in-out infinite;
+    }
+    .placeholder-2d {
+      width:70px; height:70px; border-radius:50%;
+      background:radial-gradient(circle at 35% 35%, rgba(255,255,255,0.25) 0%, rgba(197,160,89,0.55) 45%, rgba(120,80,30,0.7) 100%);
+      border:2px solid var(--gold-dim);
+      box-shadow:0 0 35px rgba(197,160,89,0.45), inset 0 0 20px rgba(255,255,255,0.25);
+      display:grid; place-items:center; font-size:34px;
+      animation:float 5s ease-in-out infinite;
+      position:relative;
+      cursor:pointer;
+      transition:all .3s ease;
     }
     .prato-imagem-real {
       width:100%; height:100%; object-fit:cover; display:block;
@@ -565,6 +630,13 @@
       0%,100% { transform:scale(1); box-shadow:var(--glow); }
       50% { transform:scale(1.05); box-shadow:0 0 40px rgba(197,160,89,0.6); }
     }
+
+    /* Skeleton loading */
+    .skeleton-row {
+      height:10px; background:linear-gradient(90deg, #111111 25%, #1a1a1a 50%, #111111 75%);
+      background-size:200% 100%; border-radius:6px; animation:skeleton 1.4s ease-in-out infinite;
+    }
+    @keyframes skeleton { 0% { background-position:200% 0; } 100% { background-position:-200% 0; } }
 
     /* ============ VIEWER 3D (overlay premium) ============ */
     #viewer-overlay {
@@ -859,6 +931,48 @@
       font-family:'Inter', sans-serif; transition:all .25s;
     }
     .btn-limpar:hover { border-color:var(--gold); color:var(--gold); }
+    .btn-outline {
+      width:100%; background:transparent; border:1px solid var(--border);
+      color:var(--text); padding:12px; border-radius:12px;
+      font-weight:700; font-size:13px; margin-top:10px;
+      font-family:'Inter', sans-serif; transition:all .25s;
+    }
+    .btn-outline:hover { border-color:var(--gold); color:var(--gold); }
+
+    /* Modal proposta / termo */
+    #proposta-overlay {
+      position:fixed; inset:0; background:rgba(5,5,5,0.85); backdrop-filter:blur(8px);
+      z-index:910; display:none; align-items:center; justify-content:center;
+    }
+    #proposta-panel {
+      background:var(--surface); border:1px solid var(--glass-border);
+      border-radius:24px; padding:34px 28px; max-width:440px; width:92vw;
+      max-height:88vh; overflow-y:auto; box-shadow:var(--shadow);
+    }
+    #proposta-panel h2 {
+      font-family:'Playfair Display', serif; font-size:22px; color:var(--gold);
+      margin-bottom:14px; letter-spacing:0.5px;
+    }
+    #proposta-panel p {
+      color:var(--text); font-size:13.5px; line-height:1.7; margin-bottom:12px;
+    }
+    #proposta-panel ul {
+      color:var(--text); font-size:13.5px; line-height:1.7;
+      margin:8px 0 14px 18px;
+    }
+    #proposta-panel ul li { margin-bottom:6px; }
+    #proposta-panel .termo-destaque {
+      background:rgba(197,160,89,0.08); border:1px solid rgba(197,160,89,0.2);
+      border-radius:12px; padding:14px 16px; margin:16px 0; color:var(--gold-light);
+      font-size:13px; line-height:1.6;
+    }
+    #btn-fechar-proposta {
+      width:100%; background:linear-gradient(135deg, var(--gold), var(--gold-dim));
+      color:#040404; border:0; padding:14px; border-radius:14px;
+      font-weight:800; font-size:15px; font-family:'Inter', sans-serif;
+      transition:all .25s; box-shadow:var(--glow); margin-top:6px;
+    }
+    #btn-fechar-proposta:hover { transform:translateY(-2px); box-shadow:0 0 35px rgba(197,160,89,0.55); }
 
     /* Histórico */
     #historico-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.6); backdrop-filter:blur(4px); z-index:45; display:none; }
@@ -1010,6 +1124,72 @@
     }
     .btn-fechar-modal:hover { border-color:var(--gold); color:var(--gold); }
 
+    /* ============ MODAL CONFIGURAÇÕES ============ */
+    #config-overlay {
+      position:fixed; inset:0; background:rgba(5,5,5,0.8); backdrop-filter:blur(8px);
+      z-index:910; display:none; align-items:center; justify-content:center;
+    }
+    #config-panel {
+      background:var(--surface); border:1px solid var(--glass-border);
+      border-radius:24px; padding:34px 28px; max-width:420px; width:90vw;
+      max-height:88vh; overflow-y:auto; box-shadow:var(--shadow);
+    }
+    #config-panel h2 {
+      font-family:'Playfair Display', serif; font-size:22px; color:var(--gold);
+      margin-bottom:22px; letter-spacing:0.5px; display:flex; align-items:center; gap:10px;
+    }
+    .config-grupo {
+      margin-bottom:22px;
+    }
+    .config-grupo:last-child { margin-bottom:0; }
+    .config-label {
+      font-size:12px; font-weight:800; color:var(--muted);
+      text-transform:uppercase; letter-spacing:0.5px; display:block; margin-bottom:12px;
+    }
+    .config-item {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:14px 0; border-bottom:1px solid var(--border);
+    }
+    .config-item:last-child { border-bottom:none; }
+    .config-nome { font-size:14px; color:var(--text); font-weight:600; }
+    .config-desc { font-size:12px; color:var(--muted); margin-top:2px; }
+    .toggle {
+      position:relative; width:48px; height:26px; background:var(--border);
+      border-radius:13px; cursor:pointer; transition:background .3s;
+    }
+    .toggle.ativo { background:linear-gradient(135deg, var(--gold), var(--gold-dim)); }
+    .toggle::after {
+      content:''; position:absolute; top:2px; left:2px; width:22px; height:22px;
+      background:#fff; border-radius:50%; transition:transform .3s;
+      box-shadow:0 2px 6px rgba(0,0,0,0.2);
+    }
+    .toggle.ativo::after { transform:translateX(22px); }
+    .select-config {
+      padding:10px 14px; border-radius:10px; border:1px solid var(--border);
+      background:var(--surface-2); color:var(--text); font-size:13px;
+      cursor:pointer; min-width:140px;
+    }
+    .select-config:focus { outline:none; border-color:var(--gold); }
+    .btn-config-fechar {
+      width:100%; background:linear-gradient(135deg, var(--gold), var(--gold-dim));
+      color:#040404; border:0; padding:14px; border-radius:14px;
+      font-weight:800; font-size:15px; font-family:'Inter', sans-serif;
+      transition:all .25s; box-shadow:var(--glow); margin-top:10px;
+    }
+    .btn-config-fechar:hover { transform:translateY(-2px); box-shadow:0 0 35px rgba(197,160,89,0.55); }
+    #config-overlay.shown, #config-panel.shown { display:block; }
+    #config-panel { display:none; }
+
+    /* Modo 2D - esconder placeholders 3D e modelo */
+    body.modo-2d .placeholder-3d { display:none !important; }
+    body.modo-2d .btn-3d { display:none !important; }
+    body.modo-2d .dica-3d { display:none !important; }
+    body.modo-2d .badge-3d { display:none !important; }
+    body.modo-2d .viewer-actions .btn-ar { display:none !important; }
+    body.modo-2d #viewer-loading { display:none !important; }
+    body.modo-2d #dish { display:none !important; }
+    body.modo-2d #viewer-overlay .viewer-close { top:-10px; right:-10px; }
+
     /* ============ TOAST ============ */
     #toast {
       position:fixed; bottom:30px; left:50%;
@@ -1060,6 +1240,20 @@
       #voltar-topo { left:15px; bottom:20px; width:44px; height:44px; font-size:18px; }
       .hero { padding:56px 5% 40px; }
     }
+    @media (max-width:480px){
+      #proposta-panel{ padding:24px 18px; width:94vw; }
+      #proposta-panel h2{ font-size:18px; }
+      #proposta-panel p, #proposta-panel ul{ font-size:12.5px; }
+      #btn-fechar-proposta{ font-size:14px; padding:12px; }
+      .viewer-wrapper{ width:94vw; height:85vh; }
+      .viewer-close{ top:-10px; right:-10px; width:40px; height:40px; font-size:18px; }
+      .btn-ar{ padding:12px 18px; font-size:12.5px; }
+      #pix-panel{ width:94vw; }
+      #pix-qrcode{ width:180px; height:180px; }
+      .historico-panel, #historico-panel{ width:94vw; left:50%; transform:translateX(-50%); }
+      .pratos-grid{ grid-template-columns:1fr; gap:20px; }
+      .carrinho-resumo .btn-outline, .carrinho-resumo .btn-finalizar{ font-size:13px; padding:14px; }
+    }
   </style>
 </head>
 <body>
@@ -1087,26 +1281,38 @@
       🛒 Carrinho <span class="carrinho-contador" id="carrinho-contador">0</span>
     </div>
     <button class="btn-historico" id="btn-historico" title="Meus pedidos">🧾 Histórico</button>
+    <button class="btn-config" id="btn-config" title="Configurações">⚙️</button>
   </header>
 
-  <nav class="categorias">
-    <button class="cat ativo" data-cat="todos"><span class="cat-icon">🍽️</span>Todos</button>
-    <button class="cat" data-cat="destaques"><span class="cat-icon">⭐</span>Destaques</button>
-    <button class="cat" data-cat="pratos"><span class="cat-icon">🍖</span>Pratos</button>
-    <button class="cat" data-cat="lanches"><span class="cat-icon">🍔</span>Lanches</button>
-    <button class="cat" data-cat="pizzas"><span class="cat-icon">🍕</span>Pizzas</button>
-    <button class="cat" data-cat="sobremesas"><span class="cat-icon">🍮</span>Sobremesas</button>
-    <button class="cat" data-cat="bebidas"><span class="cat-icon">🥤</span>Bebidas</button>
-  </nav>
-
-  <!-- Filtros rápidos -->
-  <div class="filtros-rapidos">
-    <button class="filtro" data-preco="maximo-30">Até R$ 30</button>
-    <button class="filtro" data-preco="30-60">R$ 30–60</button>
-    <button class="filtro" data-preco="acima-60">Acima de R$ 60</button>
-    <button class="filtro" data-ordenacao="barato">Mais barato</button>
-    <button class="filtro" data-ordenacao="caro">Mais caro</button>
-    <button class="filtro" data-ordenacao="padrao">Padrão</button>
+  <div class="filtro-bar">
+    <div class="filtro-grupo">
+      <span class="filtro-label">Categorias</span>
+      <div class="filtro-chips">
+        <button class="cat ativo" data-cat="todos"><span class="cat-icon">🍽️</span>Todos</button>
+        <button class="cat" data-cat="destaques"><span class="cat-icon">⭐</span>Destaques</button>
+        <button class="cat" data-cat="pratos"><span class="cat-icon">🍖</span>Pratos</button>
+        <button class="cat" data-cat="lanches"><span class="cat-icon">🍔</span>Lanches</button>
+        <button class="cat" data-cat="pizzas"><span class="cat-icon">🍕</span>Pizzas</button>
+        <button class="cat" data-cat="sobremesas"><span class="cat-icon">🍮</span>Sobremesas</button>
+        <button class="cat" data-cat="bebidas"><span class="cat-icon">🥤</span>Bebidas</button>
+      </div>
+    </div>
+    <div class="filtro-grupo">
+      <span class="filtro-label">Preço</span>
+      <div class="filtro-chips">
+        <button class="filtro" data-preco="maximo-30">Até R$ 30</button>
+        <button class="filtro" data-preco="30-60">R$ 30–60</button>
+        <button class="filtro" data-preco="acima-60">Acima de R$ 60</button>
+      </div>
+    </div>
+    <div class="filtro-grupo">
+      <span class="filtro-label">Ordenar</span>
+      <div class="filtro-chips">
+        <button class="filtro" data-ordenacao="padrao">Padrão</button>
+        <button class="filtro" data-ordenacao="barato">Mais barato</button>
+        <button class="filtro" data-ordenacao="caro">Mais caro</button>
+      </div>
+    </div>
   </div>
 
   <section class="hero">
@@ -1148,7 +1354,9 @@
         <div id="viewer-loading">
           <div style="font-size:24px;">🍽️</div>
           <div>Carregando modelo 3D…</div>
-          <div style="font-size:11px;">Coloque o arquivo prato.glb na mesma pasta que este index.html.</div>
+          <div class="skeleton-row" style="width:60%;margin:10px auto 4px;"></div>
+          <div class="skeleton-row" style="width:40%;margin:4px auto;"></div>
+          <div style="font-size:11px; color:var(--muted); margin-top:8px;">Coloque o arquivo prato.glb na mesma pasta que este index.html.</div>
         </div>
         <div class="viewer-header">
           <div class="viewer-nome" id="viewer-nome">Nome do prato</div>
@@ -1275,8 +1483,80 @@
         <span id="cupom-mensagem" style="font-size:11px; color:var(--success); margin-top:6px; display:block;"></span>
       </div>
       <button class="btn-finalizar" id="btn-finalizar" disabled>Resumo do Pedido</button>
+      <button class="btn-outline" id="btn-pdf-pedido" style="margin-top:10px;width:100%;">📄 Imprimir / Gerar PDF</button>
       <button class="btn-limpar" id="btn-limpar-carrinho" type="button">Limpar carrinho</button>
     </div>
+  </div>
+
+  <!-- Modal proposta / termo -->
+  <div id="proposta-overlay" onclick="fecharProposta()"></div>
+  <div id="proposta-panel">
+    <h2>Proposta / Termo do Pedido</h2>
+    <p>Ao concluir este pedido, você concorda com as seguintes condições:</p>
+    <ul>
+      <li>O valor total será pago via Pix (QR Code gerado após a confirmação).</li>
+      <li>Informe corretamente o número da mesa para atendimento no salão.</li>
+      <li>Observações (ex: ponto da carne, sem cebola) serão repassadas à cozinha.</li>
+      <li>Após o pagamento, aguarde a confirmação do restaurante na sua mesa.</li>
+      <li>Em caso de dúvidas, entre em contato pelo telefone do restaurante.</li>
+    </ul>
+    <div class="termo-destaque">
+      <strong>🏢 Petry — Cardápio Digital 3D</strong><br>
+      Cabo Frio · Rua da Abobrinha, 7 · Aberto 24h / 7 dias<br>
+      Chave Pix cadastrada no painel admin.
+    </div>
+    <button id="btn-fechar-proposta">Concordo e continuar</button>
+  </div>
+
+  <!-- Modal Configurações -->
+  <div id="config-overlay" onclick="fecharConfig()"></div>
+  <div id="config-panel">
+    <h2>⚙️ Configurações</h2>
+    <div class="config-grupo">
+      <span class="config-label">Aparência</span>
+      <div class="config-item">
+        <div>
+          <div class="config-nome">Modo claro</div>
+          <div class="config-desc">Alternar entre escuro e claro</div>
+        </div>
+        <div class="toggle" id="toggle-tema"></div>
+      </div>
+    </div>
+    <div class="config-grupo">
+      <span class="config-label">Idioma</span>
+      <div class="config-item">
+        <div>
+          <div class="config-nome">Idioma do cardápio</div>
+          <div class="config-desc">Português, Inglês ou Espanhol</div>
+        </div>
+        <select class="select-config" id="select-idioma">
+          <option value="pt-BR">Português (Brasil)</option>
+          <option value="en">English</option>
+          <option value="es">Español</option>
+        </select>
+      </div>
+    </div>
+    <div class="config-grupo">
+      <span class="config-label">Visualização</span>
+      <div class="config-item">
+        <div>
+          <div class="config-nome">Modo 3D / 2D</div>
+          <div class="config-desc">Ver pratos em 3D ou apenas fotos 2D</div>
+        </div>
+        <div class="toggle" id="toggle-modo"></div>
+      </div>
+    </div>
+    <div class="config-grupo">
+      <span class="config-label">Realidade Aumentada</span>
+      <div class="config-item">
+        <div>
+          <div class="config-nome">AR no celular</div>
+          <div class="config-desc">Ativar visualização AR via model-viewer</div>
+        </div>
+        <div class="toggle" id="toggle-ar"></div>
+      </div>
+    </div>
+    <button class="btn-config-fechar" id="btn-fechar-config">Fechar</button>
   </div>
 
   <!-- Histórico de pedidos -->
@@ -1355,6 +1635,227 @@
     let PEDIDOS = [];
     let FAVORITOS = new Set();
 
+    /* ============ CONFIGURAÇÕES ============ */
+    const CHAVE_CONFIG = "petry3d_config";
+    let CONFIG = {
+      tema: "escuro",      // "escuro" | "claro"
+      idioma: "pt-BR",     // "pt-BR" | "en" | "es"
+      modo: "3d",          // "3d" | "2d"
+      ar: true             // true | false
+    };
+
+    const TRADUCOES = {
+      "pt-BR": {
+        "nome-restaurante": "Petry",
+        "desc-restaurante": "Experiência gastronômica premium. Veja cada prato em três dimensões na sua mesa, com realidade aumentada — sem instalar nada.",
+        "tag-premium": "Cardápio Digital 3D",
+        "ar-hint": "📱 Toque no prato e aponte o celular para a mesa",
+        "carrinho": "Carrinho",
+        "historico": "Histórico",
+        "todos": "Todos",
+        "destaques": "Destaques",
+        "pratos": "Pratos",
+        "lanches": "Lanches",
+        "pizzas": "Pizzas",
+        "sobremesas": "Sobremesas",
+        "bebidas": "Bebidas",
+        "filtro-maximo-30": "Até R$ 30",
+        "filtro-30-60": "R$ 30–60",
+        "filtro-acima-60": "Acima de R$ 60",
+        "ordenacao-barato": "Mais barato",
+        "ordenacao-caro": "Mais caro",
+        "ordenacao-padrao": "Padrão",
+        "endereco": "Cabo Frio · Rua da Abobrinha, 7",
+        "horario": "Aberto 24h / 7 dias",
+        "telefone": "(22) 99999-9999",
+        "passo-01-titulo": "Escolha o prato",
+        "passo-01-texto": "Navegue pelo cardápio, confira preços, dimensões e detalhes de cada item.",
+        "passo-02-titulo": "Veja em 3D na mesa",
+        "passo-02-texto": "Toque em "Ver em 3D" e aponte o celular para a mesa com realidade aumentada.",
+        "passo-03-titulo": "Feche o pedido",
+        "passo-03-texto": "Monte seu carrinho, informe a mesa e copie o resumo para enviar ao restaurante.",
+        "sem-pratos": "Nenhum prato encontrado.",
+        "indisponivel": "Indisponível",
+        "sem-3d": "Sem 3D",
+        "ver-3d": "Ver em 3D",
+        "detalhes": "Detalhes",
+        "adicionar": "Adicionar",
+        "seu-pedido": "Seu Pedido",
+        "subtotal": "Subtotal",
+        "desconto": "Desconto",
+        "mesa": "Mesa",
+        "total": "Total:",
+        "numero-mesa": "Número da mesa",
+        "observacoes": "Observações (opcional)",
+        "cupom": "Cupom de desconto",
+        "aplicar": "Aplicar",
+        "resumo-pedido": "Resumo do Pedido",
+        "limpar-carrinho": "Limpar carrinho",
+        "copiar-codigo": "Copiar código Pix",
+        "pagamento-realizado": "Pagamento realizado",
+        "configuracoes": "Configurações",
+        "fechar": "Fechar"
+      },
+      "en": {
+        "nome-restaurante": "Petry",
+        "desc-restaurante": "Premium gastronomic experience. See each dish in three dimensions at your table, with augmented reality — no installation needed.",
+        "tag-premium": "Digital Menu 3D",
+        "ar-hint": "📱 Tap the dish and point your phone at the table",
+        "carrinho": "Cart",
+        "historico": "History",
+        "todos": "All",
+        "destaques": "Highlights",
+        "pratos": "Dishes",
+        "lanches": "Snacks",
+        "pizzas": "Pizzas",
+        "sobremesas": "Desserts",
+        "bebidas": "Drinks",
+        "filtro-maximo-30": "Up to R$ 30",
+        "filtro-30-60": "R$ 30–60",
+        "filtro-acima-60": "Above R$ 60",
+        "ordenacao-barato": "Cheapest",
+        "ordenacao-caro": "Most expensive",
+        "ordenacao-padrao": "Default",
+        "endereco": "Cabo Frio · Rua da Abobrinha, 7",
+        "horario": "Open 24h / 7 days",
+        "telefone": "(22) 99999-9999",
+        "passo-01-titulo": "Choose a dish",
+        "passo-01-texto": "Browse the menu, check prices, dimensions and details of each item.",
+        "passo-02-titulo": "See in 3D on the table",
+        "passo-02-texto": "Tap "View in 3D" and point your phone at the table with augmented reality.",
+        "passo-03-titulo": "Close the order",
+        "passo-03-texto": "Build your cart, enter the table number and copy the summary to send to the restaurant.",
+        "sem-pratos": "No dishes found.",
+        "indisponivel": "Unavailable",
+        "sem-3d": "No 3D",
+        "ver-3d": "View in 3D",
+        "detalhes": "Details",
+        "adicionar": "Add",
+        "seu-pedido": "Your Order",
+        "subtotal": "Subtotal",
+        "desconto": "Discount",
+        "mesa": "Table",
+        "total": "Total:",
+        "numero-mesa": "Table number",
+        "observacoes": "Notes (optional)",
+        "cupom": "Discount coupon",
+        "aplicar": "Apply",
+        "resumo-pedido": "Order Summary",
+        "limpar-carrinho": "Clear cart",
+        "copiar-codigo": "Copy Pix code",
+        "pagamento-realizado": "Payment completed",
+        "configuracoes": "Settings",
+        "fechar": "Close"
+      },
+      "es": {
+        "nome-restaurante": "Petry",
+        "desc-restaurante": "Experiencia gastronómica premium. Vea cada plato en tres dimensiones en su mesa, con realidad aumentada — sin instalar nada.",
+        "tag-premium": "Menú Digital 3D",
+        "ar-hint": "📱 Toque el plato y apunte su celular a la mesa",
+        "carrinho": "Carrito",
+        "historico": "Historial",
+        "todos": "Todos",
+        "destaques": "Destacados",
+        "pratos": "Platos",
+        "lanches": "Bocadillos",
+        "pizzas": "Pizzas",
+        "sobremesas": "Postres",
+        "bebidas": "Bebidas",
+        "filtro-maximo-30": "Hasta R$ 30",
+        "filtro-30-60": "R$ 30–60",
+        "filtro-acima-60": "Más de R$ 60",
+        "ordenacao-barato": "Más barato",
+        "ordenacao-caro": "Más caro",
+        "ordenacao-padrao": "Predeterminado",
+        "endereco": "Cabo Frio · Rua da Abobrinha, 7",
+        "horario": "Abierto 24h / 7 días",
+        "telefone": "(22) 99999-9999",
+        "passo-01-titulo": "Elige el plato",
+        "passo-01-texto": "Navega por el menú, consulta precios, dimensiones y detalles de cada artículo.",
+        "passo-02-titulo": "Véase en 3D en la mesa",
+        "passo-02-texto": "Toca "Ver en 3D" y apunta tu celular a la mesa con realidad aumentada.",
+        "passo-03-titulo": "Cierra el pedido",
+        "passo-03-texto": "Arma tu carrito, indica el número de mesa y copia el resumen para enviarlo al restaurante.",
+        "sem-pratos": "No se encontraron platos.",
+        "indisponivel": "No disponible",
+        "sem-3d": "Sin 3D",
+        "ver-3d": "Ver en 3D",
+        "detalhes": "Detalles",
+        "adicionar": "Agregar",
+        "seu-pedido": "Tu Pedido",
+        "subtotal": "Subtotal",
+        "desconto": "Descuento",
+        "mesa": "Mesa",
+        "total": "Total:",
+        "numero-mesa": "Número de mesa",
+        "observacoes": "Notas (opcional)",
+        "cupom": "Cupón de descuento",
+        "aplicar": "Aplicar",
+        "resumo-pedido": "Resumen del Pedido",
+        "limpar-carrinho": "Limpiar carrito",
+        "copiar-codigo": "Copiar código Pix",
+        "pagamento-realizado": "Pago completado",
+        "configuracoes": "Configuración",
+        "fechar": "Cerrar"
+      }
+    };
+
+    function carregarConfig(){
+      try{
+        const s=localStorage.getItem(CHAVE_CONFIG);
+        if(s){ CONFIG=JSON.parse(s); }
+      }catch(e){}
+      // Aplica tema
+      if(CONFIG.tema==="claro") document.body.classList.add("tema-claro");
+      // Aplica modo
+      if(CONFIG.modo==="2d") document.body.classList.add("modo-2d");
+      // Aplica toggle AR
+      if(toggleAr) toggleAr.classList.toggle("ativo", CONFIG.ar!==false);
+      // Aplica toggle tema
+      if(toggleTema) toggleTema.classList.toggle("ativo", CONFIG.tema==="claro");
+      // Aplica toggle modo
+      if(toggleModo) toggleModo.classList.toggle("ativo", CONFIG.modo==="3d");
+      // Aplica idioma select
+      if(selectIdioma) selectIdioma.value=CONFIG.idioma;
+      // Aplica traduções
+      aplicarIdioma(CONFIG.idioma);
+    }
+    function salvarConfig(){
+      try{ localStorage.setItem(CHAVE_CONFIG, JSON.stringify(CONFIG)); }catch(e){}
+    }
+    function aplicarIdioma(idioma){
+      const t=TRADUCOES[idioma]||TRADUCOES["pt-BR"];
+      // Elementos com id
+      Object.keys(t).forEach(key=>{
+        const el=document.getElementById(key);
+        if(el) el.textContent=t[key];
+      });
+      // Filtros/ordenação por data-cat e data-preco/ordenacao
+      document.querySelectorAll(".cat").forEach(c=>{
+        const val=c.dataset.cat;
+        if(t[val]) c.innerHTML=`<span class="cat-icon">${c.querySelector(".cat-icon")?.textContent||""}</span>${t[val]}`;
+      });
+      document.querySelectorAll(".filtro[data-preco]").forEach(f=>{
+        const val=f.dataset.preco;
+        if(t["filtro-"+val]) f.textContent=t["filtro-"+val];
+      });
+      document.querySelectorAll(".filtro[data-ordenacao]").forEach(f=>{
+        const val=f.dataset.ordenacao;
+        if(t["ordenacao-"+val]) f.textContent=t["ordenacao-"+val];
+      });
+      // Botões específicos
+      const btnFinalizar=document.getElementById("btn-finalizar");
+      if(btnFinalizar) btnFinalizar.textContent=t["resumo-pedido"];
+      const btnLimparCarrinho=document.getElementById("btn-limpar-carrinho");
+      if(btnLimparCarrinho) btnLimparCarrinho.textContent=t["limpar-carrinho"];
+      const btnCopiaPix=document.getElementById("btn-copia-pix");
+      if(btnCopiaPix) btnCopiaPix.textContent=t["copiar-codigo"];
+      const btnOkPix=document.getElementById("btn-ok-pix");
+      if(btnOkPix) btnOkPix.textContent=t["pagamento-realizado"];
+      const btnFecharConfig=document.getElementById("btn-fechar-config");
+      if(btnFecharConfig) btnFecharConfig.textContent=t["fechar"];
+    }
+
     /* ============ DOM ============ */
     const nomeEl=document.getElementById("nome-restaurante"), descEl=document.getElementById("desc-restaurante");
     const mesaEl=document.getElementById("mesa"), enderecoEl=document.getElementById("info-endereco");
@@ -1390,6 +1891,18 @@
     const historicoLista=document.getElementById("historico-lista");
     const btnFecharHistorico=document.getElementById("btn-fechar-historico");
     const btnLimparHistorico=document.getElementById("btn-limpar-historico");
+    const btnPdfPedido=document.getElementById("btn-pdf-pedido");
+    const btnConfig=document.getElementById("btn-config");
+    const configOverlay=document.getElementById("config-overlay");
+    const configPanel=document.getElementById("config-panel");
+    const btnFecharConfig=document.getElementById("btn-fechar-config");
+    const toggleTema=document.getElementById("toggle-tema");
+    const selectIdioma=document.getElementById("select-idioma");
+    const toggleModo=document.getElementById("toggle-modo");
+    const toggleAr=document.getElementById("toggle-ar");
+    const propostaOverlay=document.getElementById("proposta-overlay");
+    const propostaPanel=document.getElementById("proposta-panel");
+    const btnFecharProposta=document.getElementById("btn-fechar-proposta");
     const modal=document.getElementById("modal-detalhes"); const btnFecharModal=document.getElementById("fechar-modal");
     const btnFecharModalTexto=document.getElementById("btn-fechar-modal-texto"); const btnAddCarrinho=document.getElementById("btn-add-carrinho");
     const modalNome=document.getElementById("modal-nome"); const modalPreco=document.getElementById("modal-preco");
@@ -1442,19 +1955,20 @@
       const card=document.createElement("article");
       card.className="prato-card";
       card.style.animationDelay=(Math.random()*0.15)+"s";
+      const modo2d = document.body.classList.contains("modo-2d");
       const indisponivel = p.disponivel===false;
       let badgeTopRight = "";
       if(indisponivel) badgeTopRight = "<div class='badge-indisponivel'>Indisponível</div>";
-      else if(p.has3d) badgeTopRight = "<div class='badge-3d'>3D</div>";
+      else if(p.has3d && !modo2d) badgeTopRight = "<div class='badge-3d'>3D</div>";
       else if(!p.imagem) badgeTopRight = "<div class='badge-sem3d'>Sem 3D</div>";
-      const dica3d=p.has3d?"<div class='dica-3d'>🔍 Girar 360°</div>":"";
+      const dica3d=(p.has3d && !modo2d)?"<div class='dica-3d'>🔍 Girar 360°</div>":"";
       const badgeDestaque = (p.tag==="mais-pedido" || p.tag==="novo") ? "<div class='badge-destaque'>"+(p.tag==="mais-pedido"?"Mais pedido":"Novo")+"</div>" : "";
       const tagHtml=p.tag?`<span class="tag ${p.tag}">${tagLabel(p.tag)}</span>`:"";
       const shareText = encodeURIComponent(`${p.nome} — ${p.preco} · ${RESTAURANTE.nome}`);
       const nomeDestacado = buscaAtual ? p.nome.replace(new RegExp(`(${buscaAtual})`, 'gi'), '<mark>$1</mark>') : p.nome;
       const imgHtml = p.imagem
         ? `<img class="prato-imagem-real" src="${p.imagem}" alt="${p.nome}" loading="lazy" decoding="async" onload="this.classList.add('loaded')">`
-        : `<div class="placeholder-3d">🍽️</div>`;
+        : `<div class="placeholder-2d">${modo2d?'🍽️':'🍽️'}</div>`;
       card.innerHTML=`
         <div class="prato-img">${badgeTopRight}${badgeDestaque}${dica3d}${imgHtml}</div>
         <div class="prato-info">
@@ -1463,7 +1977,7 @@
           <div class="prato-preco">${p.preco}</div>
           ${p.dimensao?`<div class="prato-dimensao">${p.dimensao}</div>`:""}
           <div class="acoes-prato">
-            ${p.has3d?`<button class="btn-3d" type="button">Ver em 3D</button>`:`<button class="btn-3d" type="button" disabled>Sem 3D</button>`}
+            ${p.has3d && !modo2d?`<button class="btn-3d" type="button">Ver em 3D</button>`:`<button class="btn-3d" type="button" disabled>${modo2d?'Modo 2D':'Sem 3D'}</button>`}
             <button class="btn-detalhes" type="button">Detalhes</button>
             <button class="btn-favorito ${isFavorito(p.id)?'ativo':''}" type="button" data-fav-id="${p.id}" onclick="toggleFavorito(${p.id})">${isFavorito(p.id)?'♥':'♡'}</button>
           </div>
@@ -1476,8 +1990,17 @@
             <button class="btn-add-rapido${indisponivel?' desativado':''}" type="button" ${indisponivel?'disabled':''} onclick="adicionarRapido(${p.id})">${indisponivel?'Indisponível':'Adicionar'}</button>
           </div>
         </div>`;
-      card.querySelector(".prato-img").addEventListener("click",(e)=>{ e.stopPropagation(); if(p.has3d) abrirViewer(p); else mostrarToast("Modelo 3D deste prato ainda não disponível"); });
-      card.querySelector(".btn-3d").addEventListener("click",(e)=>{ e.stopPropagation(); if(p.has3d) abrirViewer(p); else mostrarToast("Modelo 3D deste prato ainda não disponível"); });
+      const pratoImg=card.querySelector(".prato-img");
+      pratoImg.addEventListener("click",(e)=>{ e.stopPropagation();
+        if(modo2d){ abrirDetalhes(p); }
+        else if(p.has3d) { abrirViewer(p); }
+        else { mostrarToast("Modelo 3D deste prato ainda não disponível"); }
+      });
+      card.querySelector(".btn-3d").addEventListener("click",(e)=>{ e.stopPropagation();
+        if(modo2d){ mostrarToast("Modo 2D ativo — use Detalhes para ver o prato"); }
+        else if(p.has3d) { abrirViewer(p); }
+        else { mostrarToast("Modelo 3D deste prato ainda não disponível"); }
+      });
       card.querySelector(".btn-detalhes").addEventListener("click",(e)=>{ e.stopPropagation(); abrirDetalhes(p); });
       return card;
     }
@@ -1738,29 +2261,47 @@
     btnFinalizar.addEventListener("click",()=>{
       if(carrinho.length===0) return;
       if(!mesaSelecionada){ mostrarToast("Informe o número da mesa"); inputMesa.focus(); return; }
-      const obs=document.getElementById("carrinho-obs").value.trim();
-      let subtotal=0; carrinho.forEach((item)=>{ subtotal+=item.precoNumero*item.qtd; });
-      let desconto=0;
-      if(cupomAplicado){
-        if(cupomAplicado.tipo==="percentual") desconto=subtotal*(cupomAplicado.valor/100);
-        else desconto=cupomAplicado.valor;
-        desconto=Math.min(desconto,subtotal);
-      }
-      const total=subtotal-desconto;
-      let resumo=`Resumo do pedido — ${RESTAURANTE.nome}\nMesa: ${mesaSelecionada}\n\nItens:\n`;
-      carrinho.forEach((item,i)=>{ const subt=item.precoNumero*item.qtd; resumo+=`${i+1}. ${item.nome} x${item.qtd} — ${formatarPreco(subt)}\n`; });
-      if(cupomAplicado) resumo+=`\nDesconto (${cupomAplicado.codigo}): -${formatarPreco(desconto)}`;
-      if(obs) resumo+=`\nObservações: ${obs}\n`;
-      resumo+=`\nSubtotal: ${formatarPreco(subtotal)}\nTotal: ${formatarPreco(total)}\n\nEnviado pelo cardápio 3D.`;
-      adicionarPedido(subtotal,desconto,total,mesaSelecionada,obs,carrinho);
-      navigator.clipboard.writeText(resumo).then(()=>{
-        mostrarToast("Resumo copiado. Abra o Pix para pagar.");
-        abrirPix(total);
-      }).catch(()=>{
-        mostrarToast("Resumo pronto. Copie e envie ao restaurante.");
-        abrirPix(total);
-      });
+      // Mostra proposta/termo antes de finalizar
+      propostaOverlay.classList.add("shown");
+      propostaPanel.classList.add("shown");
+      document.body.style.overflow="hidden";
+      // Guarda dados para finalizar após aceitar a proposta
+      window.pedidoPendente = true;
     });
+    btnFecharProposta.addEventListener("click",()=>{
+      fecharProposta();
+      if(window.pedidoPendente){
+        window.pedidoPendente = false;
+        const obs=document.getElementById("carrinho-obs").value.trim();
+        let subtotal=0; carrinho.forEach((item)=>{ subtotal+=item.precoNumero*item.qtd; });
+        let desconto=0;
+        if(cupomAplicado){
+          if(cupomAplicado.tipo==="percentual") desconto=subtotal*(cupomAplicado.valor/100);
+          else desconto=cupomAplicado.valor;
+          desconto=Math.min(desconto,subtotal);
+        }
+        const total=subtotal-desconto;
+        let resumo=`Resumo do pedido — ${RESTAURANTE.nome}\nMesa: ${mesaSelecionada}\n\nItens:\n`;
+        carrinho.forEach((item,i)=>{ const subt=item.precoNumero*item.qtd; resumo+=`${i+1}. ${item.nome} x${item.qtd} — ${formatarPreco(subt)}\n`; });
+        if(cupomAplicado) resumo+=`\nDesconto (${cupomAplicado.codigo}): -${formatarPreco(desconto)}`;
+        if(obs) resumo+=`\nObservações: ${obs}\n`;
+        resumo+=`\nSubtotal: ${formatarPreco(subtotal)}\nTotal: ${formatarPreco(total)}\n\nEnviado pelo cardápio 3D.`;
+        adicionarPedido(subtotal,desconto,total,mesaSelecionada,obs,carrinho);
+        navigator.clipboard.writeText(resumo).then(()=>{
+          mostrarToast("Resumo copiado. Abra o Pix para pagar.");
+          abrirPix(total);
+        }).catch(()=>{
+          mostrarToast("Resumo pronto. Copie e envie ao restaurante.");
+          abrirPix(total);
+        });
+      }
+    });
+    function fecharProposta(){
+      propostaOverlay.classList.remove("shown");
+      propostaPanel.classList.remove("shown");
+      document.body.style.overflow="";
+      window.pedidoPendente = false;
+    }
     document.getElementById("btn-ok-confirmacao").addEventListener("click",()=>{
       document.getElementById("confirmacao-overlay").style.display="none";
       fecharCarrinho();
@@ -1771,6 +2312,13 @@
       carrinho=[]; salvarCarrinho(); atualizarCarrinho();
       fecharCarrinho(); mostrarToast("Carrinho limpo");
     });
+
+    btnPdfPedido.addEventListener("click",()=>{
+      if(carrinho.length===0){ mostrarToast("Carrinho vazio"); return; }
+      gerarPDFPedido();
+    });
+
+    propostaOverlay.addEventListener("click",fecharProposta);
 
     btnHistorico.addEventListener("click",abrirHistorico);
     btnFecharHistorico.addEventListener("click",fecharHistorico);
@@ -1848,6 +2396,81 @@
     function abrirHistorico(){ carregarHistorico(); historicoOverlay.classList.add("shown"); historicoPanel.classList.add("shown"); document.body.style.overflow="hidden"; }
     function fecharHistorico(){ historicoOverlay.classList.remove("shown"); historicoPanel.classList.remove("shown"); document.body.style.overflow=""; }
     function limparHistorico(){ PEDIDOS=[]; salvarHistorico(); renderHistorico(); mostrarToast("Histórico limpo"); }
+
+    /* ============ PDF / IMPRESSÃO DO PEDIDO ============ */
+    function gerarPDFPedido(){
+      let subtotal=0; carrinho.forEach((item)=>{ subtotal+=item.precoNumero*item.qtd; });
+      let desconto=0;
+      if(cupomAplicado){
+        if(cupomAplicado.tipo==="percentual") desconto=subtotal*(cupomAplicado.valor/100);
+        else desconto=cupomAplicado.valor;
+        desconto=Math.min(desconto,subtotal);
+      }
+      const total=subtotal-desconto;
+      const obs=document.getElementById("carrinho-obs").value.trim();
+
+      const el=document.createElement("div");
+      el.style.fontFamily="'Inter', sans-serif";
+      el.style.padding="24px";
+      el.style.background="#050505";
+      el.style.color="#f5f5f0";
+      el.innerHTML=`
+        <div style="text-align:center; margin-bottom:20px;">
+          <div style="font-family:'Playfair Display', serif; font-size:20px; font-weight:800; color:#c5a059; letter-spacing:1px;">Petry — Cardápio Digital 3D</div>
+          <div style="font-size:12px; color:#8a8a82; margin-top:4px;">Resumo do Pedido · Comprovante</div>
+        </div>
+        <div style="border:1px solid #1f1f1f; border-radius:16px; padding:18px; margin-bottom:16px;">
+          <div style="font-size:12px; color:#8a8a82; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px;">Pedido</div>
+          <div style="font-size:13px; color:#f5f5f0;"><strong>Mesa:</strong> ${mesaSelecionada||"Não informada"}</div>
+          <div style="font-size:13px; color:#f5f5f0;"><strong>Data/Hora:</strong> ${new Date().toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo",hour12:false})}</div>
+          ${obs?`<div style="font-size:13px; color:#f5f5f0; margin-top:6px;"><strong>Observações:</strong> ${obs}</div>`:""}
+        </div>
+        <div style="border:1px solid #1f1f1f; border-radius:16px; padding:18px; margin-bottom:16px;">
+          <div style="font-size:12px; color:#8a8a82; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px;">Itens</div>
+          <table style="width:100%; border-collapse:collapse;">
+            <thead>
+              <tr style="border-bottom:1px solid #1f1f1f;">
+                <th style="text-align:left; font-size:12px; color:#8a8a82; padding:6px 0;">Item</th>
+                <th style="text-align:right; font-size:12px; color:#8a8a82; padding:6px 0;">Qtd</th>
+                <th style="text-align:right; font-size:12px; color:#8a8a82; padding:6px 0;">Subtotal</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${carrinho.map((item,i)=>{
+                const sub=item.precoNumero*item.qtd;
+                return `<tr style="border-bottom:1px solid #1f1f1f;">
+                  <td style="font-size:13px; color:#f5f5f0; padding:8px 0;">${item.nome}</td>
+                  <td style="font-size:13px; color:#f5f5f0; text-align:right; padding:8px 0;">${item.qtd}</td>
+                  <td style="font-size:13px; color:#f5f5f0; text-align:right; padding:8px 0;">${formatarPreco(sub)}</td>
+                </tr>`;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+        <div style="border:1px solid #1f1f1f; border-radius:16px; padding:18px;">
+          <div style="font-size:12px; color:#8a8a82; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px;">Valores</div>
+          <div style="display:flex; justify-content:space-between; font-size:13px; color:#f5f5f0; margin-bottom:4px;"><span>Subtotal</span><span>${formatarPreco(subtotal)}</span></div>
+          ${desconto>0?`<div style="display:flex; justify-content:space-between; font-size:13px; color:#4ade80; margin-bottom:4px;"><span>Desconto (${cupomAplicado.codigo})</span><span>- ${formatarPreco(desconto)}</span></div>`:""}
+          <div style="display:flex; justify-content:space-between; font-size:15px; font-weight:800; color:#c5a059; margin-top:8px;"><span>Total</span><span>${formatarPreco(total)}</span></div>
+          <div style="font-size:11px; color:#8a8a82; margin-top:10px;">Pagamento via Pix. Apresente este comprovante ao restaurante.</div>
+        </div>
+      `;
+      document.body.appendChild(el);
+      html2canvas(el,{scale:2,backgroundColor:"#050505"}).then((canvas)=>{
+        const imgData=canvas.toDataURL("image/png");
+        const pdf=new window.jspdf.JSPDF({orientation:"portrait",unit:"mm",format:"a4"});
+        const imgProps=pdf.getImageProperties(imgData);
+        const pdfWidth=pdf.internal.pageSize.getWidth();
+        const pdfHeight=(imgProps.height*pdfWidth)/imgProps.width;
+        pdf.addImage(imgData,"PNG",0,0,pdfWidth,pdfHeight);
+        pdf.save(`pedido-petry-mesa-${mesaSelecionada||"semmesa"}.pdf`);
+        document.body.removeChild(el);
+        mostrarToast("PDF do pedido gerado");
+      }).catch(()=>{
+        document.body.removeChild(el);
+        mostrarToast("Erro ao gerar PDF");
+      });
+    }
 
     /* ============ PIX ============ */
     function crc16(str){
@@ -1958,15 +2581,29 @@
       if(id){ const p=PRATOS.find(x=>x.id==id); if(p){ setTimeout(()=>(p.has3d?abrirViewer(p):abrirDetalhes(p)),300); } }
     }
 
+    /* ============ PERSISTÊNCIA DE CATEGORIA ============ */
+    const CHAVE_CATEGORIA="petry3d_categoria";
+    function carregarCategoria(){
+      try{
+        const s=localStorage.getItem(CHAVE_CATEGORIA);
+        if(s){ const el=document.querySelector(`.cat[data-cat="${s}"]`); if(el){ el.classList.add("ativo"); renderizar(s,buscaEl.value.trim()); return; } }
+      }catch(e){}
+      renderizar("todos","");
+    }
+    function salvarCategoria(cat){
+      try{ localStorage.setItem(CHAVE_CATEGORIA,cat); }catch(e){}
+    }
+
     /* ============ INIT ============ */
     carregarDadosAdmin();
     carregarCarrinho();
     carregarFavoritos();
     sincronizarMesaHeader();
     aplicarConfiguracao();
-    renderizar("todos","");
+    carregarConfig();
+    carregarCategoria();
     processarURLInicial();
-    cats.forEach(c=>{ c.addEventListener("click",()=>{ cats.forEach(x=>x.classList.remove("ativo")); c.classList.add("ativo"); renderizar(c.dataset.cat,buscaEl.value.trim()); window.scrollTo({top:0,behavior:"smooth"}); }); });
+    cats.forEach(c=>{ c.addEventListener("click",()=>{ cats.forEach(x=>x.classList.remove("ativo")); c.classList.add("ativo"); salvarCategoria(c.dataset.cat); renderizar(c.dataset.cat,buscaEl.value.trim()); window.scrollTo({top:0,behavior:"smooth"}); }); });
     buscaEl.addEventListener("input",()=>{ const ativo=document.querySelector(".cat.ativo"); renderizar(ativo?ativo.dataset.cat:"todos",buscaEl.value.trim()); });
     const filtroBtns=document.querySelectorAll(".filtro");
     filtroBtns.forEach(b=>{ b.addEventListener("click",()=>{
@@ -1977,6 +2614,45 @@
       renderizar(ativoCat?ativoCat.dataset.cat:"todos",buscaEl.value.trim());
       window.scrollTo({top:0,behavior:"smooth"});
     }); });
+    /* ============ CONFIG EVENTS ============ */
+    btnConfig.addEventListener("click",()=>{
+      configOverlay.classList.add("shown");
+      configPanel.classList.add("shown");
+      document.body.style.overflow="hidden";
+    });
+    function fecharConfig(){
+      configOverlay.classList.remove("shown");
+      configPanel.classList.remove("shown");
+      document.body.style.overflow="";
+    }
+    btnFecharConfig.addEventListener("click",fecharConfig);
+    configOverlay.addEventListener("click",fecharConfig);
+
+    toggleTema.addEventListener("click",()=>{
+      CONFIG.tema = CONFIG.tema==="claro"?"escuro":"claro";
+      document.body.classList.toggle("tema-claro", CONFIG.tema==="claro");
+      toggleTema.classList.toggle("ativo", CONFIG.tema==="claro");
+      salvarConfig();
+    });
+    selectIdioma.addEventListener("change",()=>{
+      CONFIG.idioma = selectIdioma.value;
+      aplicarIdioma(CONFIG.idioma);
+      salvarConfig();
+    });
+    toggleModo.addEventListener("click",()=>{
+      CONFIG.modo = CONFIG.modo==="3d"?"2d":"3d";
+      document.body.classList.toggle("modo-2d", CONFIG.modo==="2d");
+      toggleModo.classList.toggle("ativo", CONFIG.modo==="3d");
+      salvarConfig();
+      renderizar(document.querySelector(".cat.ativo")?.dataset.cat||"todos", buscaEl.value.trim());
+    });
+    toggleAr.addEventListener("click",()=>{
+      CONFIG.ar = !CONFIG.ar;
+      toggleAr.classList.toggle("ativo", CONFIG.ar);
+      salvarConfig();
+      mostrarToast(CONFIG.ar?"AR ativada":"AR desativada");
+    });
+
     let ultimoScroll = 0;
     const header = document.querySelector("header");
     window.addEventListener("scroll",()=>{
