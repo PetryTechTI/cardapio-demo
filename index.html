@@ -2670,6 +2670,15 @@
     btnTopo.addEventListener("click",()=>{ window.scrollTo({top:0,behavior:"smooth"}); });
     setTimeout(()=>{ entrada.classList.add("saida"); setTimeout(()=>{ entrada.style.display="none"; },700); },900);
 
+    // Garante que nenhum modal fique preso aberto ao recarregar a página
+    const modaisParaFechar = [
+      configOverlay, configPanel, pixOverlay, pixPanel,
+      propostaOverlay, propostaPanel, historicoOverlay, historicoPanel,
+      modal, viewerOverlay
+    ];
+    modaisParaFechar.forEach(el=>{ if(el){ el.classList.remove("shown","ativo"); el.style.display="none"; } });
+    document.body.style.overflow="";
+
     // Registra Service Worker para cache offline (PWA)
     if("serviceWorker" in navigator){
       navigator.serviceWorker.register("./service-worker.js").then(()=>{
