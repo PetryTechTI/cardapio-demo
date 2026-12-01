@@ -221,6 +221,10 @@
     .chip-nao { background:rgba(128,128,128,0.15); color:var(--muted); border:1px solid rgba(128,128,128,0.3); }
     .chip-pendente { background:rgba(244,162,97,0.12); color:#f4a261; border:1px solid rgba(244,162,97,0.3); }
     .chip-concluido { background:rgba(74,222,128,0.12); color:#6ee7b7; border:1px solid rgba(110,231,183,0.3); }
+    .chip-recebido { background:rgba(99,102,241,0.12); color:#818cf8; border:1px solid rgba(99,102,241,0.3); }
+    .chip-preparando { background:rgba(244,162,97,0.12); color:#f4a261; border:1px solid rgba(244,162,97,0.3); }
+    .chip-pronto { background:rgba(74,222,128,0.12); color:#6ee7b7; border:1px solid rgba(110,231,183,0.3); }
+    .chip-entregue { background:rgba(168,85,247,0.12); color:#c084fc; border:1px solid rgba(168,85,247,0.3); }
     .acao { font-size:12px; color:var(--gold); margin-right:14px; font-weight:700; }
     .acao:hover { text-decoration:underline; opacity:.9; }
 
@@ -478,8 +482,10 @@
             <label>Filtrar por status</label>
             <select id="filtro-status" onchange="renderPedidos()" style="min-width:240px;">
               <option value="todos">Todos os status</option>
-              <option value="pendente">Pendente</option>
-              <option value="concluido">Concluído</option>
+              <option value="recebido">Recebido</option>
+              <option value="preparando">Preparando</option>
+              <option value="pronto">Pronto</option>
+              <option value="entregue">Entregue</option>
             </select>
           </div>
           <button class="btn btn-outline btn-sm" onclick="limparPedidos()" style="margin-top:24px;">Limpar todos os pedidos</button>
@@ -765,13 +771,15 @@
       vazio.style.display="none";
       tbody.innerHTML = recentes.map(p=>{
         const itens = (p.itens||[]).map(i=>i.nome+" x"+i.qtd).join(" · ");
-        const status = p.status||"pendente";
+        const status = p.status||"recebido";
+        const sm = { recebido:"chip-recebido", preparando:"chip-preparando", pronto:"chip-pronto", entregue:"chip-entregue", pendente:"chip-pendente", concluido:"chip-entregue" }[status]||"chip-recebido";
+        const label = { recebido:"Recebido", preparando:"Preparando", pronto:"Pronto", entregue:"Entregue", pendente:"Pendente", concluido:"Entregue" }[status]||"Recebido";
         return `<tr>
           <td>${formatarHoraBrasilia(p.data)}</td>
           <td>${p.mesa||"—"}</td>
           <td style="font-size:12px; color:var(--muted);">${itens||"—"}</td>
           <td>${formatarPreco(p.total||0)}</td>
-          <td><span class="label-chip ${status==='concluido'?'chip-concluido':'chip-pendente'}" style="cursor:default;">${status==='concluido'?'Concluído':'Pendente'}</span></td>
+          <td><span class="label-chip ${sm}" style="cursor:default;">${label}</span></td>
         </tr>`;
       }).join("");
     }
@@ -881,7 +889,16 @@
       vazio.style.display="none";
       tbody.innerHTML = lista.map(p=>{
         const itens = (p.itens||[]).map(i=>i.nome+" x"+i.qtd).join(" · ");
-        const status = p.status||"pendente";
+        const status = p.status||"recebido";
+        const statusMap = {
+          recebido:{label:"Recebido",chip:"chip-recebido"},
+          preparando:{label:"Preparando",chip:"chip-preparando"},
+          pronto:{label:"Pronto",chip:"chip-pronto"},
+          entregue:{label:"Entregue",chip:"chip-entregue"},
+          pendente:{label:"Pendente",chip:"chip-pendente"},
+          concluido:{label:"Entregue",chip:"chip-entregue"}
+        };
+        const sm = statusMap[status]||statusMap.recebido;
         const obs = p.obs?`<span title="${p.obs}">${p.obs}</span>`:"—";
         return `<tr>
           <td style="font-family:'monospace';">${formatarHoraBrasilia(p.data)}</td>
@@ -891,7 +908,7 @@
           <td>${p.desconto?`- ${formatarPreco(p.desconto)}`:"—"}</td>
           <td style="font-weight:700; color:var(--text);">${formatarPreco(p.total||0)}</td>
           <td style="font-size:12px; color:var(--muted);">${obs}</td>
-          <td><span class="label-chip ${status==='concluido'?'chip-concluido':'chip-pendente'}" style="cursor:default;" onclick="toggleStatusPedido(${p.id})">${status==='concluido'?'Concluído':'Pendente'}</span></td>
+          <td><span class="label-chip ${sm.chip}" style="cursor:default;" onclick="toggleStatusPedido(${p.id})">${sm.label}</span></td>
           <td>
             <a href="#" class="acao" style="color:var(--error);" onclick="excluirPedido(${p.id})">Excluir</a>
           </td>
@@ -902,11 +919,19 @@
     function toggleStatusPedido(id){
       const p = pedidos.find(x=>x.id===id);
       if(!p) return;
-      p.status = p.status==="concluido"?"pendente":"concluido";
+      const ciclo = ["recebido","preparando","pronto","entregue"];
+      let atual = p.status||"recebido";
+      // Compatibilidade com status antigos
+      if(atual==="pendente") atual="recebido";
+      if(atual==="concluido") atual="entregue";
+      const idx = ciclo.indexOf(atual);
+      const proximo = ciclo[(idx+1)%ciclo.length];
+      p.status = proximo;
       salvarPedidos();
       renderPedidos();
       renderVisao();
-      mostrarToast(p.status==="concluido"?"Pedido concluído":"Pedido pendente");
+      const labels = { recebido:"Pedido recebido", preparando:"Em preparo", pronto:"Pedido pronto", entregue:"Pedido entregue" };
+      mostrarToast(labels[proximo]);
     }
 
     function excluirPedido(id){

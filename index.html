@@ -2976,6 +2976,37 @@
     btnTopo.addEventListener("click",()=>{ window.scrollTo({top:0,behavior:"smooth"}); });
     setTimeout(()=>{ entrada.classList.add("saida"); setTimeout(()=>{ entrada.style.display="none"; },700); },2500);
 
+    /* ============ NOTIFICACAO: SEU PEDIDO ESTA PRONTO ============ */
+    const CHAVE_NOTIFICADOS = "petry3d_notificados";
+    let notificados = new Set();
+    try{
+      const s = localStorage.getItem(CHAVE_NOTIFICADOS);
+      if(s){ JSON.parse(s).forEach(id=>notificados.add(id)); }
+    }catch(e){}
+    function marcarNotificado(id){ notificados.add(id); try{ localStorage.setItem(CHAVE_NOTIFICADOS, JSON.stringify([...notificados])); }catch(e){} }
+    function verificarPedidosPronto(){
+      if(!mesaSelecionada || mesaSelecionada.trim()==="") return;
+      try{
+        const salvo = localStorage.getItem("petry3d_pedidos");
+        if(!salvo) return;
+        const peds = JSON.parse(salvo);
+        if(!Array.isArray(peds)) return;
+        const prontos = peds.filter(p=>{
+          const st = p.status||"recebido";
+          return (st==="pronto"||st==="entregue") && String(p.mesa||"")===mesaSelecionada && !notificados.has(p.id);
+        });
+        prontos.forEach(p=>{
+          marcarNotificado(p.id);
+          mostrarToast("Seu pedido está pronto! 🍽️ Mesa "+mesaSelecionada);
+        });
+      }catch(e){}
+    }
+    window.addEventListener("storage",(e)=>{
+      if(e.key==="petry3d_pedidos" && e.newValue) verificarPedidosPronto();
+    });
+    // Verifica tambem ao carregar, caso o pedido ja esteja pronto
+    setTimeout(verificarPedidosPronto, 1500);
+
     // Garante que nenhum modal fique preso aberto ao recarregar a página
     const modaisParaFechar = [
       configOverlay, configPanel, pixOverlay, pixPanel,
