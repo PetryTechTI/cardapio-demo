@@ -1035,6 +1035,18 @@
         console.log("Erro ao registrar SW admin:", err);
       });
     }
+
+    // Auto-recuperação: se o Service Worker antigo serviu o index.html
+    // (causando tela preta no admin), recarrega com cache-busting forçado.
+    setTimeout(() => {
+      const adminLoaded = document.getElementById("sec-visao");
+      if (!adminLoaded && !sessionStorage.getItem("petry3d_admin_retry")) {
+        sessionStorage.setItem("petry3d_admin_retry", "1");
+        const url = new URL(window.location);
+        url.searchParams.set("nocache", Date.now().toString());
+        window.location.replace(url.toString());
+      }
+    }, 1500);
   </script>
 </body>
 </html>
