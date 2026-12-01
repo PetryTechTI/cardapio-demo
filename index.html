@@ -1580,7 +1580,7 @@
   <div id="pix-panel">
     <div class="pix-header">
       <div class="pix-titulo">Pagamento Pix</div>
-      <button class="btn-fechar-pix" id="btn-fechar-pix">✕</button>
+      <button class="btn-fechar-pix" id="btn-fechar-pix" onclick="fecharPix()">✕</button>
     </div>
     <div class="pix-conteudo">
       <div class="pix-valor"><span id="pix-valor-total">R$ 0,00</span></div>
@@ -2526,9 +2526,12 @@
       document.body.style.overflow="hidden";
     }
     function fecharPix(){
-      pixOverlay.classList.remove("shown");
-      pixPanel.classList.remove("shown");
+      if(pixOverlay){ pixOverlay.classList.remove("shown"); pixOverlay.style.display="none"; }
+      if(pixPanel){ pixPanel.classList.remove("shown"); pixPanel.style.display="none"; }
       document.body.style.overflow="";
+      // Fecha também qualquer modal de confirmação relacionado
+      const confOverlay=document.getElementById("confirmacao-overlay");
+      if(confOverlay) confOverlay.style.display="none";
     }
 
     /* ============ FAVORITOS ============ */
