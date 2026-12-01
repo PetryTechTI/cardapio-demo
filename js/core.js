@@ -1,0 +1,694 @@
+/* ============ CONFIGURAÇÃO (padrões) ============ */
+const RESTAURANTE_PADRAO = {
+  nome: "Petry",
+  descricao: "Experiência gastronômica premium. Veja cada prato em três dimensões na sua mesa, com realidade aumentada — sem instalar nada.",
+  mesa: "Sua Mesa",
+  endereco: "Cabo Frio · Rua da Abobrinha, 7",
+  enderecoMaps: "Cabo Frio, Rua da Abobrinha, 7, RJ",
+  horario: "Aberto 24h / 7 dias",
+  telefone: "5522999999999"
+};
+
+const PRATOS_PADRAO = [
+  { id:1, cat:"destaques", nome:"Moqueca de Peixe", preco:"R$ 48,00", tag:"mais-pedido", has3d:true, glb:"prato.glb", dieta:"sem-lactose", descricao:"Peixe fresco com leite de coco, dendê e farofa de banana. Acompanha arroz e pirão.", dimensao:"Prato 27 cm", imagem:"" },
+  { id:2, cat:"destaques", nome:"Pizza Margherita", preco:"R$ 42,00", tag:"novo", has3d:true, glb:"prato.glb", dieta:"vegetariano", descricao:"Molho de tomate, muçarela de búfala e manjericão fresco. Forno a lenha.", dimensao:"Diâmetro 30 cm", imagem:"" },
+  { id:3, cat:"pratos", nome:"Feijoada Completa", preco:"R$ 52,00", tag:"mais-pedido", has3d:true, glb:"prato.glb", dieta:"contem-gluten", descricao:"Feijão preto com carnes suínas, acompanhamentos e farofa.", dimensao:"Prato 27 cm", imagem:"" },
+  { id:4, cat:"pratos", nome:"Strogonoff de Frango", preco:"R$ 38,00", tag:"", has3d:true, glb:"prato.glb", dieta:"sem-lactose", descricao:"Frango ao molho cremoso com batata palha e arroz branco.", dimensao:"Prato 24 cm", imagem:"" },
+  { id:5, cat:"lanches", nome:"X-Bacon", preco:"R$ 26,00", tag:"", has3d:false, glb:"", dieta:"contem-gluten", descricao:"Carne 150g, queijo prato, bacon crocante e molho especial.", dimensao:"Lanche 14 cm", imagem:"" },
+  { id:6, cat:"pizzas", nome:"Pizza Calabresa", preco:"R$ 44,00", tag:"", has3d:false, glb:"", dieta:"contem-gluten", descricao:"Calabresa, cebola e queijo mussarela. Forno a lenha.", dimensao:"Diâmetro 30 cm", imagem:"" },
+  { id:7, cat:"sobremesas", nome:"Pudim de Leite", preco:"R$ 14,00", tag:"", has3d:false, glb:"", dieta:"vegetariano", descricao:"Pudim clássico com calda de caramelo.", dimensao:"Porção 100 ml", imagem:"" },
+  { id:8, cat:"bebidas", nome:"Refrigerante Lata", preco:"R$ 6,00", tag:"", has3d:false, glb:"", dieta:"vegano", descricao:"Lata 350 ml gelada.", dimensao:"Lata 350 ml", imagem:"" },
+];
+
+let RESTAURANTE = { ...RESTAURANTE_PADRAO };
+let PRATOS = [...PRATOS_PADRAO];
+let pratoSelecionado = null;
+let carrinho = [];
+let mesaSelecionada = "";
+let cupomAplicado = null; // { codigo, tipo, valor } tipo: "percentual" | "fixo"
+
+const CHAVE_ADMIN = "petry3d_admin";
+const CHAVE_CARRINHO = "petry3d_carrinho";
+const CHAVE_PEDIDOS = "petry3d_pedidos";
+const CHAVE_FAVORITOS = "petry3d_favoritos";
+const CHAVE_AVALIACOES = "petry3d_avaliacoes";
+let PEDIDOS = [];
+let FAVORITOS = new Set();
+let AVALIACOES = {}; // { pratoId: [nota1, nota2, ...] }
+
+/* ============ CONFIGURAÇÕES ============ */
+const CHAVE_CONFIG = "petry3d_config";
+let CONFIG = {
+  tema: "escuro",      // "escuro" | "claro"
+  idioma: "pt-BR",     // "pt-BR" | "en" | "es"
+  modo: "3d",          // "3d" | "2d"
+  ar: true             // true | false
+};
+
+/* ============ SANITIZAÇÃO (previne XSS) ============ */
+function escapeHtml(texto){
+  if(texto == null) return "";
+  const div = document.createElement("div");
+  div.textContent = String(texto);
+  return div.innerHTML;
+}
+function ehDataUrlImagem(valor){
+  return typeof valor === "string" && /^data:image\/(png|jpe?g|gif|webp|svg\+xml);base64,/[A-Za-z0-9+/=\s]*$/.test(valor);
+}
+
+const TRADUCOES = {
+  "pt-BR": {
+    "nome-restaurante": "Petry",
+    "desc-restaurante": "Experiência gastronômica premium. Veja cada prato em três dimensões na sua mesa, com realidade aumentada — sem instalar nada.",
+    "tag-premium": "Cardápio Digital 3D",
+    "ar-hint": "📱 Toque no prato e aponte o celular para a mesa",
+    "carrinho": "Carrinho",
+    "historico": "Histórico",
+    "todos": "Todos",
+    "destaques": "Destaques",
+    "pratos": "Pratos",
+    "lanches": "Lanches",
+    "pizzas": "Pizzas",
+    "sobremesas": "Sobremesas",
+    "bebidas": "Bebidas",
+    "filtro-maximo-30": "Até R$ 30",
+    "filtro-30-60": "R$ 30–60",
+    "filtro-acima-60": "Acima de R$ 60",
+    "ordenacao-barato": "Mais barato",
+    "ordenacao-caro": "Mais caro",
+    "ordenacao-padrao": "Padrão",
+    "endereco": "Cabo Frio · Rua da Abobrinha, 7",
+    "horario": "Aberto 24h / 7 dias",
+    "telefone": "(22) 99999-9999",
+    "passo-01-titulo": "Escolha o prato",
+    "passo-01-texto": "Navegue pelo cardápio, confira preços, dimensões e detalhes de cada item.",
+    "passo-02-titulo": "Veja em 3D na mesa",
+    "passo-02-texto": "Toque em 'Ver em 3D' e aponte o celular para a mesa com realidade aumentada.",
+    "passo-03-titulo": "Feche o pedido",
+    "passo-03-texto": "Monte seu carrinho, informe a mesa e copie o resumo para enviar ao restaurante.",
+    "sem-pratos": "Nenhum prato encontrado.",
+    "sem-pratos-sub": "Ajuste os filtros ou volte mais tarde.",
+    "indisponivel": "Indisponível",
+    "sem-3d": "Sem 3D",
+    "modo-2d": "Modo 2D",
+    "ver-3d": "Ver em 3D",
+    "detalhes": "Detalhes",
+    "adicionar": "Adicionar",
+    "seu-pedido": "Seu Pedido",
+    "subtotal": "Subtotal",
+    "desconto": "Desconto",
+    "mesa": "Mesa",
+    "total": "Total:",
+    "numero-mesa": "Número da mesa",
+    "observacoes": "Observações (opcional)",
+    "cupom": "Cupom de desconto",
+    "aplicar": "Aplicar",
+    "resumo-pedido": "Resumo do Pedido",
+    "limpar-carrinho": "Limpar carrinho",
+    "copiar-codigo": "Copiar código Pix",
+    "pagamento-realizado": "Pagamento realizado",
+    "configuracoes": "Configurações",
+    "fechar": "Fechar",
+    "mesa-texto": "Sua Mesa",
+    "label-mesa": "Mesa",
+    "carrinho-label": "Carrinho",
+    "historico-label": "Histórico",
+    "placeholder-busca": "Buscar prato…",
+    "label-categorias": "Categorias",
+    "label-preco": "Preço",
+    "label-ordenar": "Ordenar",
+    "filtro-todos-precos": "Todos os preços",
+    "secao-destaques": "Destaques",
+    "secao-pratos": "Pratos",
+    "secao-lanches": "Lanches",
+    "secao-pizzas": "Pizzas",
+    "secao-sobremesas": "Sobremesas",
+    "secao-bebidas": "Bebidas",
+    "carregando-3d": "Carregando modelo 3D…",
+    "instrucao-glb": "Coloque o arquivo prato.glb na mesma pasta que este index.html.",
+    "erro-carregar-3d": "Não foi possível carregar o modelo 3D.",
+    "modelo-indisponivel": "Modelo indisponível",
+    "ver-na-mesa": "Ver na minha mesa",
+    "label-endereco": "Endereço",
+    "link-endereco": "Abrir no Google Maps",
+    "label-horario": "Horário",
+    "label-telefone": "Telefone",
+    "link-ligar": "Ligar para o restaurante",
+    "label-quantidade": "Quantidade",
+    "btn-fechar-modal-texto": "Não, obrigado",
+    "btn-add-carrinho": "Adicionar ao carrinho",
+    "carrinho-vazio-texto": "Seu carrinho está vazio",
+    "carrinho-vazio-sub": "Adicione pratos para começar seu pedido",
+    "resumo-total-label": "Total:",
+    "label-numero-mesa": "Número da mesa",
+    "placeholder-mesa": "Ex: 4",
+    "label-observacoes": "Observações (opcional)",
+    "placeholder-obs": "Ex: sem cebola, ponto ao molho…",
+    "btn-pdf-pedido": "Imprimir / Gerar PDF",
+    "termo-titulo": "Proposta / Termo do Pedido",
+    "termo-intro": "Ao concluir este pedido, você concorda com as seguintes condições:",
+    "termo-item-1": "O valor total será pago via Pix (QR Code gerado após a confirmação).",
+    "termo-item-2": "Informe o número da mesa corretamente para atendimento no salão.",
+    "termo-item-3": "Observações (ex: ponto da carne, sem cebola) serão repassadas à cozinha.",
+    "termo-item-4": "Após o pagamento, aguarde a confirmação do restaurante na sua mesa.",
+    "termo-item-5": "Em caso de dúvidas, entre em contato com o restaurante pelo telefone.",
+    "termo-destaque-titulo": "Petry — Cardápio Digital 3D",
+    "termo-endereco": "Cabo Frio · Rua da Abobrinha, 7 · Aberto 24h / 7 dias",
+    "btn-fechar-proposta": "Concordo e continuo",
+    "config-label-aparencia": "Aparência",
+    "config-nome-tema-claro": "Tema claro",
+    "config-desc-tema-claro": "Alternar entre claro e escuro",
+    "config-label-idioma": "Idioma",
+    "config-nome-idioma": "Idioma do menu",
+    "config-desc-idioma": "Português, Inglês ou Espanhol",
+    "config-label-visualizacao": "Visualização",
+    "config-nome-modo": "Modo 3D / 2D",
+    "config-desc-modo": "Ver pratos em 3D ou apenas fotos 2D",
+    "config-label-ar": "Realidade Aumentada",
+    "config-nome-ar": "AR no celular",
+    "config-desc-ar": "Ativar visualização AR via model-viewer",
+    "footer-brand": "Petry 3D © 2026 · Cardápio Digital Premium ·",
+    "qtd-menos": "−",
+    "qtd-mais": "+",
+    "btn-surpresa": "Surpreenda-me",
+    "tag-exclusivo": "Exclusivo",
+    "tag-mais-pedido": "Mais pedido",
+    "tag-novo": "Novo",
+    "chef-escolha": "Escolha do Chef",
+    "dieta-vegetariano": "Vegetariano",
+    "dieta-vegano": "Vegano",
+    "dieta-sem-lactose": "Sem lactose",
+    "dieta-sem-gluten": "Sem glúten",
+    "dieta-contem-gluten": "Contém glúten",
+    "toast-adicionado": "adicionado ao carrinho",
+    "cupom-informe-codigo": "Informe um código de cupom",
+    "cupom-invalido": "Cupom inválido",
+    "cupom-expirado": "Cupom expirado ou inativo",
+    "cupom-aplicado": "Cupom aplicado:",
+    "cupom-toast": "Cupom aplicado",
+    "historico-vazio-titulo": "Nenhum pedido ainda",
+    "historico-vazio-sub": "Seus pedidos concluídos aparecem aqui.",
+    "status-recebido": "Recebido",
+    "status-preparando": "Preparando",
+    "status-pronto": "Pronto",
+    "status-entregue": "Entregue",
+    "avaliacao-obrigado": "Obrigado pela sua avaliação!",
+    "btn-pedir-novamente": "Pedir Novamente",
+    "toast-erro-imagem": "Não foi possível ler a imagem.",
+    "toast-prato-nao-encontrado": "Prato não encontrado",
+    "toast-link-copiado": "Link do prato copiado",
+    "toast-erro-compartilhar": "Não foi possível compartilhar",
+    "cupom-removido": "Cupom removido",
+    "toast-erro-ar": "Não foi possível iniciar a AR.",
+    "toast-modelo-nao-disponivel": "Modelo 3D deste prato ainda não disponível",
+    "toast-modo-2d-ativo": "Modo 2D ativo — use Detalhes para ver o prato",
+    "toast-sorteio-nenhum": "Nenhum prato disponível para sortear.",
+    "toast-carrinho-atualizado": "Carrinho atualizado",
+    "toast-prato-indisponivel": "Este prato está indisponível no momento",
+    "toast-informe-mesa": "Informe o número da mesa",
+    "toast-mesa-definida": "Mesa definida",
+    "toast-resumo-copiado": "Resumo copiado. Abra o Pix para pagar.",
+    "toast-resumo-pronto": "Resumo pronto. Copie e envie ao restaurante.",
+    "toast-carrinho-ja-vazio": "Carrinho já está vazio",
+    "toast-carrinho-limpo": "Carrinho limpo",
+    "toast-carrinho-vazio": "Carrinho vazio",
+    "toast-tel-nao-cadastrado": "Telefone do restaurante não cadastrado",
+    "toast-pix-copiado": "Código Pix copiado",
+    "toast-pagamento-recebido": "Pagamento recebido com comprovante. Confira seu app bancário.",
+    "toast-pedido-confirmado": "Pedido confirmado! Avalie os pratos abaixo.",
+    "toast-comprovante-enviado": "Comprovante enviado ao restaurante.",
+    "toast-historico-limpo": "Histórico limpo",
+    "toast-pdf-gerado": "PDF do pedido gerado",
+    "toast-pdf-erro": "Erro ao gerar PDF",
+    "toast-comanda-gerada": "Comanda de cozinha gerada",
+    "toast-comanda-erro": "Erro ao gerar comanda de cozinha",
+    "toast-ar-requer-https": "AR requer HTTPS. Publique no GitHub Pages/Netlify/Vercel.",
+    "toast-reserva-confirmada": "Reserva confirmada"
+  },
+  "en": {
+    "nome-restaurante": "Petry",
+    "desc-restaurante": "Premium dining experience. View every dish in 3D on your table, with augmented reality — no installation needed.",
+    "tag-premium": "Digital Menu 3D",
+    "ar-hint": "📱 Tap a dish and point your phone at the table",
+    "carrinho": "Cart",
+    "historico": "History",
+    "todos": "All",
+    "destaques": "Highlights",
+    "pratos": "Dishes",
+    "lanches": "Snacks",
+    "pizzas": "Pizzas",
+    "sobremesas": "Desserts",
+    "bebidas": "Drinks",
+    "filtro-maximo-30": "Up to R$ 30",
+    "filtro-30-60": "R$ 30–60",
+    "filtro-acima-60": "Above R$ 60",
+    "ordenacao-barato": "Cheapest",
+    "ordenacao-caro": "Most expensive",
+    "ordenacao-padrao": "Default",
+    "endereco": "Cabo Frio · Rua da Abobrinha, 7",
+    "horario": "Open 24h / 7 days",
+    "telefone": "(22) 99999-9999",
+    "passo-01-titulo": "Choose a dish",
+    "passo-01-texto": "Browse the menu, check prices, dimensions and details of each item.",
+    "passo-02-titulo": "View in 3D on the table",
+    "passo-02-texto": "Tap 'View in 3D' and point your phone at the table with augmented reality.",
+    "passo-03-titulo": "Close the order",
+    "passo-03-texto": "Build your cart, enter the table number and copy the summary to send to the restaurant.",
+    "sem-pratos": "No dishes found.",
+    "sem-pratos-sub": "Adjust filters or come back later.",
+    "indisponivel": "Unavailable",
+    "sem-3d": "No 3D",
+    "modo-2d": "2D mode",
+    "ver-3d": "View in 3D",
+    "detalhes": "Details",
+    "adicionar": "Add",
+    "seu-pedido": "Your Order",
+    "subtotal": "Subtotal",
+    "desconto": "Discount",
+    "mesa": "Table",
+    "total": "Total:",
+    "numero-mesa": "Table number",
+    "observacoes": "Notes (optional)",
+    "cupom": "Discount coupon",
+    "aplicar": "Apply",
+    "resumo-pedido": "Order Summary",
+    "limpar-carrinho": "Clear cart",
+    "copiar-codigo": "Copy Pix code",
+    "pagamento-realizado": "Payment made",
+    "configuracoes": "Settings",
+    "fechar": "Close",
+    "mesa-texto": "Your Table",
+    "label-mesa": "Table",
+    "carrinho-label": "Cart",
+    "historico-label": "History",
+    "placeholder-busca": "Search dish…",
+    "label-categorias": "Categories",
+    "label-preco": "Price",
+    "label-ordenar": "Sort",
+    "filtro-todos-precos": "All prices",
+    "secao-destaques": "Highlights",
+    "secao-pratos": "Dishes",
+    "secao-lanches": "Snacks",
+    "secao-pizzas": "Pizzas",
+    "secao-sobremesas": "Desserts",
+    "secao-bebidas": "Drinks",
+    "carregando-3d": "Loading 3D model…",
+    "instrucao-glb": "Place the prato.glb file in the same folder as this index.html.",
+    "erro-carregar-3d": "Could not load 3D model.",
+    "modelo-indisponivel": "Model unavailable",
+    "ver-na-mesa": "View on my table",
+    "label-endereco": "Address",
+    "link-endereco": "Open in Google Maps",
+    "label-horario": "Hours",
+    "label-telefone": "Phone",
+    "link-ligar": "Call the restaurant",
+    "label-quantidade": "Quantity",
+    "btn-fechar-modal-texto": "No, thank you",
+    "btn-add-carrinho": "Add to cart",
+    "carrinho-vazio-texto": "Your cart is empty",
+    "carrinho-vazio-sub": "Add dishes to start your order",
+    "resumo-total-label": "Total:",
+    "label-numero-mesa": "Table number",
+    "placeholder-mesa": "Ex: 4",
+    "label-observacoes": "Notes (optional)",
+    "placeholder-obs": "Ex: no onions, rare…",
+    "btn-pdf-pedido": "Print / Generate PDF",
+    "termo-titulo": "Proposal / Order Terms",
+    "termo-intro": "By completing this order, you agree to the following terms:",
+    "termo-item-1": "The total amount will be paid via Pix (QR Code generated after confirmation).",
+    "termo-item-2": "Enter the table number correctly for service in the dining room.",
+    "termo-item-3": "Notes (ex: meat doneness, no onions) will be passed to the kitchen.",
+    "termo-item-4": "After payment, wait for the restaurant's confirmation at your table.",
+    "termo-item-5": "If you have questions, contact the restaurant by phone.",
+    "termo-destaque-titulo": "Petry — Digital Menu 3D",
+    "termo-endereco": "Cabo Frio · Rua da Abobrinha, 7 · Open 24h / 7 days",
+    "btn-fechar-proposta": "I agree and continue",
+    "config-label-aparencia": "Appearance",
+    "config-nome-tema-claro": "Light mode",
+    "config-desc-tema-claro": "Switch between dark and light",
+    "config-label-idioma": "Language",
+    "config-nome-idioma": "Menu language",
+    "config-desc-idioma": "Portuguese, English or Spanish",
+    "config-label-visualizacao": "Visualization",
+    "config-nome-modo": "3D / 2D mode",
+    "config-desc-modo": "View dishes in 3D or 2D photos only",
+    "config-label-ar": "Augmented Reality",
+    "config-nome-ar": "AR on mobile",
+    "config-desc-ar": "Enable AR viewing via model-viewer",
+    "footer-brand": "Petry 3D © 2026 · Digital Menu Premium ·",
+    "qtd-menos": "−",
+    "qtd-mais": "+",
+    "btn-surpresa": "Surprise me",
+    "tag-exclusivo": "Exclusive",
+    "tag-mais-pedido": "Most ordered",
+    "tag-novo": "New",
+    "chef-escolha": "Chef's Choice",
+    "dieta-vegetariano": "Vegetarian",
+    "dieta-vegano": "Vegan",
+    "dieta-sem-lactose": "Lactose-free",
+    "dieta-sem-gluten": "Gluten-free",
+    "dieta-contem-gluten": "Contains gluten",
+    "toast-adicionado": "added to cart",
+    "cupom-informe-codigo": "Enter a coupon code",
+    "cupom-invalido": "Invalid coupon",
+    "cupom-expirado": "Coupon expired or inactive",
+    "cupom-aplicado": "Coupon applied:",
+    "cupom-toast": "Coupon applied",
+    "historico-vazio-titulo": "No orders yet",
+    "historico-vazio-sub": "Your completed orders appear here.",
+    "status-recebido": "Received",
+    "status-preparando": "Preparing",
+    "status-pronto": "Ready",
+    "status-entregue": "Delivered",
+    "avaliacao-obrigado": "Thank you for your review!",
+    "btn-pedir-novamente": "Order Again",
+    "toast-erro-imagem": "Could not read image.",
+    "toast-prato-nao-encontrado": "Dish not found",
+    "toast-link-copiado": "Dish link copied",
+    "toast-erro-compartilhar": "Could not share",
+    "cupom-removido": "Coupon removed",
+    "toast-erro-ar": "Could not start AR.",
+    "toast-modelo-nao-disponivel": "3D model of this dish not yet available",
+    "toast-modo-2d-ativo": "2D mode active — use Details to view the dish",
+    "toast-sorteio-nenhum": "No dish available to draw.",
+    "toast-carrinho-atualizado": "Cart updated",
+    "toast-prato-indisponivel": "This dish is unavailable at the moment",
+    "toast-informe-mesa": "Enter the table number",
+    "toast-mesa-definida": "Table set",
+    "toast-resumo-copiado": "Summary copied. Open Pix to pay.",
+    "toast-resumo-pronto": "Summary ready. Copy and send to the restaurant.",
+    "toast-carrinho-ja-vazio": "Cart is already empty",
+    "toast-carrinho-limpo": "Cart cleared",
+    "toast-carrinho-vazio": "Cart empty",
+    "toast-tel-nao-cadastrado": "Restaurant phone not registered",
+    "toast-pix-copiado": "Pix code copied",
+    "toast-pagamento-recebido": "Payment received with receipt. Check your banking app.",
+    "toast-pedido-confirmado": "Order confirmed! Rate the dishes below.",
+    "toast-comprovante-enviado": "Receipt sent to the restaurant.",
+    "toast-historico-limpo": "History cleared",
+    "toast-pdf-gerado": "Order PDF generated",
+    "toast-pdf-erro": "Error generating PDF",
+    "toast-comanda-gerada": "Kitchen order generated",
+    "toast-comanda-erro": "Error generating kitchen order",
+    "toast-ar-requer-https": "AR requires HTTPS. Publish on GitHub Pages/Netlify/Vercel.",
+    "toast-reserva-confirmada": "Reservation confirmed"
+  },
+  "es": {
+    "nome-restaurante": "Petry",
+    "desc-restaurante": "Experiencia gastronómica premium. Vea cada plato en tres dimensiones en su mesa, con realidad aumentada — sin instalar nada.",
+    "tag-premium": "Menú Digital 3D",
+    "ar-hint": "📱 Toque el plato y apunte su celular a la mesa",
+    "carrinho": "Carrito",
+    "historico": "Historial",
+    "todos": "Todos",
+    "destaques": "Destacados",
+    "pratos": "Platos",
+    "lanches": "Bocadillos",
+    "pizzas": "Pizzas",
+    "sobremesas": "Postres",
+    "bebidas": "Bebidas",
+    "filtro-maximo-30": "Hasta R$ 30",
+    "filtro-30-60": "R$ 30–60",
+    "filtro-acima-60": "Más de R$ 60",
+    "ordenacao-barato": "Más barato",
+    "ordenacao-caro": "Más caro",
+    "ordenacao-padrao": "Predeterminado",
+    "endereco": "Cabo Frio · Rua da Abobrinha, 7",
+    "horario": "Abierto 24h / 7 días",
+    "telefone": "(22) 99999-9999",
+    "passo-01-titulo": "Elige el plato",
+    "passo-01-texto": "Navega por el menú, consulta precios, dimensiones y detalles de cada artículo.",
+    "passo-02-titulo": "Véase en 3D en la mesa",
+    "passo-02-texto": "Toca 'Ver en 3D' y apunta tu celular a la mesa con realidad aumentada.",
+    "passo-03-titulo": "Cierra el pedido",
+    "passo-03-texto": "Arma tu carrito, indica el número de mesa y copia el resumen para enviarlo al restaurante.",
+    "sem-pratos": "No se encontraron platos.",
+    "sem-pratos-sub": "Ajuste los filtros o vuelva más tarde.",
+    "indisponivel": "No disponible",
+    "sem-3d": "Sin 3D",
+    "modo-2d": "Modo 2D",
+    "ver-3d": "Ver en 3D",
+    "detalhes": "Detalles",
+    "adicionar": "Agregar",
+    "seu-pedido": "Tu Pedido",
+    "subtotal": "Subtotal",
+    "desconto": "Descuento",
+    "mesa": "Mesa",
+    "total": "Total:",
+    "numero-mesa": "Número de mesa",
+    "observacoes": "Notas (opcional)",
+    "cupom": "Cupón de descuento",
+    "aplicar": "Aplicar",
+    "resumo-pedido": "Resumen del Pedido",
+    "limpar-carrinho": "Limpiar carrito",
+    "copiar-codigo": "Copiar código Pix",
+    "pagamento-realizado": "Pago completado",
+    "configuracoes": "Configuración",
+    "fechar": "Cerrar",
+    "mesa-texto": "Su Mesa",
+    "label-mesa": "Mesa",
+    "carrinho-label": "Carrito",
+    "historico-label": "Historial",
+    "placeholder-busca": "Buscar plato…",
+    "label-categorias": "Categorías",
+    "label-preco": "Precio",
+    "label-ordenar": "Ordenar",
+    "filtro-todos-precos": "Todos los precios",
+    "secao-destaques": "Destacados",
+    "secao-pratos": "Platos",
+    "secao-lanches": "Bocadillos",
+    "secao-pizzas": "Pizzas",
+    "secao-sobremesas": "Postres",
+    "secao-bebidas": "Bebidas",
+    "carregando-3d": "Cargando modelo 3D…",
+    "instrucao-glb": "Coloque el archivo prato.glb en la misma carpeta que este index.html.",
+    "erro-carregar-3d": "No se pudo cargar el modelo 3D.",
+    "modelo-indisponivel": "Modelo no disponible",
+    "ver-na-mesa": "Ver en mi mesa",
+    "label-endereco": "Dirección",
+    "link-endereco": "Abrir en Google Maps",
+    "label-horario": "Horario",
+    "label-telefone": "Teléfono",
+    "link-ligar": "Llamar al restaurante",
+    "label-quantidade": "Cantidad",
+    "btn-fechar-modal-texto": "No, gracias",
+    "btn-add-carrinho": "Agregar al carrito",
+    "carrinho-vazio-texto": "Tu carrito está vacío",
+    "carrinho-vazio-sub": "Agrega platos para comenzar tu pedido",
+    "resumo-total-label": "Total:",
+    "label-numero-mesa": "Número de mesa",
+    "placeholder-mesa": "Ex: 4",
+    "label-observacoes": "Notas (opcional)",
+    "placeholder-obs": "Ex: sin cebolla, punto de cocción…",
+    "btn-pdf-pedido": "Imprimir / Generar PDF",
+    "termo-titulo": "Propuesta / Términos del Pedido",
+    "termo-intro": "Al concluir este pedido, aceptas las siguientes condiciones:",
+    "termo-item-1": "El monto total se pagará mediante Pix (código QR generado tras la confirmación).",
+    "termo-item-2": "Indique correctamente el número de mesa para la atención en el salón.",
+    "termo-item-3": "Las observaciones (ex: punto de la carne, sin cebola) se pasarán a la cocina.",
+    "termo-item-4": "Después del pago, espere la confirmación del restaurante en su mesa.",
+    "termo-item-5": "En caso de dudas, contáctese por teléfono con el restaurante.",
+    "termo-destaque-titulo": "Petry — Menú Digital 3D",
+    "termo-endereco": "Cabo Frio · Rua da Abobrinha, 7 · Abierto 24h / 7 días",
+    "btn-fechar-proposta": "Acepto y continuar",
+    "config-label-aparencia": "Apariencia",
+    "config-nome-tema-claro": "Modo claro",
+    "config-desc-tema-claro": "Alternar entre oscuro y claro",
+    "config-label-idioma": "Idioma",
+    "config-nome-idioma": "Idioma del menú",
+    "config-desc-idioma": "Portugués, Inglés o Español",
+    "config-label-visualizacao": "Visualización",
+    "config-nome-modo": "Modo 3D / 2D",
+    "config-desc-modo": "Ver platos en 3D o solo fotos 2D",
+    "config-label-ar": "Realidad Aumentada",
+    "config-nome-ar": "AR en móvil",
+    "config-desc-ar": "Activar visualización AR vía model-viewer",
+    "footer-brand": "Petry 3D © 2026 · Menú Digital Premium ·",
+    "qtd-menos": "−",
+    "qtd-mais": "+",
+    "btn-surpresa": "Sorpréndeme",
+    "tag-exclusivo": "Exclusivo",
+    "tag-mais-pedido": "Más pedido",
+    "tag-novo": "Nuevo",
+    "chef-escolha": "Elección del Chef",
+    "dieta-vegetariano": "Vegetariano",
+    "dieta-vegano": "Vegano",
+    "dieta-sem-lactose": "Sin lactosa",
+    "dieta-sem-gluten": "Sin gluten",
+    "dieta-contem-gluten": "Contiene gluten",
+    "toast-adicionado": "agregado al carrito",
+    "cupom-informe-codigo": "Ingrese un código de cupón",
+    "cupom-invalido": "Cupón inválido",
+    "cupom-expirado": "Cupón expirado o inactivo",
+    "cupom-aplicado": "Cupón aplicado:",
+    "cupom-toast": "Cupón aplicado",
+    "historico-vazio-titulo": "No hay pedidos aún",
+    "historico-vazio-sub": "Sus pedidos completados aparecen aquí.",
+    "status-recebido": "Recibido",
+    "status-preparando": "Preparando",
+    "status-pronto": "Listo",
+    "status-entregue": "Entregado",
+    "avaliacao-obrigado": "¡Gracias por tu reseña!",
+    "btn-pedir-novamente": "Pedir Nuevamente",
+    "toast-erro-imagem": "No se pudo leer la imagen.",
+    "toast-prato-nao-encontrado": "Plato no encontrado",
+    "toast-link-copiado": "Enlace del plato copiado",
+    "toast-erro-compartilhar": "No se pudo compartir",
+    "cupom-removido": "Cupón eliminado",
+    "toast-erro-ar": "No se pudo iniciar la AR.",
+    "toast-modelo-nao-disponivel": "El modelo 3D de este plato aún no está disponible",
+    "toast-modo-2d-ativo": "Modo 2D activo — use Detalles para ver el plato",
+    "toast-sorteio-nenhum": "No hay plato disponible para sortear.",
+    "toast-carrinho-atualizado": "Carrito actualizado",
+    "toast-prato-indisponivel": "Este plato no está disponible en este momento",
+    "toast-informe-mesa": "Indique el número de mesa",
+    "toast-mesa-definida": "Mesa establecida",
+    "toast-resumo-copiado": "Resumen copiado. Abra Pix para pagar.",
+    "toast-resumo-pronto": "Resumen listo. Copie y envíe al restaurante.",
+    "toast-carrinho-ja-vazio": "El carrito ya está vacío",
+    "toast-carrinho-limpo": "Carrito limpiado",
+    "toast-carrinho-vazio": "Carrito vacío",
+    "toast-tel-nao-cadastrado": "Teléfono del restaurante no registrado",
+    "toast-pix-copiado": "Código Pix copiado",
+    "toast-pagamento-recebido": "Pago recibido con comprobante. Revise su app bancaria.",
+    "toast-pedido-confirmado": "¡Pedido confirmado! Califique los platos a continuación.",
+    "toast-comprovante-enviado": "Comprobante enviado al restaurante.",
+    "toast-historico-limpo": "Historial limpiado",
+    "toast-pdf-gerado": "PDF del pedido generado",
+    "toast-pdf-erro": "Error al generar PDF",
+    "toast-comanda-gerada": "Comanda de cocina generada",
+    "toast-comanda-erro": "Error al generar comanda",
+    "toast-ar-requer-https": "AR requiere HTTPS. Publique en GitHub Pages/Netlify/Vercel.",
+    "toast-reserva-confirmada": "Reserva confirmada"
+  }
+};
+
+/* ============ CARREGAR / SALVAR CONFIG ============ */
+function carregarConfig(){
+  try{
+    const s=localStorage.getItem(CHAVE_CONFIG);
+    if(s){ CONFIG=JSON.parse(s); }
+  }catch(e){}
+  // Aplica tema
+  if(CONFIG.tema==="claro") document.body.classList.add("tema-claro");
+  // Aplica modo
+  if(CONFIG.modo==="2d") document.body.classList.add("modo-2d");
+  // Aplica toggle AR
+  if(toggleAr) toggleAr.classList.toggle("ativo", CONFIG.ar!==false);
+  // Aplica toggle tema
+  if(toggleTema) toggleTema.classList.toggle("ativo", CONFIG.tema==="claro");
+  // Aplica toggle modo
+  if(toggleModo) toggleModo.classList.toggle("ativo", CONFIG.modo==="3d");
+  // Aplica modo quiosque
+  if(CONFIG.quiosque===true) document.body.classList.add("modo-quiosque");
+  if(toggleQuiosque) toggleQuiosque.classList.toggle("ativo", CONFIG.quiosque===true);
+  // Aplica idioma select
+  if(selectIdioma) selectIdioma.value=CONFIG.idioma;
+  // Aplica traduções
+  aplicarIdioma(CONFIG.idioma);
+}
+function salvarConfig(){
+  try{ localStorage.setItem(CHAVE_CONFIG, JSON.stringify(CONFIG)); }catch(e){}
+}
+function aplicarIdioma(idioma){
+  const t=TRADUCOES[idioma]||TRADUCOES["pt-BR"];
+  // Elementos com id
+  Object.keys(t).forEach(key=>{
+    const el=document.getElementById(key);
+    if(el) el.textContent=t[key];
+  });
+  // Filtros/ordenação — traduz opções dos selects (list box)
+  document.querySelectorAll(".filtro-select option[data-cat]").forEach(o=>{
+    const val=o.dataset.cat;
+    if(t[val]) o.textContent=(o.dataset.icon||"")+" "+t[val];
+  });
+  document.querySelectorAll(".filtro-select option[data-preco]").forEach(f=>{
+    const val=f.dataset.preco;
+    if(t["filtro-"+val]) f.textContent=t["filtro-"+val];
+  });
+  document.querySelectorAll(".filtro-select option[data-ordenacao]").forEach(f=>{
+    const val=f.dataset.ordenacao;
+    if(t["ordenacao-"+val]) f.textContent=t["ordenacao-"+val];
+  });
+  // Botões específicos
+  const btnFinalizar=document.getElementById("btn-finalizar");
+  if(btnFinalizar) btnFinalizar.textContent=t["resumo-pedido"];
+  const btnLimparCarrinho=document.getElementById("btn-limpar-carrinho");
+  if(btnLimparCarrinho) btnLimparCarrinho.textContent=t["limpar-carrinho"];
+  const btnCopiaPix=document.getElementById("btn-copia-pix");
+  if(btnCopiaPix) btnCopiaPix.textContent=t["copiar-codigo"];
+  const btnOkPix=document.getElementById("btn-ok-pix");
+  if(btnOkPix) btnOkPix.textContent=t["pagamento-realizado"];
+  const btnFecharConfig=document.getElementById("btn-fechar-config");
+  if(btnFecharConfig) btnFecharConfig.textContent=t["fechar"];
+  // Elementos com data-i18n (textContent) e data-i18n-placeholder (placeholder)
+  document.querySelectorAll("[data-i18n]").forEach(el=>{
+    const key=el.dataset.i18n;
+    if(t[key]) el.textContent=t[key];
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{
+    const key=el.dataset.i18nPlaceholder;
+    if(t[key]) el.placeholder=t[key];
+  });
+}
+
+/* ============ FUNÇÕES ============ */
+function formatarPreco(n){ return "R$ "+n.toFixed(2).replace(".",","); }
+function formatarTelefone(num){ const d=num.replace(/\D/g,""); if(d.length>=13) return `(${d.slice(2,4)}) ${d.slice(4,9)}-${d.slice(9)}`; return num; }
+function tr(key){ return (TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"])[key]||key; }
+function tagLabel(t,idioma){ const tt=(TRADUCOES[idioma||CONFIG.idioma]||TRADUCOES["pt-BR"]); if(t==="exclusivo")return tt["tag-exclusivo"]||"Exclusivo"; if(t==="mais-pedido")return tt["tag-mais-pedido"]||"Mais pedido"; if(t==="novo")return tt["tag-novo"]||"Novo"; return t; }
+function dietaLabel(d,idioma){ const tt=(TRADUCOES[idioma||CONFIG.idioma]||TRADUCOES["pt-BR"]); if(d==="vegetariano")return tt["dieta-vegetariano"]||"Vegetariano"; if(d==="vegano")return tt["dieta-vegano"]||"Vegano"; if(d==="sem-lactose")return tt["dieta-sem-lactose"]||"Sem lactose"; if(d==="sem-gluten")return tt["dieta-sem-gluten"]||"Sem glúten"; if(d==="contem-gluten")return tt["dieta-contem-gluten"]||"Contém glúten"; return d; }
+
+/* ============ TOAST ============ */
+function mostrarToast(texto,tipo="sucesso"){
+  const toast=document.getElementById("toast"); const toastTexto=document.getElementById("toast-texto"); const toastIcone=document.getElementById("toast-icone");
+  if(!toastTexto||!toastIcone||!toast) return;
+  toastTexto.textContent=texto; toastIcone.textContent=tipo==="sucesso"?"✓":"!";
+  toast.className="mostrar "+tipo;
+  setTimeout(()=>{ toast.className=""; },2500);
+}
+
+/* ============ DADOS SALVOS PELO ADMIN (localStorage compartilhado) ============ */
+function carregarDadosAdmin(){
+  try{
+    const salvo = localStorage.getItem(CHAVE_ADMIN);
+    if(!salvo) return false;
+    const d = JSON.parse(salvo);
+    if(d.nome) RESTAURANTE.nome = d.nome;
+    if(d.descricao) RESTAURANTE.descricao = d.descricao;
+    if(d.mesa) RESTAURANTE.mesa = d.mesa;
+    if(d.endereco) RESTAURANTE.endereco = d.endereco;
+    if(d.enderecoMaps) RESTAURANTE.enderecoMaps = d.enderecoMaps;
+    if(d.horario) RESTAURANTE.horario = d.horario;
+    if(d.telefone) RESTAURANTE.telefone = d.telefone;
+    if(d.pratos && Array.isArray(d.pratos) && d.pratos.length) PRATOS = d.pratos;
+    return true;
+  }catch(e){ return false; }
+}
+function aplicarConfiguracao(){
+  const nomeEl=document.getElementById("nome-restaurante"); const descEl=document.getElementById("desc-restaurante");
+  const mesaEl=document.getElementById("mesa"); const enderecoEl=document.getElementById("info-endereco");
+  const horarioEl=document.getElementById("info-horario"); const telefoneEl=document.getElementById("info-telefone");
+  const contatoTopo=document.getElementById("contato-topo"); const linkEndereco=document.getElementById("link-endereco"); const linkLigar=document.getElementById("link-ligar");
+  if(nomeEl) nomeEl.textContent=RESTAURANTE.nome;
+  if(descEl) descEl.textContent=RESTAURANTE.descricao;
+  if(mesaEl) mesaEl.textContent=RESTAURANTE.mesa;
+  if(enderecoEl) enderecoEl.textContent=RESTAURANTE.endereco;
+  if(horarioEl) horarioEl.textContent=RESTAURANTE.horario;
+  if(telefoneEl) telefoneEl.textContent=formatarTelefone(RESTAURANTE.telefone);
+  if(contatoTopo){
+    contatoTopo.innerHTML="";
+    const aTel=document.createElement("a");
+    const telSeguro=String(RESTAURANTE.telefone||"").replace(/[^+\d\s\-()]/g,"");
+    aTel.href="tel:"+telSeguro;
+    aTel.textContent="📞 Ligar";
+    const aMap=document.createElement("a");
+    aMap.href="https://maps.google.com/?q="+encodeURIComponent(RESTAURANTE.enderecoMaps||"");
+    aMap.target="_blank";
+    aMap.textContent="📍 Endereço";
+    contatoTopo.appendChild(aTel);
+    contatoTopo.appendChild(aMap);
+  }
+  if(linkEndereco) linkEndereco.href=`https://maps.google.com/?q=${encodeURIComponent(RESTAURANTE.enderecoMaps)}`;
+  if(linkLigar) linkLigar.href=`tel:${RESTAURANTE.telefone}`;
+}

@@ -1,0 +1,369 @@
+/* ============ UI: DOM REFS (not declared in other modules) ============ */
+const buscaEl=document.getElementById("busca");
+const selCat=document.querySelector('.filtro-select[data-filtro="categoria"]');
+const selPreco=document.querySelector('.filtro-select[data-filtro="preco"]');
+const selOrd=document.querySelector('.filtro-select[data-filtro="ordenacao"]');
+const selDieta=document.querySelector('.filtro-select[data-filtro="dieta"]');
+const btnTopo=document.getElementById("voltar-topo");
+const entrada=document.getElementById("entrada");
+const btnSurpresa=document.getElementById("btn-surpresa");
+const toggleTema=document.getElementById("toggle-tema");
+const selectIdioma=document.getElementById("select-idioma");
+const toggleModo=document.getElementById("toggle-modo");
+const toggleAr=document.getElementById("toggle-ar");
+const toggleQuiosque=document.getElementById("toggle-quiosque");
+const btnConfig=document.getElementById("btn-config");
+const btnFecharConfig=document.getElementById("btn-fechar-config");
+const configOverlay=document.getElementById("config-overlay");
+const configPanel=document.getElementById("config-panel");
+
+/* ============ UI STATE ============ */
+let buscaAtual="";
+let filtroPreco=""; let ordenacao=""; let filtroDieta="";
+const CHAVE_CATEGORIA="petry3d_categoria";
+
+/* ============ PRECO / FILTROS ============ */
+function precoNumero(p){ return parseFloat(p.preco.replace("R$","").replace(".","").replace(",",".")); }
+function passaFiltroPreco(p){
+  if(!filtroPreco) return true;
+  const v=precoNumero(p);
+  if(filtroPreco==="maximo-30") return v<=30;
+  if(filtroPreco==="30-60") return v>30&&v<=60;
+  if(filtroPreco==="acima-60") return v>60;
+  return true;
+}
+function passaFiltroDieta(p){
+  if(!filtroDieta) return true;
+  return p.dieta===filtroDieta;
+}
+function ordenarPratos(arr){
+  if(!ordenacao) return arr;
+  return [...arr].sort((a,b)=>{
+    const pa=precoNumero(a), pb=precoNumero(b);
+    if(ordenacao==="barato") return pa-pb;
+    if(ordenacao==="caro") return pb-pa;
+    return 0;
+  });
+}
+
+/* ============ CARD / RENDERIZAR ============ */
+function criarCard(p){
+  const tc=TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"];
+  const card=document.createElement("article");
+  card.className="prato-card";
+  card.style.animationDelay=(Math.random()*0.15)+"s";
+  const modo2d = document.body.classList.contains("modo-2d");
+  const indisponivel = p.disponivel===false;
+  let badgeTopRight = "";
+  if(indisponivel) badgeTopRight = "<div class='badge-indisponivel'>"+tr("indisponivel")+"</div>";
+  else if(p.has3d && !modo2d) badgeTopRight = "<div class='badge-3d'>3D</div>";
+  else if(!p.imagem) badgeTopRight = "<div class='badge-sem3d'>"+tr("sem-3d")+"</div>";
+  const dica3d=(p.has3d && !modo2d)?"<div class='dica-3d'>🔍 Girar 360°</div>":"";
+  const badgeDestaque = (p.tag==="mais-pedido" || p.tag==="novo") ? "<div class='badge-destaque'>"+tr(p.tag==="mais-pedido"?"tag-mais-pedido":"tag-novo")+"</div>" : "";
+  const badgeChef = p.tag==="chef" ? "<div class='badge-chef'>"+tr("chef-escolha")+"</div>" : "";
+  const badgeDieta = p.dieta ? "<div class='badge-dieta'>"+escapeHtml(dietaLabel(p.dieta))+"</div>" : "";
+  const tagSeguro = String(p.tag||"").replace(/[^a-z0-9-]/gi,"-");
+  const tagHtml=p.tag?`<span class="tag ${tagSeguro}">${escapeHtml(tagLabel(p.tag))}</span>`:"";
+  const shareText = encodeURIComponent(`${escapeHtml(p.nome)} — ${escapeHtml(p.preco)} · ${escapeHtml(RESTAURANTE.nome)}`);
+  let nomeDisplay = escapeHtml(p.nome);
+  if(buscaAtual){
+    const idx = nomeDisplay.toLowerCase().indexOf(String(buscaAtual).toLowerCase());
+    if(idx>=0){
+      const trecho = nomeDisplay.slice(idx, idx+String(buscaAtual).length);
+      nomeDisplay = nomeDisplay.slice(0,idx) + '<mark>'+trecho+'</mark>' + nomeDisplay.slice(idx+String(buscaAtual).length);
+    }
+  }
+  const nomeDestacado = nomeDisplay;
+  const imagemSegura = p.imagem && /^(https?:\/\/|\/|\./).test(String(p.imagem)) ? String(p.imagem) : "";
+  const imgHtml = p.imagem && imagemSegura
+    ? `<img class="prato-imagem-real" src="${escapeHtml(imagemSegura)}" alt="${escapeHtml(p.nome)}" loading="lazy" decoding="async" onload="this.classList.add('loaded')">`
+    : `<div class="placeholder-2d">${modo2d?'🍽️':'🍽️'}</div>`;
+  card.innerHTML=`
+    <div class="prato-img">${badgeTopRight}${badgeDestaque}${badgeChef}${badgeDieta}${dica3d}${imgHtml}</div>
+    <div class="prato-info">
+      <div class="prato-meta">${tagHtml}</div>
+      <div class="prato-nome">${nomeDestacado}</div>
+      <div class="prato-preco">${p.preco}</div>
+      ${estrelasHtml(p.id,"estrelas-pequena")}
+      ${p.dimensao?`<div class="prato-dimensao">${p.dimensao}</div>`:""}
+      <div class="acoes-prato">
+        ${p.has3d && !modo2d?`<button class="btn-3d" type="button" data-i18n="ver-3d">Ver em 3D</button>`:`<button class="btn-3d" type="button" disabled data-i18n="${modo2d?'modo-2d':'sem-3d'}">${modo2d?'Modo 2D':'Sem 3D'}</button>`}
+        <button class="btn-detalhes" type="button" data-i18n="detalhes">Detalhes</button>
+        <button class="btn-favorito ${isFavorito(p.id)?'ativo':''}" type="button" data-fav-id="${p.id}" onclick="toggleFavorito(${p.id})">${isFavorito(p.id)?'♥':'♡'}</button>
+        <button class="btn-compartilhar" type="button" onclick="compartilharPrato(${p.id})" title="Compartilhar prato">🔗</button>
+      </div>
+      <div class="acoes-rapidas">
+        <div class="qtd-controle">
+          <button class="btn-qtd-rapido" type="button" onclick="addQtdRapido(${p.id},-1)" data-i18n="qtd-menos">−</button>
+          <span class="num-qtd-rapido" id="qtd-rapido-${p.id}">1</span>
+          <button class="btn-qtd-rapido" type="button" onclick="addQtdRapido(${p.id},1)" data-i18n="qtd-mais">+</button>
+        </div>
+        <button class="btn-add-rapido${indisponivel?' desativado':''}" type="button" ${indisponivel?'disabled':''} onclick="adicionarRapido(${p.id})" data-i18n="${indisponivel?'indisponivel':'adicionar'}">${indisponivel?'Indisponível':'Adicionar'}</button>
+      </div>
+    </div>`;
+  const pratoImg=card.querySelector(".prato-img");
+  pratoImg.addEventListener("click",(e)=>{ e.stopPropagation();
+    if(modo2d){ abrirDetalhes(p); }
+    else if(p.has3d) { abrirViewer(p); }
+    else { mostrarToast(tc["toast-modelo-nao-disponivel"]); }
+  });
+  card.querySelector(".btn-3d").addEventListener("click",(e)=>{ e.stopPropagation();
+    if(modo2d){ mostrarToast(tc["toast-modo-2d-ativo"]); }
+    else if(p.has3d) { abrirViewer(p); }
+    else { mostrarToast(tc["toast-modelo-nao-disponivel"]); }
+  });
+  card.querySelector(".btn-detalhes").addEventListener("click",(e)=>{ e.stopPropagation(); abrirDetalhes(p); });
+  return card;
+}
+
+function renderizar(categoria="todos",busca=""){
+  buscaAtual=busca;
+  ["destaques","pratos","lanches","pizzas","sobremesas","bebidas"].forEach(id=>{
+    const el=document.getElementById("grid-"+id); if(el) el.innerHTML="";
+    const s=document.getElementById("secao-"+id); if(s) s.style.display="none";
+  });
+  let algo=false;
+  const lista=ordenarPratos(PRATOS.filter(p=>passaFiltroPreco(p)&&passaFiltroDieta(p)));
+  lista.forEach((p,i)=>{
+    const mc=(categoria==="todos"||p.cat===categoria);
+    const mb=busca===""||p.nome.toLowerCase().includes(busca.toLowerCase());
+    if(!mc||!mb) return;
+    const grid=document.getElementById("grid-"+p.cat); const secao=document.getElementById("secao-"+p.cat);
+    if(grid&&secao){
+      const card=criarCard(p); card.style.animationDelay=(i*0.08)+"s"; grid.appendChild(card);
+      secao.style.display=""; algo=true;
+    }
+  });
+  document.querySelectorAll(".secao").forEach(s=>{ if(s.style.display!=="none") s.classList.add("visible"); });
+  if(!algo){
+    const g=document.getElementById("grid-destaques"); if(g){
+      g.innerHTML="<div class='estado-vazio' style='grid-column:1/-1;'><p data-i18n='sem-pratos'>Nenhum prato encontrado.</p><p style='font-size:12px;' data-i18n='sem-pratos-sub'>Ajuste os filtros ou volte mais tarde.</p></div>";
+      document.getElementById("secao-destaques").style.display=""; document.getElementById("secao-destaques").classList.add("visible");
+    }
+  }
+  aplicarIdioma(CONFIG.idioma);
+}
+
+/* ============ COMPARTILHAMENTO DE PRATO ============ */
+window.compartilharPrato = function(id){
+  const ct=TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"];
+  const p = PRATOS.find(x=>x.id==id);
+  if(!p){ mostrarToast(ct["toast-prato-nao-encontrado"]); return; }
+  const texto = `${p.nome} — ${p.preco}\n${p.descricao}\n\n${RESTAURANTE.nome}\n${window.location.origin}${window.location.pathname}?prato=${p.id}`;
+  if(navigator.share){
+    navigator.share({ title:p.nome, text:texto, url:window.location.origin+window.location.pathname+"?prato="+p.id })
+      .catch(()=>{});
+    return;
+  }
+  navigator.clipboard.writeText(texto).then(()=>{
+    mostrarToast(ct["toast-link-copiado"]);
+  }).catch(()=>{
+    mostrarToast(ct["toast-erro-compartilhar"]);
+  });
+};
+
+/* ============ SORTEAR PRATO ============ */
+function sortearPrato(){
+  const ts=TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"];
+  const cat = selCat ? selCat.value : "todos";
+  const busca = buscaEl ? buscaEl.value.trim() : "";
+  const candidatos = PRATOS.filter(p=>{
+    const mc = (cat==="todos" || p.cat===cat);
+    const mb = (busca==="" || p.nome.toLowerCase().includes(busca.toLowerCase()));
+    const disp = p.disponivel!==false;
+    return mc && mb && disp;
+  });
+  if(candidatos.length===0){
+    mostrarToast(ts["toast-sorteio-nenhum"]);
+    return;
+  }
+  const p = candidatos[Math.floor(Math.random()*candidatos.length)];
+  mostrarToast("Sorteado: "+p.nome);
+  setTimeout(()=>{
+    if(p.has3d && !document.body.classList.contains("modo-2d")) abrirViewer(p);
+    else abrirDetalhes(p);
+  }, 600);
+}
+
+function processarURLInicial(){
+  const params=new URLSearchParams(window.location.search); const id=params.get("prato");
+  if(id){ const p=PRATOS.find(x=>x.id==id); if(p){ setTimeout(()=>(p.has3d?abrirViewer(p):abrirDetalhes(p)),300); } }
+}
+
+/* ============ CATEGORIA PERSISTENTE ============ */
+function carregarCategoria(){
+  try{
+    const s=localStorage.getItem(CHAVE_CATEGORIA);
+    if(s){
+      if(selCat){ selCat.value=s; }
+      renderizar(s,buscaEl.value.trim());
+      return;
+    }
+  }catch(e){}
+  renderizar("todos","");
+}
+function salvarCategoria(cat){
+  try{ localStorage.setItem(CHAVE_CATEGORIA,cat); }catch(e){}
+}
+
+/* ============ EVENTOS UI ============ */
+if(btnSurpresa){
+  btnSurpresa.addEventListener("click",()=>{
+    btnSurpresa.classList.add("tocando");
+    setTimeout(()=>btnSurpresa.classList.remove("tocando"), 400);
+    sortearPrato();
+  });
+}
+
+if(selCat){
+  selCat.addEventListener("change",()=>{
+    salvarCategoria(selCat.value);
+    renderizar(selCat.value,buscaEl.value.trim());
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+}
+buscaEl.addEventListener("input",()=>{ renderizar(selCat?selCat.value:"todos",buscaEl.value.trim()); });
+if(selPreco){
+  selPreco.addEventListener("change",()=>{
+    filtroPreco=selPreco.value;
+    ordenacao="";
+    renderizar(selCat?selCat.value:"todos",buscaEl.value.trim());
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+}
+if(selOrd){
+  selOrd.addEventListener("change",()=>{
+    ordenacao=selOrd.value;
+    filtroPreco="";
+    renderizar(selCat?selCat.value:"todos",buscaEl.value.trim());
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+}
+if(selDieta){
+  selDieta.addEventListener("change",()=>{
+    filtroDieta=selDieta.value;
+    renderizar(selCat?selCat.value:"todos",buscaEl.value.trim());
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+}
+
+/* ============ CONFIG EVENTS ============ */
+if(btnConfig&&configOverlay&&configPanel&&btnFecharConfig){
+  btnConfig.addEventListener("click",()=>{
+    configOverlay.classList.add("shown");
+    configPanel.classList.add("shown");
+    document.body.style.overflow="hidden";
+  });
+  function fecharConfig(){
+    configOverlay.classList.remove("shown");
+    configPanel.classList.remove("shown");
+    document.body.style.overflow="";
+  }
+  btnFecharConfig.addEventListener("click",fecharConfig);
+  configOverlay.addEventListener("click",fecharConfig);
+}
+
+if(toggleTema){
+  toggleTema.addEventListener("click",()=>{
+    CONFIG.tema = CONFIG.tema==="claro"?"escuro":"claro";
+    document.body.classList.toggle("tema-claro", CONFIG.tema==="claro");
+    toggleTema.classList.toggle("ativo", CONFIG.tema==="claro");
+    salvarConfig();
+    mostrarToast(CONFIG.tema==="claro"?tr("config-nome-tema-claro"):tr("config-desc-tema-claro"));
+  });
+}
+if(selectIdioma){
+  selectIdioma.addEventListener("change",()=>{
+    CONFIG.idioma = selectIdioma.value;
+    aplicarIdioma(CONFIG.idioma);
+    renderizar(selCat?selCat.value:"todos", buscaEl.value.trim());
+    salvarConfig();
+  });
+}
+if(toggleModo){
+  toggleModo.addEventListener("click",()=>{
+    CONFIG.modo = CONFIG.modo==="3d"?"2d":"3d";
+    document.body.classList.toggle("modo-2d", CONFIG.modo==="2d");
+    toggleModo.classList.toggle("ativo", CONFIG.modo==="3d");
+    salvarConfig();
+    renderizar(selCat?selCat.value:"todos", buscaEl.value.trim());
+    mostrarToast(CONFIG.modo==="3d"?"Modo 3D":"Modo 2D");
+  });
+}
+if(toggleAr){
+  toggleAr.addEventListener("click",()=>{
+    CONFIG.ar = !CONFIG.ar;
+    toggleAr.classList.toggle("ativo", CONFIG.ar);
+    salvarConfig();
+    mostrarToast(CONFIG.ar?"AR ativada":"AR desativada");
+  });
+}
+if(toggleQuiosque){
+  toggleQuiosque.addEventListener("click",()=>{
+    CONFIG.quiosque = !CONFIG.quiosque;
+    document.body.classList.toggle("modo-quiosque", CONFIG.quiosque===true);
+    toggleQuiosque.classList.toggle("ativo", CONFIG.quiosque===true);
+    salvarConfig();
+    mostrarToast(CONFIG.quiosque?"Modo Quiosque ativado":"Modo Quiosque desativado");
+  });
+}
+
+/* ============ SCROLL & HEADER ============ */
+let ultimoScroll = 0;
+const header = document.querySelector("header");
+window.addEventListener("scroll",()=>{
+  const scrolled = window.scrollY;
+  if(btnTopo){
+    if(scrolled>300) btnTopo.classList.add("visivel"); else btnTopo.classList.remove("visivel");
+  }
+  if(header){
+    if(scrolled>60){
+      header.classList.add("header-compacto","scrolled");
+    } else {
+      header.classList.remove("header-compacto","scrolled");
+    }
+    if(scrolled > ultimoScroll && scrolled > 100){
+      header.classList.add("header-oculto");
+    } else {
+      header.classList.remove("header-oculto");
+    }
+  }
+  ultimoScroll=scrolled;
+},{passive:true});
+if(btnTopo){
+  btnTopo.addEventListener("click",()=>{ window.scrollTo({top:0,behavior:"smooth"}); });
+}
+
+/* ============ ENTRADA / SAÍDA ============ */
+if(entrada){
+  setTimeout(()=>{ entrada.classList.add("saida"); setTimeout(()=>{ entrada.style.display="none"; },700); },2500);
+}
+
+/* ============ MODALS PARA FECHAR AO RECARREGAR ============ */
+const modaisParaFechar = [
+  configOverlay, configPanel, pixOverlay, pixPanel,
+  propostaOverlay, propostaPanel, historicoOverlay, historicoPanel,
+  reservaOverlay, reservaCard, modal, viewerOverlay
+];
+modaisParaFechar.forEach(el=>{ if(el){ el.classList.remove("shown","ativo"); el.style.display=""; } });
+document.body.style.overflow="";
+
+/* ============ SERVICE WORKER ============ */
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("./service-worker.js").then(()=>{
+    console.log("SW registrado");
+  }).catch((err)=>{
+    console.log("Erro ao registrar SW:", err);
+  });
+}
+
+/* ============ INIT ============ */
+carregarDadosAdmin();
+carregarCarrinho();
+carregarFavoritos();
+carregarAvaliacoes();
+sincronizarMesaHeader();
+aplicarConfiguracao();
+carregarConfig();
+carregarCategoria();
+processarURLInicial();
