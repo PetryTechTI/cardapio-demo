@@ -282,7 +282,7 @@
       outline:none; border-color:var(--gold);
       box-shadow:0 0 0 3px rgba(197,160,89,0.1);
     }
-    /* ============ FILTRO BAR ============ */
+    /* ============ FILTRO BAR (list box) ============ */
     .filtro-bar {
       display:flex; gap:14px; overflow-x:auto;
       padding:14px 6% 0; background:var(--bg);
@@ -292,7 +292,7 @@
     }
     .filtro-bar::-webkit-scrollbar { display:none; }
 
-    /* Grupo de filtros - tudo em linha horizontal */
+    /* Grupo de filtros */
     .filtro-grupo {
       display:flex; align-items:center; gap:8px;
     }
@@ -307,39 +307,33 @@
       margin:0 8px; opacity:0.3;
     }
 
-    /* Chip base - visual premium e compacto */
-    .filtro-bar .cat,
-    .filtro-bar .filtro {
-      font-size:12px; padding:7px 14px; border-radius:12px;
+    /* Select estilo list box */
+    .filtro-select {
+      font-size:12px; padding:8px 14px; border-radius:12px;
       border:1px solid var(--border); background:rgba(255,255,255,0.02);
-      color:var(--muted); cursor:pointer; white-space:nowrap;
+      color:var(--text); cursor:pointer;
       font-family:'Inter', sans-serif; font-weight:600;
       transition:all .2s;
-      display:inline-flex; align-items:center; gap:6px;
+      min-width:150px;
+      appearance:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23c5a059' d='M6 8.4l3-3-3-3'/%3E%3C/svg%3E");
+      background-repeat:no-repeat;
+      background-position:right 10px center;
+      background-size:12px 12px;
     }
-    .filtro-bar .cat:hover,
-    .filtro-bar .filtro:hover {
-      border-color:var(--gold-dim); color:var(--gold-light);
-      background:rgba(197,160,89,0.08);
+    .filtro-select:hover {
+      border-color:var(--gold-dim);
     }
-    .filtro-bar .cat.ativo,
-    .filtro-bar .filtro.ativo {
-      background:linear-gradient(135deg, var(--gold), var(--gold-dim));
-      color:#040404; border-color:var(--gold);
-      box-shadow:0 4px 12px rgba(197,160,89,0.3);
-      transform:translateY(-1px);
+    .filtro-select:focus {
+      outline:none;
+      border-color:var(--gold);
+      box-shadow:0 0 0 3px rgba(197,160,89,0.15);
     }
-    .cat-icon { font-size:13px; }
-
-    /* Sombras suaves nos grupos para efeito premium */
-    .filtro-grupo:has(.ativo) .cat.ativo,
-    .filtro-grupo:has(.ativo) .filtro.ativo {
-      position:relative;
-    }
-    .filtro-grupo:has(.ativo) .cat.ativo::after,
-    .filtro-grupo:has(.ativo) .filtro.ativo::after {
-      content:''; position:absolute; bottom:-2px; left:50%; transform:translateX(-50%);
-      width:6px; height:6px; background:var(--gold); border-radius:50%;
+    .filtro-select option {
+      background:var(--surface);
+      color:var(--text);
+      padding:10px;
+      font-size:13px;
     }
 
     /* ============ HERO ============ */
@@ -1344,27 +1338,34 @@
   <div class="filtro-bar">
     <div class="filtro-grupo">
       <span class="filtro-grupo-label">Categorias</span>
-      <button class="cat ativo" data-cat="todos"><span class="cat-icon">🍽️</span>Todos</button>
-      <button class="cat" data-cat="destaques"><span class="cat-icon">⭐</span>Destaques</button>
-      <button class="cat" data-cat="pratos"><span class="cat-icon">🍖</span>Pratos</button>
-      <button class="cat" data-cat="lanches"><span class="cat-icon">🍔</span>Lanches</button>
-      <button class="cat" data-cat="pizzas"><span class="cat-icon">🍕</span>Pizzas</button>
-      <button class="cat" data-cat="sobremesas"><span class="cat-icon">🍮</span>Sobremesas</button>
-      <button class="cat" data-cat="bebidas"><span class="cat-icon">🥤</span>Bebidas</button>
+      <select class="filtro-select" data-filtro="categoria">
+        <option value="todos" data-cat="todos" data-icon="🍽️">🍽️ Todos</option>
+        <option value="destaques" data-cat="destaques" data-icon="⭐">⭐ Destaques</option>
+        <option value="pratos" data-cat="pratos" data-icon="🍖">🍖 Pratos</option>
+        <option value="lanches" data-cat="lanches" data-icon="🍔">🍔 Lanches</option>
+        <option value="pizzas" data-cat="pizzas" data-icon="🍕">🍕 Pizzas</option>
+        <option value="sobremesas" data-cat="sobremesas" data-icon="🍮">🍮 Sobremesas</option>
+        <option value="bebidas" data-cat="bebidas" data-icon="🥤">🥤 Bebidas</option>
+      </select>
     </div>
     <div class="filtro-sep"></div>
     <div class="filtro-grupo">
       <span class="filtro-grupo-label">Preço</span>
-      <button class="filtro" data-preco="maximo-30">Até R$ 30</button>
-      <button class="filtro" data-preco="30-60">R$ 30–60</button>
-      <button class="filtro" data-preco="acima-60">Acima de R$ 60</button>
+      <select class="filtro-select" data-filtro="preco">
+        <option value="">Todos os preços</option>
+        <option value="maximo-30" data-preco="maximo-30">Até R$ 30</option>
+        <option value="30-60" data-preco="30-60">R$ 30–60</option>
+        <option value="acima-60" data-preco="acima-60">Acima de R$ 60</option>
+      </select>
     </div>
     <div class="filtro-sep"></div>
     <div class="filtro-grupo">
       <span class="filtro-grupo-label">Ordenar</span>
-      <button class="filtro" data-ordenacao="padrao">Padrão</button>
-      <button class="filtro" data-ordenacao="barato">Mais barato</button>
-      <button class="filtro" data-ordenacao="caro">Mais caro</button>
+      <select class="filtro-select" data-filtro="ordenacao">
+        <option value="padrao" data-ordenacao="padrao">Padrão</option>
+        <option value="barato" data-ordenacao="barato">Mais barato</option>
+        <option value="caro" data-ordenacao="caro">Mais caro</option>
+      </select>
     </div>
   </div>
 
@@ -1884,16 +1885,16 @@
         const el=document.getElementById(key);
         if(el) el.textContent=t[key];
       });
-      // Filtros/ordenação por data-cat e data-preco/ordenacao
-      document.querySelectorAll(".cat").forEach(c=>{
-        const val=c.dataset.cat;
-        if(t[val]) c.innerHTML=`<span class="cat-icon">${c.querySelector(".cat-icon")?.textContent||""}</span>${t[val]}`;
+      // Filtros/ordenação — traduz opções dos selects (list box)
+      document.querySelectorAll(".filtro-select option[data-cat]").forEach(o=>{
+        const val=o.dataset.cat;
+        if(t[val]) o.textContent=(o.dataset.icon||"")+" "+t[val];
       });
-      document.querySelectorAll(".filtro[data-preco]").forEach(f=>{
+      document.querySelectorAll(".filtro-select option[data-preco]").forEach(f=>{
         const val=f.dataset.preco;
         if(t["filtro-"+val]) f.textContent=t["filtro-"+val];
       });
-      document.querySelectorAll(".filtro[data-ordenacao]").forEach(f=>{
+      document.querySelectorAll(".filtro-select option[data-ordenacao]").forEach(f=>{
         const val=f.dataset.ordenacao;
         if(t["ordenacao-"+val]) f.textContent=t["ordenacao-"+val];
       });
@@ -1914,7 +1915,10 @@
     const nomeEl=document.getElementById("nome-restaurante"), descEl=document.getElementById("desc-restaurante");
     const mesaEl=document.getElementById("mesa"), enderecoEl=document.getElementById("info-endereco");
     const horarioEl=document.getElementById("info-horario"), telefoneEl=document.getElementById("info-telefone");
-    const buscaEl=document.getElementById("busca"); const cats=document.querySelectorAll(".cat");
+    const buscaEl=document.getElementById("busca");
+    const selCat=document.querySelector('.filtro-select[data-filtro="categoria"]');
+    const selPreco=document.querySelector('.filtro-select[data-filtro="preco"]');
+    const selOrd=document.querySelector('.filtro-select[data-filtro="ordenacao"]');
     const viewerOverlay=document.getElementById("viewer-overlay"); const viewer=document.getElementById("dish");
     const arButton=document.getElementById("arButton"); const loading=document.getElementById("viewer-loading");
     const viewerNome=document.getElementById("viewer-nome"); const viewerPreco=document.getElementById("viewer-preco");
@@ -2673,7 +2677,11 @@
     function carregarCategoria(){
       try{
         const s=localStorage.getItem(CHAVE_CATEGORIA);
-        if(s){ const el=document.querySelector(`.cat[data-cat="${s}"]`); if(el){ el.classList.add("ativo"); renderizar(s,buscaEl.value.trim()); return; } }
+        if(s){
+          if(selCat){ selCat.value=s; }
+          renderizar(s,buscaEl.value.trim());
+          return;
+        }
       }catch(e){}
       renderizar("todos","");
     }
@@ -2690,17 +2698,30 @@
     carregarConfig();
     carregarCategoria();
     processarURLInicial();
-    cats.forEach(c=>{ c.addEventListener("click",()=>{ cats.forEach(x=>x.classList.remove("ativo")); c.classList.add("ativo"); salvarCategoria(c.dataset.cat); renderizar(c.dataset.cat,buscaEl.value.trim()); window.scrollTo({top:0,behavior:"smooth"}); }); });
-    buscaEl.addEventListener("input",()=>{ const ativo=document.querySelector(".cat.ativo"); renderizar(ativo?ativo.dataset.cat:"todos",buscaEl.value.trim()); });
-    const filtroBtns=document.querySelectorAll(".filtro");
-    filtroBtns.forEach(b=>{ b.addEventListener("click",()=>{
-      filtroBtns.forEach(x=>x.classList.remove("ativo")); b.classList.add("ativo");
-      const ativoCat=document.querySelector(".cat.ativo");
-      if(b.dataset.preco){ filtroPreco=b.dataset.preco; ordenacao=""; }
-      if(b.dataset.ordenacao){ ordenacao=b.dataset.ordenacao; filtroPreco=""; }
-      renderizar(ativoCat?ativoCat.dataset.cat:"todos",buscaEl.value.trim());
-      window.scrollTo({top:0,behavior:"smooth"});
-    }); });
+    if(selCat){
+      selCat.addEventListener("change",()=>{
+        salvarCategoria(selCat.value);
+        renderizar(selCat.value,buscaEl.value.trim());
+        window.scrollTo({top:0,behavior:"smooth"});
+      });
+    }
+    buscaEl.addEventListener("input",()=>{ renderizar(selCat?selCat.value:"todos",buscaEl.value.trim()); });
+    if(selPreco){
+      selPreco.addEventListener("change",()=>{
+        filtroPreco=selPreco.value;
+        ordenacao="";
+        renderizar(selCat?selCat.value:"todos",buscaEl.value.trim());
+        window.scrollTo({top:0,behavior:"smooth"});
+      });
+    }
+    if(selOrd){
+      selOrd.addEventListener("change",()=>{
+        ordenacao=selOrd.value;
+        filtroPreco="";
+        renderizar(selCat?selCat.value:"todos",buscaEl.value.trim());
+        window.scrollTo({top:0,behavior:"smooth"});
+      });
+    }
     /* ============ CONFIG EVENTS ============ */
     if(btnConfig&&configOverlay&&configPanel&&btnFecharConfig){
       btnConfig.addEventListener("click",()=>{
@@ -2739,7 +2760,7 @@
         document.body.classList.toggle("modo-2d", CONFIG.modo==="2d");
         toggleModo.classList.toggle("ativo", CONFIG.modo==="3d");
         salvarConfig();
-        renderizar(document.querySelector(".cat.ativo")?.dataset.cat||"todos", buscaEl.value.trim());
+        renderizar(selCat?selCat.value:"todos", buscaEl.value.trim());
         mostrarToast(CONFIG.modo==="3d"?"Modo 3D":"Modo 2D");
       });
     }
