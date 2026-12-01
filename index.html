@@ -99,6 +99,8 @@
     body.tema-claro .placeholder-2d {
       background:radial-gradient(circle at 35% 35%, rgba(255,255,255,0.3) 0%, rgba(197,160,89,0.5) 45%, rgba(120,80,30,0.6) 100%) !important;
     }
+    body.tema-claro #modal-detalhes { background:rgba(0,0,0,0.35) !important; }
+    body.tema-claro #modal-detalhes .modal-content { background:linear-gradient(180deg, #ffffff, #f5f5f0) !important; color:var(--text) !important; }
     html { scroll-behavior: smooth; }
     body {
       background:var(--bg);
@@ -118,16 +120,19 @@
       z-index:9999; display:grid; place-items:center;
       transition:opacity .7s ease, visibility .7s ease;
     }
+    .entrada-card { text-align:center; opacity:0; transform:translateY(18px);
+      animation:entradaUp 1.15s cubic-bezier(.2,0,0,1) forwards 0.15s; }
+    .entrada-icone { font-size:52px; margin-bottom:14px; filter:drop-shadow(0 0 24px rgba(197,160,89,0.4)); }
     .entrada-logo {
-      font-family:'Playfair Display', serif;
-      font-size:32px; font-weight:800;
-      letter-spacing:6px; color:var(--gold);
-      opacity:0; transform:translateY(20px);
-      animation:entradaLogo 1.2s ease forwards;
+      font-family:'Playfair Display', serif; font-size:44px; font-weight:800;
+      letter-spacing:9px; color:var(--gold); margin-bottom:8px; display:block;
+      background:linear-gradient(135deg, var(--gold), var(--gold-dim));
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
     }
-    @keyframes entradaLogo {
-      to { opacity:1; transform:translateY(0); }
-    }
+    .entrada-tagline { font-size:13px; color:var(--muted); text-transform:uppercase;
+      letter-spacing:2.5px; font-weight:800; margin-bottom:6px; }
+    .entrada-sub { font-size:11px; color:var(--muted); letter-spacing:0.4px; }
+    @keyframes entradaUp { to { opacity:1; transform:translateY(0); } }
     .saida { opacity:0; visibility:hidden; pointer-events:none; }
 
     /* ============ HEADER ============ */
@@ -279,57 +284,62 @@
     }
     /* ============ FILTRO BAR ============ */
     .filtro-bar {
-      display:flex; gap:10px; overflow-x:auto;
-      padding:16px 6% 0; background:var(--bg);
+      display:flex; gap:14px; overflow-x:auto;
+      padding:14px 6% 0; background:var(--bg);
       border-bottom:1px solid var(--glass-border);
       scrollbar-width:none;
-      align-items:flex-start;
+      align-items:center;
     }
     .filtro-bar::-webkit-scrollbar { display:none; }
 
-    /* Grupo de filtros */
+    /* Grupo de filtros - tudo em linha horizontal */
     .filtro-grupo {
-      display:flex; flex-direction:column; gap:6px;
+      display:flex; align-items:center; gap:8px;
     }
     .filtro-grupo-label {
       font-size:10px; font-weight:800; color:var(--muted);
       text-transform:uppercase; letter-spacing:0.8px;
-      margin-left:2px; opacity:0.7;
+      opacity:0.6; white-space:nowrap;
     }
 
     .filtro-sep {
-      width:1px; height:28px; background:var(--border);
-      margin:0 6px; opacity:0.3;
-      align-self:center;
+      width:1px; height:20px; background:var(--border);
+      margin:0 8px; opacity:0.3;
     }
 
-    /* Chip base (aplica a .cat e .filtro) */
+    /* Chip base - visual premium e compacto */
     .filtro-bar .cat,
     .filtro-bar .filtro {
-      font-size:12.5px; padding:8px 14px; border-radius:20px;
-      border:1px solid var(--border); background:transparent;
+      font-size:12px; padding:7px 14px; border-radius:12px;
+      border:1px solid var(--border); background:rgba(255,255,255,0.02);
       color:var(--muted); cursor:pointer; white-space:nowrap;
       font-family:'Inter', sans-serif; font-weight:600;
-      transition:all .25s;
+      transition:all .2s;
       display:inline-flex; align-items:center; gap:6px;
     }
     .filtro-bar .cat:hover,
     .filtro-bar .filtro:hover {
       border-color:var(--gold-dim); color:var(--gold-light);
+      background:rgba(197,160,89,0.08);
     }
     .filtro-bar .cat.ativo,
     .filtro-bar .filtro.ativo {
       background:linear-gradient(135deg, var(--gold), var(--gold-dim));
       color:#040404; border-color:var(--gold);
-      box-shadow:0 6px 16px rgba(197,160,89,0.35);
+      box-shadow:0 4px 12px rgba(197,160,89,0.3);
       transform:translateY(-1px);
     }
-    .cat-icon { font-size:14px; }
+    .cat-icon { font-size:13px; }
 
-    /* Destaque do "Todos" quando ativo */
-    .filtro-bar .cat[data-cat="todos"].ativo {
-      background:linear-gradient(135deg, var(--gold), var(--gold-dim));
-      box-shadow:0 6px 16px rgba(197,160,89,0.4);
+    /* Sombras suaves nos grupos para efeito premium */
+    .filtro-grupo:has(.ativo) .cat.ativo,
+    .filtro-grupo:has(.ativo) .filtro.ativo {
+      position:relative;
+    }
+    .filtro-grupo:has(.ativo) .cat.ativo::after,
+    .filtro-grupo:has(.ativo) .filtro.ativo::after {
+      content:''; position:absolute; bottom:-2px; left:50%; transform:translateX(-50%);
+      width:6px; height:6px; background:var(--gold); border-radius:50%;
     }
 
     /* ============ HERO ============ */
@@ -622,6 +632,12 @@
     }
     .btn-favorito.ativo { border-color:var(--gold); color:var(--gold); background:rgba(197,160,89,0.15); box-shadow:var(--glow-weak); }
     .btn-favorito:hover { border-color:var(--gold); color:var(--gold); }
+    .btn-compartilhar {
+      width:36px; height:36px; border-radius:10px; border:1px solid var(--border);
+      background:var(--surface-2); color:var(--muted); font-size:15px; display:flex; align-items:center; justify-content:center;
+      cursor:pointer; transition:all .25s;
+    }
+    .btn-compartilhar:hover { border-color:var(--gold); color:var(--gold); transform:translateY(-2px); box-shadow:var(--glow-weak); }
     .btn-detalhes {
       background:var(--surface-2); border:1px solid var(--border); color:var(--text);
       box-shadow:var(--glow-weak);
@@ -821,16 +837,23 @@
       display:flex; flex-direction:column; gap:16px;
     }
     .carrinho-vazio {
-      text-align:center; color:var(--muted); padding:50px 24px;
+      text-align:center; color:var(--muted); padding:56px 24px 30px;
     }
+    .carrinho-vazio::before { content:"🛒"; display:block; font-size:38px; margin-bottom:12px; opacity:.6; }
     .carrinho-vazio p { font-size:14px; margin-bottom:10px; }
+    .carrinho-vazio p:first-child { color:var(--text); font-weight:800; font-size:16px; }
     .item-carrinho {
       display:flex; gap:14px; background:var(--surface-2);
       border:1px solid var(--border); border-radius:16px;
       padding:14px; align-items:center;
       transition:all .2s;
+      animation:itemEntra .45s cubic-bezier(.2,0,0,1) both;
     }
     .item-carrinho:hover { border-color:rgba(197,160,89,0.25); }
+    @keyframes itemEntra {
+      from { opacity:0; transform:translateX(14px); }
+      to { opacity:1; transform:translateX(0); }
+    }
     .item-img {
       width:64px; height:64px; background:#000; border-radius:12px;
       display:flex; align-items:center; justify-content:center;
@@ -1058,7 +1081,6 @@
     #pix-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.7); backdrop-filter:blur(6px); z-index:48; display:none; }
     #pix-panel { position:fixed; inset:auto; top:8vh; left:50%; transform:translateX(-50%); width:min(92vw,430px); background:var(--surface-2); border:1px solid var(--glass-border); border-radius:var(--radius); z-index:49; display:none; flex-direction:column; overflow:hidden; box-shadow:var(--shadow); animation:confirmaUp 0.4s ease; }
     #pix-panel.shown, #pix-overlay.shown { display:flex; }
-    #pix-panel { display:flex; }
     .pix-header { display:flex; align-items:center; justify-content:space-between; padding:18px 22px; border-bottom:1px solid var(--glass-border); }
     .pix-titulo { font-family:'Playfair Display', serif; font-size:20px; color:var(--gold); font-weight:700; letter-spacing:0.5px; }
     .btn-fechar-pix { background:transparent; border:none; color:var(--text); font-size:20px; cursor:pointer; line-height:1; padding:2px 8px; border-radius:8px; }
@@ -1290,7 +1312,12 @@
 
   <!-- Entrada premium -->
   <div id="entrada">
-    <div class="entrada-logo">PETRY<span>3D</span></div>
+    <div class="entrada-card">
+      <div class="entrada-icone">🍽️</div>
+      <div class="entrada-logo">PETRY<span>3D</span></div>
+      <div class="entrada-tagline">Cardápio 3D/AR + Máquina Neural</div>
+      <div class="entrada-sub">Seu restaurante, em nova dimensão.</div>
+    </div>
   </div>
 
   <header>
@@ -1507,6 +1534,7 @@
           <button class="btn-cupom" id="btn-aplicar-cupom">Aplicar</button>
         </div>
         <span id="cupom-mensagem" style="font-size:11px; color:var(--success); margin-top:6px; display:block;"></span>
+        <button class="btn-remover-cupom" id="btn-remover-cupom" style="display:none; margin-top:6px; background:none; border:none; color:var(--gold); font-size:11px; font-weight:700; cursor:pointer; text-decoration:underline; padding:0;">Remover cupom</button>
       </div>
       <button class="btn-finalizar" id="btn-finalizar" disabled>Resumo do Pedido</button>
       <button class="btn-outline" id="btn-pdf-pedido" style="margin-top:10px;width:100%;">📄 Imprimir / Gerar PDF</button>
@@ -1899,6 +1927,7 @@
     const mesaCarrinhoEl=document.getElementById("carrinho-mesa"); const inputMesa=document.getElementById("carrinho-input-mesa");
     const btnFinalizar=document.getElementById("btn-finalizar");
     const btnAplicarCupom=document.getElementById("btn-aplicar-cupom");
+    const btnRemoverCupom=document.getElementById("btn-remover-cupom");
     const cupomInput=document.getElementById("carrinho-cupom");
     const cupomMsg=document.getElementById("cupom-mensagem");
     const carrinhoDescontoEl=document.getElementById("carrinho-desconto");
@@ -2006,6 +2035,7 @@
             ${p.has3d && !modo2d?`<button class="btn-3d" type="button">Ver em 3D</button>`:`<button class="btn-3d" type="button" disabled>${modo2d?'Modo 2D':'Sem 3D'}</button>`}
             <button class="btn-detalhes" type="button">Detalhes</button>
             <button class="btn-favorito ${isFavorito(p.id)?'ativo':''}" type="button" data-fav-id="${p.id}" onclick="toggleFavorito(${p.id})">${isFavorito(p.id)?'♥':'♡'}</button>
+            <button class="btn-compartilhar" type="button" onclick="compartilharPrato(${p.id})" title="Compartilhar prato">🔗</button>
           </div>
           <div class="acoes-rapidas">
             <div class="qtd-controle">
@@ -2365,6 +2395,24 @@
     btnFecharPix.addEventListener("click",fecharPix);
     pixPanel.addEventListener("click",(e)=>e.stopPropagation());
 
+    /* ============ COMPARTILHAMENTO DE PRATO ============ */
+    window.compartilharPrato = function(id){
+      const p = PRATOS.find(x=>x.id==id);
+      if(!p){ mostrarToast("Prato não encontrado"); return; }
+      const texto = `${p.nome} — ${p.preco}\n${p.descricao}\n\n${RESTAURANTE.nome}\n${window.location.origin}${window.location.pathname}?prato=${p.id}`;
+      if(navigator.share){
+        navigator.share({ title:p.nome, text:texto, url:window.location.origin+window.location.pathname+"?prato="+p.id })
+          .catch(()=>{});
+        return;
+      }
+      // Fallback: copia link para a área de transferência
+      navigator.clipboard.writeText(texto).then(()=>{
+        mostrarToast("Link do prato copiado");
+      }).catch(()=>{
+        mostrarToast("Não foi possível compartilhar");
+      });
+    };
+
     /* ============ CUPOM DE DESCONTO ============ */
     const CUPOM_VALIDOS = {
       PRIMEIRA10:{ tipo:"percentual", valor:10 },
@@ -2381,7 +2429,16 @@
       salvarCarrinho(); atualizarCarrinho();
       cupomMsg.textContent="Cupom aplicado: "+(cupom.tipo==="percentual"?cupom.valor+"% de desconto":"R$ "+cupom.valor.toFixed(2).replace(".",","));
       cupomMsg.style.color="var(--success)";
+      btnRemoverCupom.style.display="block";
       mostrarToast("Cupom "+codigo+" aplicado");
+    });
+    btnRemoverCupom.addEventListener("click",()=>{
+      cupomAplicado=null;
+      salvarCarrinho(); atualizarCarrinho();
+      cupomMsg.textContent="";
+      btnRemoverCupom.style.display="none";
+      cupomInput.value="";
+      mostrarToast("Cupom removido");
     });
 
     /* ============ HISTÓRICO DE PEDIDOS ============ */
@@ -2710,7 +2767,7 @@
       ultimoScroll=scrolled;
     },{passive:true});
     btnTopo.addEventListener("click",()=>{ window.scrollTo({top:0,behavior:"smooth"}); });
-    setTimeout(()=>{ entrada.classList.add("saida"); setTimeout(()=>{ entrada.style.display="none"; },700); },900);
+    setTimeout(()=>{ entrada.classList.add("saida"); setTimeout(()=>{ entrada.style.display="none"; },700); },2500);
 
     // Garante que nenhum modal fique preso aberto ao recarregar a página
     const modaisParaFechar = [

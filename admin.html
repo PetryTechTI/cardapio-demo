@@ -283,7 +283,31 @@
 
     footer { text-align:center; padding:35px 15px; color:#55524a; font-size:11px; border-top:1px solid var(--glass-border); margin-top:30px; letter-spacing:0.5px; }
 
-    @media (max-width:900px) {
+    /* Mesas visual */
+  .mesas-resumo { }
+  .mesas-chip { display:flex; align-items:center; gap:8px; padding:9px 14px; background:var(--surface-2); border:1px solid var(--border); border-radius:12px; font-size:12px; color:var(--text); }
+  .mesas-chip span:last-child { font-weight:800; color:var(--gold); }
+  .mesa-card { display:flex; flex-direction:column; gap:10px; padding:18px 18px 16px; border:1px solid var(--border); border-radius:16px; background:var(--surface); transition:all .3s; }
+  .mesa-card:hover { border-color:var(--gold); transform:translateY(-2px); box-shadow:var(--shadow); }
+  .mesa-card.mesa-ocupada { border-left:4px solid var(--gold); }
+  .mesa-card.mesa-livre { border-left:4px solid var(--success); }
+  .mesa-header { display:flex; align-items:center; justify-content:space-between; }
+  .mesa-nome { font-family:'Playfair Display',serif; font-size:18px; font-weight:800; color:var(--text); }
+  .mesa-status { font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.6px; padding:4px 10px; border-radius:8px; }
+  .mesa-card.mesa-ocupada .mesa-status { background:rgba(197,160,89,0.12); color:var(--gold); border:1px solid rgba(197,160,89,0.35); }
+  .mesa-card.mesa-livre .mesa-status { background:rgba(74,222,128,0.12); color:var(--success); border:1px solid rgba(74,222,128,0.35); }
+  .mesa-corpo { font-size:13px; color:var(--muted); }
+  .mesa-toggle { width:100%; margin-top:6px; padding:10px; border-radius:12px; border:0; background:linear-gradient(135deg, var(--gold), var(--gold-dim)); color:#040404; font-weight:800; font-size:13px; cursor:pointer; transition:all .2s; }
+  .mesa-toggle:hover { transform:translateY(-1px); box-shadow:var(--glow); }
+
+  /* Dashboard cards */
+  .card-stat { position:relative; overflow:hidden; }
+  .stat-head { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+  .stat-icone { font-size:18px; }
+  .stat-label { font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.5px; color:var(--muted); margin:0; }
+  .card-stat .valor { font-size:24px; font-weight:800; font-family:'Playfair Display',serif; color:var(--text); margin:4px 0 2px; }
+
+  @media (max-width:900px) {
       .app { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
       aside { position:relative; inset:auto; width:100%; height:auto; border-right:none; border-bottom:1px solid var(--glass-border); flex-direction:row; padding:0; }
       .aside-top { display:none; }
@@ -349,30 +373,45 @@
           <div class="page-sub">Controle total do seu cardápio 3D — Petry, Cabo Frio RJ</div>
         </div>
         <div class="grid">
-          <div class="card">
-            <h3>Total em vendas</h3>
+          <div class="card card-stat" style="border-top:4px solid var(--gold);">
+            <div class="stat-head">
+              <div class="stat-icone">💰</div>
+              <div class="stat-label">Total em vendas</div>
+            </div>
             <div class="valor" id="card-total-vendas">R$ 0,00</div>
             <p>Soma de todos os pedidos registrados</p>
           </div>
-          <div class="card">
-            <h3>Pedidos</h3>
+          <div class="card card-stat" style="border-top:4px solid var(--success);">
+            <div class="stat-head">
+              <div class="stat-icone">🧾</div>
+              <div class="stat-label">Pedidos</div>
+            </div>
             <div class="valor" id="card-total-pedidos">0</div>
             <p>Pedidos concluídos pelo cardápio</p>
           </div>
-          <div class="card">
-            <h3>Mesas ativas</h3>
+          <div class="card card-stat" style="border-top:4px solid #6366f1;">
+            <div class="stat-head">
+              <div class="stat-icone">🪑</div>
+              <div class="stat-label">Mesas ativas</div>
+            </div>
             <div class="valor" id="card-mesas-ativas">0</div>
             <p>Mesas com pedido aberto</p>
           </div>
-          <div class="card">
-            <h3>Pratos no cardápio</h3>
+          <div class="card card-stat" style="border-top:4px solid #f43f5e;">
+            <div class="stat-head">
+              <div class="stat-icone">🍽️</div>
+              <div class="stat-label">Pratos no cardápio</div>
+            </div>
             <div class="valor" id="card-total-pratos">0</div>
             <p>Pratos cadastrados no admin</p>
           </div>
         </div>
 
         <div class="section" style="margin-top:0;">
-          <h2>📈 Vendas recentes</h2>
+          <div class="vendas-head" style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">
+            <h2>📈 Vendas recentes</h2>
+            <div class="vendas-filtro" style="font-size:11px; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:0.5px;">Últimos pedidos</div>
+          </div>
           <div class="tabela-wrap">
             <table class="tabela">
               <thead>
@@ -387,9 +426,10 @@
               <tbody id="tbody-vendas-recentes"></tbody>
             </table>
           </div>
-          <div class="vazio" id="vazio-vendas" style="display:none;">
+          <div class="vazio" id="vazio-vendas" style="display:none; text-align:center; padding:30px;">
+            <div style="font-size:32px; margin-bottom:8px;">📭</div>
             <p>Nenhuma venda registrada ainda</p>
-            <p style="font-size:12px;">Os pedidos feitos no cardápio aparecem aqui.</p>
+            <p style="font-size:12px; color:var(--muted);">Os pedidos feitos no cardápio aparecem aqui.</p>
           </div>
         </div>
       </section>
@@ -878,18 +918,22 @@
       carregarMesas();
       const grid = document.getElementById("grid-mesas");
       if(!grid) return;
-      grid.innerHTML = mesas.map(m=>{
-        const ativa = m.ativa;
-        return `<div class="card" style="grid-column:span 1; min-width:170px;">
-          <div style="display:flex; align-items:center; justify-content:space-between;">
-            <div>
-              <div class="valor" style="font-size:20px;">Mesa ${m.numero}</div>
-              <div style="font-size:12px; color:var(--muted);">${ativa?"Ocupada":"Livre"}</div>
-            </div>
-            <span class="label-chip ${ativa?'chip-nao':'chip-sim'}" style="cursor:pointer;" onclick="toggleMesa(${m.id})">${ativa?'Ocupar/Liberar':'Liberar'}</span>
+      const livre = mesas.filter(m=>!m.ativa).length;
+      const ocupada = mesas.filter(m=>m.ativa).length;
+      grid.innerHTML = `<div class="mesas-resumo" style="display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
+        <div class="mesas-chip"><span>Livres</span><span class="mesas-num">${livre}</span></div>
+        <div class="mesas-chip"><span>Ocupadas</span><span class="mesas-num">${ocupada}</span></div>
+      </div>${mesas.map(m=>`
+        <div class="mesa-card ${m.ativa?'mesa-ocupada':'mesa-livre'}">
+          <div class="mesa-header">
+            <div class="mesa-nome">Mesa ${m.numero}</div>
+            <span class="mesa-status">${m.ativa?'Ocupada':'Livre'}</span>
           </div>
-        </div>`;
-      }).join("");
+          <div class="mesa-corpo">
+            ${m.ativa?'<div class="mesa-info">Há um pedido aberto nesta mesa.</div>':'<div class="mesa-info">Pronta para receber clientes.</div>'}
+          </div>
+          <button class="mesa-toggle" onclick="toggleMesa(${m.id})">${m.ativa?'Liberar mesa':'Ocupar mesa'}</button>
+        </div>`).join("")}`;
     }
 
     function adicionarMesa(){
@@ -1052,6 +1096,18 @@
       t.style.opacity = "1"; t.style.transform = "translateX(-50%) translateY(0)";
       setTimeout(()=>{ t.style.opacity="0"; t.style.transform="translateX(-50%) translateY(140px)"; }, 2500);
     }
+
+    /* ============ NOTIFICAÇÃO DE NOVO PEDIDO (tempo real) ============ */
+    function notificarNovoPedido(){
+      mostrarToast("Novo pedido recebido!");
+      const ativa = document.querySelector(".section.ativa");
+      if(ativa && ativa.id === "sec-visao"){ renderVisao(); }
+      if(ativa && ativa.id === "sec-pedidos"){ renderPedidos(); }
+    }
+    window.addEventListener("storage", (e)=>{
+      // O cardápio do cliente grava petry3d_pedidos em outra aba; aqui avisamos o admin.
+      if(e.key === "petry3d_pedidos" && e.newValue){ notificarNovoPedido(); }
+    });
 
     // Inicializa
     carregarPratos();
