@@ -74,7 +74,8 @@ function criarCard(p){
     }
   }
   const nomeDestacado = nomeDisplay;
-  const imagemSegura = p.imagem && /^(https?:\/\/|\/|\./).test(String(p.imagem)) ? String(p.imagem) : "";
+  const imgStr = String(p.imagem || "");
+  const imagemSegura = p.imagem && (imgStr.startsWith("http") || imgStr.startsWith("/") || imgStr.startsWith(".")) ? imgStr : "";
   const imgHtml = p.imagem && imagemSegura
     ? `<img class="prato-imagem-real" src="${escapeHtml(imagemSegura)}" alt="${escapeHtml(p.nome)}" loading="lazy" decoding="async" onload="this.classList.add('loaded')">`
     : `<div class="placeholder-2d">${modo2d?'🍽️':'🍽️'}</div>`;

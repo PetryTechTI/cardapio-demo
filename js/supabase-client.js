@@ -11,10 +11,10 @@
  */
 
 // ── Credenciais (substitua pelos seus valores do Supabase) ──────────────────
-const SUPABASE_URL = "https://bcxfqviarwfkylamnsxb.supabase.co";
+const SUPABASE_URL = "https://bcxfqviarwfkylamnsxb.supabaseInstance.co";
 const SUPABASE_ANON_KEY = "sb_publishable_JdpQ7OFg3CJTtRrgYQPrWw_F7f9DQ74";
 
-let supabase = null;
+let supabaseInstance = null;
 let supabaseDisponivel = false;
 
 /* ============ INICIALIZAÇÃO ============ */
@@ -26,8 +26,8 @@ function initSupabase(){
   try{
     // supabase-js deve estar carregado via <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
     // ANTES deste arquivo no HTML.
-    if(typeof window.supabase !== "undefined" && window.supabase.createClient){
-      supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    if(typeof window.supabase !== "undefined" && window.supabaseInstance.createClient){
+      supabaseInstance = window.supabaseInstance.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       supabaseDisponivel = true;
       console.log("[Supabase] Cliente inicializado.");
       return true;
@@ -127,7 +127,7 @@ async function supabaseSalvarPedido(pedido){
       comprovante: pedido.comprovante || null,
       created_at: new Date().toISOString()
     };
-    const { error } = await supabase.from("pedidos").insert([payload]);
+    const { error } = await supabaseInstance.from("pedidos").insert([payload]);
     if(error) throw error;
     return true;
   }catch(e){
@@ -155,7 +155,7 @@ async function supabaseAtualizarStatusPedido(id, status){
 async function supabaseCarregarMesas(){
   if(!supabaseDisponivel) return null;
   try{
-    const { data, error } = await supabase.from("mesas").select("*").order("numero");
+    const { data, error } = await supabaseInstance.from("mesas").select("*").order("numero");
     if(error) throw error;
     return Array.isArray(data) ? data : [];
   }catch(e){
@@ -168,10 +168,10 @@ async function supabaseSalvarMesas(mesas){
   if(!supabaseDisponivel) return false;
   try{
     // Substitui todas as mesas (delete + insert) — simples e funcional para demo
-    await supabase.from("mesas").delete().neq("id", 0);
+    await supabaseInstance.from("mesas").delete().neq("id", 0);
     if(Array.isArray(mesas) && mesas.length){
       const payload = mesas.map(m=>({ id: m.id || Date.now(), numero: m.numero, ativa: !!m.ativa, updated_at: new Date().toISOString() }));
-      const { error } = await supabase.from("mesas").insert(payload);
+      const { error } = await supabaseInstance.from("mesas").insert(payload);
       if(error) throw error;
     }
     return true;
@@ -185,7 +185,7 @@ async function supabaseSalvarMesas(mesas){
 async function supabaseCarregarCupons(){
   if(!supabaseDisponivel) return null;
   try{
-    const { data, error } = await supabase.from("cupons").select("*");
+    const { data, error } = await supabaseInstance.from("cupons").select("*");
     if(error) throw error;
     return Array.isArray(data) ? data : [];
   }catch(e){
@@ -197,7 +197,7 @@ async function supabaseCarregarCupons(){
 async function supabaseSalvarCupons(cupons){
   if(!supabaseDisponivel) return false;
   try{
-    await supabase.from("cupons").delete().neq("id", 0);
+    await supabaseInstance.from("cupons").delete().neq("id", 0);
     if(Array.isArray(cupons) && cupons.length){
       const payload = cupons.map(c=>({
         id: c.id || Date.now(),
@@ -208,7 +208,7 @@ async function supabaseSalvarCupons(cupons){
         ativo: c.ativo !== false,
         updated_at: new Date().toISOString()
       }));
-      const { error } = await supabase.from("cupons").insert(payload);
+      const { error } = await supabaseInstance.from("cupons").insert(payload);
       if(error) throw error;
     }
     return true;
@@ -222,7 +222,7 @@ async function supabaseSalvarCupons(cupons){
 async function supabaseCarregarFavoritos(){
   if(!supabaseDisponivel) return null;
   try{
-    const { data, error } = await supabase.from("favoritos").select("prato_id");
+    const { data, error } = await supabaseInstance.from("favoritos").select("prato_id");
     if(error) throw error;
     return Array.isArray(data) ? data.map(r=>r.prato_id) : [];
   }catch(e){
@@ -235,10 +235,10 @@ async function supabaseSalvarFavoritos(pratoIds){
   if(!supabaseDisponivel) return false;
   try{
     const ids = Array.isArray(pratoIds) ? pratoIds : [...pratoIds];
-    await supabase.from("favoritos").delete().neq("id", 0);
+    await supabaseInstance.from("favoritos").delete().neq("id", 0);
     if(ids.length){
       const payload = ids.map((id, idx)=>({ id: idx + 1, prato_id: id, updated_at: new Date().toISOString() }));
-      const { error } = await supabase.from("favoritos").insert(payload);
+      const { error } = await supabaseInstance.from("favoritos").insert(payload);
       if(error) throw error;
     }
     return true;
@@ -252,7 +252,7 @@ async function supabaseSalvarFavoritos(pratoIds){
 async function supabaseCarregarAvaliacoes(){
   if(!supabaseDisponivel) return null;
   try{
-    const { data, error } = await supabase.from("avaliacoes").select("*");
+    const { data, error } = await supabaseInstance.from("avaliacoes").select("*");
     if(error) throw error;
     const resultado = {};
     (Array.isArray(data) ? data : []).forEach(r=>{
@@ -269,7 +269,7 @@ async function supabaseCarregarAvaliacoes(){
 async function supabaseSalvarAvaliacao(pratoId, nota){
   if(!supabaseDisponivel) return false;
   try{
-    const { error } = await supabase.from("avaliacoes").insert([{
+    const { error } = await supabaseInstance.from("avaliacoes").insert([{
       prato_id: pratoId,
       nota: Number(nota),
       created_at: new Date().toISOString()
@@ -286,7 +286,7 @@ async function supabaseSalvarAvaliacao(pratoId, nota){
 async function supabaseCarregarConfig(){
   if(!supabaseDisponivel) return null;
   try{
-    const { data, error } = await supabase.from("configuracao").select("*").eq("id", 1).single();
+    const { data, error } = await supabaseInstance.from("configuracao").select("*").eq("id", 1).single();
     if(error) throw error;
     return data || null;
   }catch(e){
@@ -307,7 +307,7 @@ async function supabaseSalvarConfig(config){
       quiosque: config.quiosque === true,
       updated_at: new Date().toISOString()
     };
-    const { error } = await supabase.from("configuracao").upsert(payload, { onConflict: "id" });
+    const { error } = await supabaseInstance.from("configuracao").upsert(payload, { onConflict: "id" });
     if(error) throw error;
     return true;
   }catch(e){

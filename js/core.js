@@ -53,7 +53,7 @@ function escapeHtml(texto){
   return div.innerHTML;
 }
 function ehDataUrlImagem(valor){
-  return typeof valor === "string" && /^data:image\/(png|jpe?g|gif|webp|svg\+xml);base64,/[A-Za-z0-9+/=\s]*$/.test(valor);
+  return typeof valor === "string" && valor.startsWith("data:image/") && valor.includes(";base64,");
 }
 
 const TRADUCOES = {
