@@ -26,8 +26,8 @@ function initSupabase(){
   try{
     // supabase-js deve estar carregado via <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
     // ANTES deste arquivo no HTML.
-    if(typeof window.supabase !== "undefined" && window.supabaseInstance.createClient){
-      supabaseInstance = window.supabaseInstance.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    if(typeof window.supabase !== "undefined" && window.supabase.createClient){
+      supabaseInstance = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       supabaseDisponivel = true;
       console.log("[Supabase] Cliente inicializado.");
       return true;
@@ -320,7 +320,7 @@ async function supabaseSalvarConfig(config){
 window.supabaseClient = {
   init: initSupabase,
   disponivel: () => supabaseDisponivel,
-  cliente: () => supabase,
+  cliente: () => supabaseInstance,
   restaurante: { carregar: supabaseCarregarRestaurante, salvar: supabaseSalvarRestaurante },
   pedidos: { carregar: supabaseCarregarPedidos, salvar: supabaseSalvarPedido, atualizarStatus: supabaseAtualizarStatusPedido },
   mesas: { carregar: supabaseCarregarMesas, salvar: supabaseSalvarMesas },
