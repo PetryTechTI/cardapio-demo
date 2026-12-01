@@ -2269,8 +2269,9 @@
       window.pedidoPendente = true;
     });
     btnFecharProposta.addEventListener("click",()=>{
+      const estavaPendente = window.pedidoPendente;
       fecharProposta();
-      if(window.pedidoPendente){
+      if(estavaPendente){
         window.pedidoPendente = false;
         const obs=document.getElementById("carrinho-obs").value.trim();
         let subtotal=0; carrinho.forEach((item)=>{ subtotal+=item.precoNumero*item.qtd; });
@@ -2676,7 +2677,7 @@
       propostaOverlay, propostaPanel, historicoOverlay, historicoPanel,
       modal, viewerOverlay
     ];
-    modaisParaFechar.forEach(el=>{ if(el){ el.classList.remove("shown","ativo"); el.style.display="none"; } });
+    modaisParaFechar.forEach(el=>{ if(el){ el.classList.remove("shown","ativo"); el.style.display=""; } });
     document.body.style.overflow="";
 
     // Registra Service Worker para cache offline (PWA)

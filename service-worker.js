@@ -1,4 +1,4 @@
-const CACHE_NAME = "cardapio-petry-v1";
+const CACHE_NAME = "cardapio-petry-v2";
 const ASSETS = [
   "./",
   "./index.html",
