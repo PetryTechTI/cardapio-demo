@@ -322,7 +322,24 @@
       main { padding:16px; }
       .logo { margin-bottom:0; }
     }
-  </style>
+
+    /* Comprovante Pix */
+    .comprovante-cell { font-size:12px; color:var(--muted); }
+    .comprovante-thumb { width:44px; height:44px; object-fit:cover; border-radius:8px; border:1px solid var(--border); background:#000; cursor:pointer; vertical-align:middle; display:inline-block; margin-right:6px; }
+    .comprovante-thumb:hover { border-color:var(--gold); transform:scale(1.05); }
+    .comprovante-vazio { color:var(--muted); font-size:12px; }
+
+    #modal-comprovante { display:none; position:fixed; inset:0; z-index:600; background:rgba(5,5,5,0.85); backdrop-filter:blur(6px); align-items:center; justify-content:center; }
+    #modal-comprovante.ativo { display:flex; }
+    .comprovante-modal-card { background:var(--surface-2); border:1px solid var(--glass-border); border-radius:20px; width:90%; max-width:520px; max-height:85vh; display:flex; flex-direction:column; overflow:hidden; position:relative; }
+    .comprovante-modal-header { display:flex; align-items:center; justify-content:space-between; padding:16px 20px; border-bottom:1px solid var(--glass-border); }
+    .comprovante-modal-titulo { font-family:'Playfair Display',serif; font-size:17px; color:var(--gold); font-weight:700; }
+    .btn-fechar-comprovante { background:transparent; border:none; color:var(--text); font-size:22px; cursor:pointer; line-height:1; padding:2px 8px; border-radius:8px; }
+    .btn-fechar-comprovante:hover { color:var(--gold); }
+    .comprovante-modal-body { padding:22px 20px; display:flex; flex-direction:column; align-items:center; gap:12px; overflow-y:auto; }
+    .comprovante-modal-img { max-width:100%; max-height:55vh; border-radius:12px; border:1px solid var(--border); background:#000; display:block; }
+    .comprovante-meta { font-size:12px; color:var(--muted); text-align:center; }
+    .comprovante-meta b { color:var(--text); }
 </head>
 <body>
 
@@ -502,6 +519,7 @@
                 <th>Total</th>
                 <th>Observações</th>
                 <th>Status</th>
+                <th>Comprovante</th>
                 <th>Ações</th>
               </tr>
             </thead>
@@ -909,6 +927,7 @@
           <td style="font-weight:700; color:var(--text);">${formatarPreco(p.total||0)}</td>
           <td style="font-size:12px; color:var(--muted);">${obs}</td>
           <td><span class="label-chip ${sm.chip}" style="cursor:default;" onclick="toggleStatusPedido(${p.id})">${sm.label}</span></td>
+          <td class="comprovante-cell">${p.comprovante?`<img src="${p.comprovante.dataUrl}" class="comprovante-thumb" alt="Comprovante" onclick="abrirComprovante(${p.id})" title="Ver comprovante"><span style="color:var(--gold);font-weight:700;font-size:11px;display:block;margin-top:4px;">Enviado</span>`:`<span class="comprovante-vazio">—</span>`}</td>
           <td>
             <a href="#" class="acao" style="color:var(--error);" onclick="excluirPedido(${p.id})">Excluir</a>
           </td>
@@ -941,6 +960,19 @@
       renderPedidos();
       renderVisao();
       mostrarToast("Pedido excluído");
+    }
+
+    function abrirComprovante(id){
+      const p = pedidos.find(x=>x.id===id);
+      if(!p || !p.comprovante){ mostrarToast("Comprovante não encontrado."); return; }
+      document.getElementById("comprovante-img").src = p.comprovante.dataUrl;
+      document.getElementById("comprovante-meta").innerHTML = `<b>${p.comprovante.nome||"comprovante"}</b><br>Enviado em ${new Date(p.comprovante.data||p.data).toLocaleString("pt-BR")}`;
+      document.getElementById("modal-comprovante").classList.add("ativo");
+    }
+
+    function fecharComprovante(){
+      document.getElementById("modal-comprovante").classList.remove("ativo");
+      document.getElementById("comprovante-img").src = "";
     }
 
     function limparPedidos(){
@@ -1205,5 +1237,20 @@
       }
     }, 1500);
   </script>
+
+  <!-- Modal de visualização do comprovante -->
+  <div id="modal-comprovante" onclick="fecharComprovante()">
+    <div class="comprovante-modal-card" onclick="event.stopPropagation()">
+      <div class="comprovante-modal-header">
+        <div class="comprovante-modal-titulo">Comprovante de Pagamento</div>
+        <button class="btn-fechar-comprovante" onclick="fecharComprovante()">✕</button>
+      </div>
+      <div class="comprovante-modal-body">
+        <img id="comprovante-img" class="comprovante-modal-img" alt="Comprovante">
+        <div class="comprovante-meta" id="comprovante-meta"></div>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>

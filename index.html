@@ -1226,6 +1226,17 @@
     .btn-copia-pix { width:100%; background:var(--surface); border:1px solid var(--border); color:var(--text); padding:10px 14px; border-radius:10px; font-size:13px; font-weight:700; transition:all .2s; }
     .btn-copia-pix:hover { border-color:var(--gold); color:var(--gold); }
 
+    /* Comprovante Pix */
+    .pix-comprovante { width:100%; margin-top:14px; padding:14px 16px; background:var(--surface); border:1px solid var(--border); border-radius:12px; }
+    .pix-comprovante .pix-label { margin-bottom:8px; }
+    .pix-comprovante-preview { margin-top:10px; display:flex; flex-direction:column; align-items:center; gap:8px; }
+    .pix-comprovante-preview img { width:140px; height:140px; object-fit:cover; border-radius:10px; border:1px solid var(--border); background:#000; display:block; }
+    .pix-comprovante-preview .pix-remover { font-size:12px; color:var(--error); font-weight:700; cursor:pointer; }
+    .pix-comprovante-preview .pix-remover:hover { text-decoration:underline; color:var(--gold-light); }
+    .btn-enviar-comprovante { width:100%; background:linear-gradient(135deg, var(--gold), var(--gold-dim)); color:#040404; border:0; padding:12px; border-radius:12px; font-weight:800; font-size:14px; cursor:pointer; transition:all .25s; box-shadow:0 8px 20px rgba(197,160,89,0.25); margin-top:8px; }
+    .btn-enviar-comprovante:hover { transform:translateY(-1px); box-shadow:0 12px 24px rgba(197,160,89,0.35); }
+    .btn-enviar-comprovante:disabled { opacity:.6; cursor:not-allowed; transform:none; box-shadow:none; }
+
     #modal-detalhes {
       display:none; position:fixed; inset:0; z-index:800;
       background:rgba(5,5,5,0.8); backdrop-filter:blur(6px);
@@ -1791,7 +1802,14 @@
       </div>
       <div class="pix-instrucoes" style="font-size:12px; color:var(--muted); margin-top:10px; line-height:1.5;">
         Abra o app do seu banco → Pix → Pagar com QR Code (ou cole a chave acima).<br>
-        Valor: <span id="pix-valor-instrucao">R$ 0,00</span>. Após pagar, informe o número da mesa ao restaurante.
+        Valor: <span id="pix-valor-instrucao">R$ 0,00</span>. Após pagar, envie o comprovante abaixo.
+      </div>
+      <div class="pix-comprovante">
+        <div class="pix-label">Comprovante de pagamento</div>
+        <input type="file" id="pix-comprovante-file" accept="image/*">
+        <button id="btn-escolher-comprovante">📷 Escolher foto do comprovante</button>
+        <button class="btn-enviar-comprovante" id="btn-enviar-comprovante" style="display:none;">Enviar comprovante</button>
+        <div id="pix-comprovante-preview"></div>
       </div>
     </div>
     <button class="btn btn-ok" id="btn-ok-pix" style="margin-top:14px;">Pagamento realizado</button>
@@ -2089,6 +2107,10 @@
     const btnCopiaPix=document.getElementById("btn-copia-pix");
     const btnOkPix=document.getElementById("btn-ok-pix");
     const btnFecharPix=document.getElementById("btn-fechar-pix");
+    const btnEscolherComprovante=document.getElementById("btn-escolher-comprovante");
+    const pixComprovanteFile=document.getElementById("pix-comprovante-file");
+    const btnEnviarComprovante=document.getElementById("btn-enviar-comprovante");
+    const pixComprovantePreview=document.getElementById("pix-comprovante-preview");
     const historicoOverlay=document.getElementById("historico-overlay");
     const historicoPanel=document.getElementById("historico-panel");
     const historicoLista=document.getElementById("historico-lista");
@@ -2570,10 +2592,64 @@
       }
     });
     btnOkPix.addEventListener("click",()=>{
-      fecharPix(); fecharCarrinho(); mostrarToast("Ótimo! Confira o pagamento no seu app bancário.");
+      fecharPix(); fecharCarrinho();
+      const pedido = PEDIDOS[0];
+      if(pedido && pedido.comprovante) mostrarToast("Pagamento recebido com comprovante. Confira no app bancário.");
+      else mostrarToast("Ótimo! Confira o pagamento no seu app bancário.");
     });
     btnFecharPix.addEventListener("click",fecharPix);
     pixPanel.addEventListener("click",(e)=>e.stopPropagation());
+
+    /* ============ COMPROVANTE PIX ============ */
+    let comprovanteDataUrl = null;
+
+    btnEscolherComprovante.addEventListener("click",()=>{ pixComprovanteFile.click(); });
+
+    pixComprovanteFile.addEventListener("change",(e)=>{
+      const file = e.target.files[0];
+      if(!file) return;
+      if(!file.type || !file.type.startsWith("image/")){ mostrarToast("Selecione uma imagem válida."); pixComprovanteFile.value=""; return; }
+      const reader = new FileReader();
+      reader.onload = (ev)=>{
+        comprovanteDataUrl = ev.target.result;
+        pixComprovantePreview.innerHTML = `<img src="${comprovanteDataUrl}" alt="Comprovante"><div class="pix-remover" onclick="removerComprovante()">Remover</div>`;
+        btnEnviarComprovante.style.display = "block";
+        btnEnviarComprovante.disabled = false;
+        mostrarToast("Comprovante selecionado. Toque em Enviar.");
+      };
+      reader.onerror = ()=>{ mostrarToast("Não foi possível ler a imagem."); pixComprovanteFile.value=""; };
+      reader.readAsDataURL(file);
+    });
+
+    window.removerComprovante = ()=>{
+      comprovanteDataUrl = null;
+      pixComprovanteFile.value = "";
+      pixComprovantePreview.innerHTML = "";
+      btnEnviarComprovante.style.display = "none";
+    };
+
+    btnEnviarComprovante.addEventListener("click",()=>{
+      if(!comprovanteDataUrl){ mostrarToast("Selecione uma foto do comprovante primeiro."); return; }
+      const pedido = PEDIDOS[0];
+      if(!pedido){ mostrarToast("Nenhum pedido encontrado."); return; }
+      btnEnviarComprovante.disabled = true;
+      btnEnviarComprovante.textContent = "Enviando...";
+      setTimeout(()=>{
+        pedido.comprovante = {
+          dataUrl: comprovanteDataUrl,
+          nome: (pixComprovanteFile.files[0]&&pixComprovanteFile.files[0].name) || "comprovante.jpg",
+          data: new Date().toISOString()
+        };
+        salvarHistorico();
+        comprovanteDataUrl = null;
+        pixComprovanteFile.value = "";
+        pixComprovantePreview.innerHTML = "";
+        btnEnviarComprovante.style.display = "none";
+        btnEnviarComprovante.disabled = false;
+        btnEnviarComprovante.textContent = "Enviar comprovante";
+        mostrarToast("Comprovante enviado ao restaurante.");
+      }, 500);
+    });
 
     /* ============ COMPARTILHAMENTO DE PRATO ============ */
     window.compartilharPrato = function(id){
