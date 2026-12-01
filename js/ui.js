@@ -60,7 +60,6 @@ function criarCard(p){
   else if(!p.imagem) badgeTopRight = "<div class='badge-sem3d'>"+tr("sem-3d")+"</div>";
   const dica3d=(p.has3d && !modo2d)?"<div class='dica-3d'>🔍 Girar 360°</div>":"";
   const badgeDestaque = (p.tag==="mais-pedido" || p.tag==="novo") ? "<div class='badge-destaque'>"+tr(p.tag==="mais-pedido"?"tag-mais-pedido":"tag-novo")+"</div>" : "";
-  const badgeChef = p.tag==="chef" ? "<div class='badge-chef'>"+tr("chef-escolha")+"</div>" : "";
   const badgeDieta = p.dieta ? "<div class='badge-dieta'>"+escapeHtml(dietaLabel(p.dieta))+"</div>" : "";
   const tagSeguro = String(p.tag||"").replace(/[^a-z0-9-]/gi,"-");
   const tagHtml=p.tag?`<span class="tag ${tagSeguro}">${escapeHtml(tagLabel(p.tag))}</span>`:"";
@@ -80,7 +79,7 @@ function criarCard(p){
     ? `<img class="prato-imagem-real" src="${escapeHtml(imagemSegura)}" alt="${escapeHtml(p.nome)}" loading="lazy" decoding="async" onload="this.classList.add('loaded')">`
     : `<div class="placeholder-2d">${modo2d?'🍽️':'🍽️'}</div>`;
   card.innerHTML=`
-    <div class="prato-img">${badgeTopRight}${badgeDestaque}${badgeChef}${badgeDieta}${dica3d}${imgHtml}</div>
+    <div class="prato-img">${badgeTopRight}${badgeDestaque}${badgeDieta}${dica3d}${imgHtml}</div>
     <div class="prato-info">
       <div class="prato-meta">${tagHtml}</div>
       <div class="prato-nome">${nomeDestacado}</div>

@@ -537,9 +537,11 @@
           <tbody id="tbody-pratos"></tbody>
         </table>
         <div style="margin-top:20px;">
-          <p style="color:var(--muted); font-size:12px; margin-bottom:8px;">Após editar, clique em "Salvar pratos". Os arquivos .glb devem ser colocados manualmente na pasta do cardápio.</p>
+          <p style="color:var(--muted); font-size:12px; margin-bottom:8px;">Após editar, clique em "Salvar pratos". Os arquivos .glb são embutidos no prato (não precisa enviar para servidor).</p>
+          <input type="file" id="input-upload-glb" accept=".glb" style="display:none;">
           <button class="btn btn-outline" onclick="salvarPratos()">Salvar pratos</button>
-          <button class="btn btn-outline" onclick="abrirCardapio()" style="margin-left:10px;">Abrir cardápio</button>
+          <button class="btn btn-outline" onclick="adicionarPrato()" style="margin-left:8px;">+ Adicionar prato</button>
+          <button class="btn btn-outline" onclick="abrirCardapio()" style="margin-left:8px;">Abrir cardápio</button>
         </div>
       </section>
 
@@ -557,10 +559,8 @@
           <div class="form-group" style="min-width:240px;">
             <label>Filtrar por status</label>
             <select id="filtro-status" onchange="renderPedidos()" style="min-width:240px;">
-              <option value="todos">Todos os status</option>
+              <option value="todos">Todos os pedidos</option>
               <option value="recebido">Recebido</option>
-              <option value="preparando">Preparando</option>
-              <option value="pronto">Pronto</option>
               <option value="entregue">Entregue</option>
             </select>
           </div>
@@ -806,6 +806,7 @@
           <p>Nenhuma venda registrada no período selecionado.</p>
         </div>
       </section>
+
     </main>
   </div>
 
@@ -835,7 +836,7 @@
       return div.innerHTML;
     }
     function ehDataUrlImagem(valor){
-      return typeof valor === "string" && /^data:image\/(png|jpe?g|gif|webp|svg\+xml);base64,/[A-Za-z0-9+/=\s]*$/.test(valor);
+      return typeof valor === "string" && valor.startsWith("data:image/") && valor.includes(";base64,");
     }
 
     const PADRAO = {
@@ -1137,15 +1138,90 @@
       if(dim===null) return;
       const tag = prompt("Tag (exclusivo/novo/mais-pedido ou deixe vazio):", p.tag||"");
       if(tag===null) return;
-      const glb = prompt("Arquivo .glb:", p.glb);
-      if(glb===null) return;
+      const temGlb = confirm("Fazer upload de um novo arquivo .glb para este prato?");
+      let glb = p.glb;
+      if(temGlb){
+        const urlGlb = await uploadArquivoGlb();
+        if(urlGlb !== null) glb = urlGlb;
+      } else {
+        const glbTexto = prompt("Arquivo .glb (nome ou data URL):", p.glb);
+        if(glbTexto===null) return;
+        glb = glbTexto.trim();
+      }
       const imagem = prompt("URL da foto do prato (deixe vazio para usar placeholder):", p.imagem||"");
       if(imagem===null) return;
       const has3d = confirm("Este prato tem modelo 3D/AR?");
       const idx = pratosAdmin.findIndex(x=>x.id===id);
-      pratosAdmin[idx] = { id, nome, preco, cat:cat.trim()||p.cat, tag:tag.trim()||"", has3d, glb:glb.trim()||"", descricao:desc||"", dimensao:dim||"", imagem:imagem.trim()||"", disponivel:p.disponivel!==false };
+      pratosAdmin[idx] = { id, nome, preco, cat:cat.trim()||p.cat, tag:tag.trim()||"", has3d, glb:glb||"", descricao:desc||"", dimensao:dim||"", imagem:imagem.trim()||"", disponivel:p.disponivel!==false };
       renderTabelaPratos();
       mostrarToast("Prato editado (salve para persistir)");
+    }
+
+    async function adicionarPrato(){
+      const nome = prompt("Nome do novo prato:");
+      if(!nome || nome.trim()==="") return;
+      const preco = prompt("Preço (ex: R$ 48,00):", "R$ 0,00");
+      if(preco===null) return;
+      const cat = prompt("Categoria (destaques/pratos/lanches/pizzas/sobremesas/bebidas):", "pratos");
+      if(cat===null) return;
+      const desc = prompt("Descrição:", "");
+      if(desc===null) return;
+      const dim = prompt("Dimensão:", "");
+      if(dim===null) return;
+      const tag = prompt("Tag (exclusivo/novo/mais-pedido ou deixe vazio):", "");
+      if(tag===null) return;
+      const temGlb = confirm("Fazer upload de um arquivo .glb para este prato?");
+      let glb = "";
+      if(temGlb){
+        const urlGlb = await uploadArquivoGlb();
+        if(urlGlb !== null) glb = urlGlb;
+      }
+      const imagem = prompt("URL da foto do prato (deixe vazio para usar placeholder):", "");
+      if(imagem===null) return;
+      const has3d = confirm("Este prato tem modelo 3D/AR?");
+      const novoId = pratosAdmin.length > 0 ? Math.max(...pratosAdmin.map(p=>p.id)) + 1 : 1;
+      pratosAdmin.push({
+        id: novoId,
+        nome: nome.trim(),
+        preco: preco.trim(),
+        cat: cat.trim()||"pratos",
+        tag: tag.trim()||"",
+        has3d,
+        glb,
+        descricao: desc.trim()||"",
+        dimensao: dim.trim()||"",
+        imagem: imagem.trim()||"",
+        disponivel: true
+      });
+      renderTabelaPratos();
+      mostrarToast("Prato adicionado (salve para persistir)");
+    }
+
+    function uploadArquivoGlb(){
+      return new Promise((resolve)=>{
+        const input = document.getElementById("input-upload-glb");
+        input.value = "";
+        input.onchange = (e)=>{
+          const file = e.target.files[0];
+          if(!file){ resolve(null); return; }
+          if(!file.name.toLowerCase().endsWith(".glb")){
+            mostrarToast("Selecione um arquivo .glb");
+            resolve(null);
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = ()=>{
+            mostrarToast("Arquivo .glb carregado (" + (file.size/1024/1024).toFixed(2) + " MB)");
+            resolve(reader.result);
+          };
+          reader.onerror = ()=>{
+            mostrarToast("Erro ao ler arquivo .glb");
+            resolve(null);
+          };
+          reader.readAsDataURL(file);
+        };
+        input.click();
+      });
     }
 
     function excluirPrato(id){
@@ -1190,19 +1266,12 @@
       tbody.innerHTML = lista.map(p=>{
         const itens = (p.itens||[]).map(i=>escapeHtml(i.nome)+" x"+escapeHtml(i.qtd)).join(" · ");
         const status = p.status||"recebido";
-        const statusMap = {
-          recebido:{label:"Recebido",chip:"chip-recebido"},
-          preparando:{label:"Preparando",chip:"chip-preparando"},
-          pronto:{label:"Pronto",chip:"chip-pronto"},
-          entregue:{label:"Entregue",chip:"chip-entregue"},
-          pendente:{label:"Pendente",chip:"chip-pendente"},
-          concluido:{label:"Entregue",chip:"chip-entregue"}
-        };
-        const sm = statusMap[status]||statusMap.recebido;
+        const statusEntregue = status === "entregue" || status === "concluido";
         const obs = p.obs?`<span title="${escapeHtml(p.obs)}">${escapeHtml(p.obs)}</span>`:"—";
         const comp = p.comprovante && ehDataUrlImagem(p.comprovante.dataUrl)
           ? `<img src="${escapeHtml(p.comprovante.dataUrl)}" class="comprovante-thumb" alt="Comprovante" onclick="abrirComprovante(${p.id})" title="Ver comprovante"><span style="color:var(--gold);font-weight:700;font-size:11px;display:block;margin-top:4px;">Enviado</span>`
           : `<span class="comprovante-vazio">—</span>`;
+        const statusLabel = statusEntregue ? "Entregue" : "Recebido";
         return `<tr>
           <td style="font-family:'monospace';">${formatarHoraBrasilia(p.data)}</td>
           <td>${escapeHtml(p.mesa||"—")}</td>
@@ -1211,7 +1280,7 @@
           <td>${p.desconto?`- ${formatarPreco(p.desconto)}`:"—"}</td>
           <td style="font-weight:700; color:var(--text);">${formatarPreco(p.total||0)}</td>
           <td style="font-size:12px; color:var(--muted);">${obs}</td>
-          <td><span class="label-chip ${sm.chip}" style="cursor:default;" onclick="toggleStatusPedido(${p.id})">${sm.label}</span></td>
+          <td><span class="label-chip" style="cursor:default;" onclick="toggleStatusPedido(${p.id})">${statusLabel}</span></td>
           <td class="comprovante-cell">${comp}</td>
           <td>
             <a href="#" class="acao" style="color:var(--error);" onclick="excluirPedido(${p.id})">Excluir</a>
@@ -1349,19 +1418,11 @@
     async function toggleStatusPedido(id){
       const p = pedidos.find(x=>x.id===id);
       if(!p) return;
-      const ciclo = ["recebido","preparando","pronto","entregue"];
-      let atual = p.status||"recebido";
-      // Compatibilidade com status antigos
-      if(atual==="pendente") atual="recebido";
-      if(atual==="concluido") atual="entregue";
-      const idx = ciclo.indexOf(atual);
-      const proximo = ciclo[(idx+1)%ciclo.length];
-      p.status = proximo;
+      p.status = p.status === "entregue" ? "recebido" : "entregue";
       await salvarPedidos();
       renderPedidos();
       renderVisao();
-      const labels = { recebido:"Pedido recebido", preparando:"Em preparo", pronto:"Pedido pronto", entregue:"Pedido entregue" };
-      mostrarToast(labels[proximo]);
+      mostrarToast(p.status === "entregue" ? "Pedido entregue" : "Pedido recebido");
     }
 
     async function excluirPedido(id){

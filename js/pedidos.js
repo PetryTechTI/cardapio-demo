@@ -144,16 +144,12 @@ function renderHistorico(){
   PEDIDOS.forEach(p=>{
     const d=new Date(p.data).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", hour12: false });
     const itensHtml=p.itens.map(i=>escapeHtml(i.nome)+" x"+escapeHtml(i.qtd)).join(" · ");
-    const status = p.status||"recebido";
-    const chipClass = "historico-chip-"+status;
-    const chipLabels = { recebido: th["status-recebido"], preparando: th["status-preparando"], pronto: th["status-pronto"], entregue: th["status-entregue"] };
-    const chipLabel = chipLabels[status] || th["status-recebido"];
     const el=document.createElement("div"); el.className="historico-item";
     el.innerHTML=`
       <div class="historico-meta"><span>${escapeHtml(d)}</span><span>${th["label-mesa"]} ${escapeHtml(p.mesa||"-")}</span></div>
       <div class="historico-itens">${itensHtml}</div>
-      <div class="historico-total">${th["resumo-total-label"]} ${formatarPreco(p.total)} <span class="historico-chip ${chipClass}">${chipLabel}</span></div>
-      ${status==="entregue"||status==="concluido"?`<button class="btn-pedir-novamente" onclick="pedirNovamente('${escapeHtml(JSON.stringify(p.itens)).replace(/'/g,"\\'")}')" data-i18n="btn-pedir-novamente">🔁 Pedir Novamente</button>`:""}
+      <div class="historico-total">${th["resumo-total-label"]} ${formatarPreco(p.total)}</div>
+      <button class="btn-pedir-novamente" onclick="pedirNovamente('${escapeHtml(JSON.stringify(p.itens)).replace(/'/g,"\\'")}')" data-i18n="btn-pedir-novamente">🔁 Pedir Novamente</button>
     `;
     historicoLista.appendChild(el);
   });
@@ -176,33 +172,3 @@ function abrirHistorico(){ carregarHistorico(); historicoOverlay.classList.add("
 function fecharHistorico(){ historicoOverlay.classList.remove("shown"); historicoPanel.classList.remove("shown"); document.body.style.overflow=""; }
 async function limparHistorico(){ PEDIDOS=[]; await salvarHistorico(); renderHistorico(); mostrarToast((TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"])["toast-historico-limpo"]); }
 
-/* ============ NOTIFICACAO: SEU PEDIDO ESTA PRONTO ============ */
-let notificados = new Set();
-try{
-  const s = localStorage.getItem(CHAVE_NOTIFICADOS);
-  if(s){ JSON.parse(s).forEach(id=>notificados.add(id)); }
-}catch(e){}
-function marcarNotificado(id){ notificados.add(id); try{ localStorage.setItem(CHAVE_NOTIFICADOS, JSON.stringify([...notificados])); }catch(e){} }
-function verificarPedidosPronto(){
-  if(!mesaSelecionada || mesaSelecionada.trim()==="") return;
-  const vp=TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"];
-  try{
-    const salvo = localStorage.getItem("petry3d_pedidos");
-    if(!salvo) return;
-    const peds = JSON.parse(salvo);
-    if(!Array.isArray(peds)) return;
-    const prontos = peds.filter(p=>{
-      const st = p.status||"recebido";
-      return (st==="pronto"||st==="entregue") && String(p.mesa||"")===mesaSelecionada && !notificados.has(p.id);
-    });
-    prontos.forEach(p=>{
-      marcarNotificado(p.id);
-      mostrarToast("Seu pedido está pronto! 🍽️ "+vp["label-mesa"]+" "+mesaSelecionada);
-    });
-  }catch(e){}
-}
-window.addEventListener("storage",(e)=>{
-  if(e.key==="petry3d_pedidos" && e.newValue) verificarPedidosPronto();
-});
-// Verifica tambem ao carregar, caso o pedido ja esteja pronto
-setTimeout(verificarPedidosPronto, 1500);
