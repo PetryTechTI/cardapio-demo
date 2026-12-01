@@ -11,6 +11,15 @@
   <link rel="manifest" href="manifest.json">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <script>
+    // Desliga Service Workers antigos (v2) o mais cedo possível para evitar
+    // que sirvam o index.html (cliente) em vez do admin.html.
+    if("serviceWorker" in navigator){
+      navigator.serviceWorker.getRegistrations().then((regs)=>{
+        regs.forEach((r)=>r.unregister());
+      });
+    }
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1010,17 +1019,18 @@
     preencherFormulario();
     renderVisao();
 
-    // Registra Service Worker com cache-busting. Desliga registros antigos apenas uma vez por sessão
-    // para forçar atualização imediata após mudança de versão do SW.
+    // Força limpeza de Service Workers antigos (v2 servia index.html no fallback)
+    // e registra o novo (v3) para o admin não ficar com tela preta.
     if("serviceWorker" in navigator){
-      if(!sessionStorage.getItem("petry3d_sw_v3_unregistered")){
-        navigator.serviceWorker.getRegistrations().then((regs)=>{
-          regs.forEach((r)=>r.unregister());
-        });
-        sessionStorage.setItem("petry3d_sw_v3_unregistered", "1");
-      }
-      navigator.serviceWorker.register("./service-worker.js?v=3").then(()=>{
-        console.log("SW admin registrado (v3)");
+      navigator.serviceWorker.getRegistrations().then((regs)=>{
+        regs.forEach((r)=>r.unregister().then(()=>{
+          console.log("SW antigo desregistrado:", r.scope);
+        }));
+      });
+      navigator.serviceWorker.register("./service-worker.js?v=3", { scope: "./" }).then((reg)=>{
+        console.log("SW admin registrado (v3):", reg.scope);
+        // Tenta ativar imediatamente se ainda estiver instalando/waiting
+        if(reg.waiting) reg.waiting.postMessage({ type: "SKIP_WAITING" });
       }).catch((err)=>{
         console.log("Erro ao registrar SW admin:", err);
       });
