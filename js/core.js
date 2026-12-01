@@ -649,7 +649,27 @@ function mostrarToast(texto,tipo="sucesso"){
 }
 
 /* ============ DADOS SALVOS PELO ADMIN (localStorage compartilhado) ============ */
-function carregarDadosAdmin(){
+async function carregarDadosAdmin(){
+  // Tenta Supabase primeiro
+  if(typeof supabaseClient !== "undefined" && supabaseClient.disponivel()){
+    try{
+      const dados = await supabaseClient.restaurante.carregar();
+      if(dados && dados.nome){
+        RESTAURANTE.nome = dados.nome;
+        RESTAURANTE.descricao = dados.descricao || RESTAURANTE.descricao;
+        RESTAURANTE.mesa = dados.mesa || RESTAURANTE.mesa;
+        RESTAURANTE.endereco = dados.endereco || RESTAURANTE.endereco;
+        RESTAURANTE.enderecoMaps = dados.enderecoMaps || RESTAURANTE.enderecoMaps;
+        RESTAURANTE.horario = dados.horario || RESTAURANTE.horario;
+        RESTAURANTE.telefone = dados.telefone || RESTAURANTE.telefone;
+        if(Array.isArray(dados.pratos) && dados.pratos.length) PRATOS = dados.pratos;
+        // Também grava no localStorage como cache
+        try{ localStorage.setItem(CHAVE_ADMIN, JSON.stringify(dados)); }catch(e){}
+        return true;
+      }
+    }catch(e){ console.warn("[Supabase] carregarDadosAdmin fallback:", e.message); }
+  }
+  // Fallback para localStorage
   try{
     const salvo = localStorage.getItem(CHAVE_ADMIN);
     if(!salvo) return false;

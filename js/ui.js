@@ -358,12 +358,14 @@ if("serviceWorker" in navigator){
 }
 
 /* ============ INIT ============ */
-carregarDadosAdmin();
-carregarCarrinho();
-carregarFavoritos();
-carregarAvaliacoes();
-sincronizarMesaHeader();
-aplicarConfiguracao();
-carregarConfig();
-carregarCategoria();
-processarURLInicial();
+(async()=>{
+  await carregarDadosAdmin();
+  carregarCarrinho();
+  carregarFavoritos();
+  carregarAvaliacoes();
+  sincronizarMesaHeader();
+  aplicarConfiguracao();
+  carregarConfig();
+  carregarCategoria();
+  processarURLInicial();
+})();

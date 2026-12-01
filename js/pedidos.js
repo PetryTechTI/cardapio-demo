@@ -11,14 +11,27 @@ function carregarHistorico(){
   }catch(e){ PEDIDOS = []; }
   renderHistorico();
 }
-function salvarHistorico(){
+async function salvarHistorico(){
   try{ localStorage.setItem(CHAVE_PEDIDOS, JSON.stringify(PEDIDOS)); }catch(e){}
+  if(typeof supabaseClient !== "undefined" && supabaseClient.disponivel()){
+    try{
+      for(const p of PEDIDOS){
+        await supabaseClient.pedidos.salvar(p);
+      }
+    }catch(e){ console.warn("[Supabase] salvarHistorico falhou:", e.message); }
+  }
 }
-function adicionarPedido(subtotal,desconto,total,mesa,obs,itens){
+async function adicionarPedido(subtotal,desconto,total,mesa,obs,itens){
   const pedido={ id:Date.now(), data:new Date().toISOString(), mesa, obs, subtotal, desconto, total, status:"recebido", itens:itens.map(i=>({nome:i.nome,qtd:i.qtd,subtotal:i.precoNumero*i.qtd})) };
   PEDIDOS.unshift(pedido);
   if(PEDIDOS.length>50) PEDIDOS.length=50;
   salvarHistorico();
+  // Sincroniza com Supabase se disponível
+  if(typeof supabaseClient !== "undefined" && supabaseClient.disponivel()){
+    try{
+      await supabaseClient.pedidos.salvar(pedido);
+    }catch(e){ console.warn("[Supabase] adicionarPedido falhou:", e.message); }
+  }
 }
 
 /* ============ AVALIAÇÃO DE PRATOS (ESTRELAS) ============ */
@@ -161,7 +174,7 @@ function pedirNovamente(itensJson){
 }
 function abrirHistorico(){ carregarHistorico(); historicoOverlay.classList.add("shown"); historicoPanel.classList.add("shown"); document.body.style.overflow="hidden"; }
 function fecharHistorico(){ historicoOverlay.classList.remove("shown"); historicoPanel.classList.remove("shown"); document.body.style.overflow=""; }
-function limparHistorico(){ PEDIDOS=[]; salvarHistorico(); renderHistorico(); mostrarToast((TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"])["toast-historico-limpo"]); }
+async function limparHistorico(){ PEDIDOS=[]; await salvarHistorico(); renderHistorico(); mostrarToast((TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"])["toast-historico-limpo"]); }
 
 /* ============ NOTIFICACAO: SEU PEDIDO ESTA PRONTO ============ */
 let notificados = new Set();

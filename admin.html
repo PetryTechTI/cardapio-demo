@@ -36,6 +36,8 @@
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-client.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -859,6 +861,10 @@
     let secaoAtual = "visao";
 
     function carregarDados(){
+      // Tenta Supabase primeiro
+      if(supabaseClient.disponivel()){
+        return null; // será carregado assíncronamente via carregarPratos()
+      }
       const salvo = localStorage.getItem(CHAVE);
       if(salvo){
         try{
@@ -870,42 +876,118 @@
     }
     function salvarDadosLocal(dados){ localStorage.setItem(CHAVE, JSON.stringify(dados)); }
 
-    function carregarPratos(){
+    async function carregarPratos(){
+      if(supabaseClient.disponivel()){
+        try{
+          const dados = await supabaseClient.restaurante.carregar();
+          if(dados && Array.isArray(dados.pratos)){
+            pratosAdmin = dados.pratos;
+            return;
+          }
+        }catch(e){ console.warn("[Supabase] carregarPratos fallback:", e.message); }
+      }
       const d = carregarDados();
       pratosAdmin = Array.isArray(d.pratos) ? d.pratos : PADRAO.pratos;
     }
 
-    function carregarPedidos(){
+    async function carregarPedidos(){
+      if(supabaseClient.disponivel()){
+        try{
+          const dados = await supabaseClient.pedidos.carregar();
+          if(Array.isArray(dados)){
+            pedidos = dados.map(p=>({
+              id: p.id,
+              data: p.data,
+              mesa: p.mesa,
+              obs: p.obs,
+              subtotal: p.subtotal,
+              desconto: p.desconto,
+              total: p.total,
+              status: p.status || "recebido",
+              itens: Array.isArray(p.itens) ? p.itens : [],
+              comprovante: p.comprovante || null
+            }));
+            return;
+          }
+        }catch(e){ console.warn("[Supabase] carregarPedidos fallback:", e.message); }
+      }
       try{
         const salvo = localStorage.getItem(CHAVE_PEDIDOS);
         if(salvo){ pedidos = JSON.parse(salvo); if(!Array.isArray(pedidos)) pedidos = []; }
         else pedidos = [];
       }catch(e){ pedidos = []; }
     }
-    function salvarPedidos(){
+    async function salvarPedidos(){
       try{ localStorage.setItem(CHAVE_PEDIDOS, JSON.stringify(pedidos)); }catch(e){}
+      if(supabaseClient.disponivel()){
+        try{
+          // Salva cada pedido individualmente (upsert por id)
+          for(const p of pedidos){
+            await supabaseClient.pedidos.salvar(p);
+          }
+        }catch(e){ console.warn("[Supabase] salvarPedidos falhou:", e.message); }
+      }
     }
 
-    function carregarMesas(){
+    async function carregarMesas(){
+      if(supabaseClient.disponivel()){
+        try{
+          const dados = await supabaseClient.mesas.carregar();
+          if(Array.isArray(dados)){
+            mesas = dados.map(m=>({
+              id: m.id,
+              numero: m.numero,
+              ativa: m.ativa === true
+            }));
+            return;
+          }
+        }catch(e){ console.warn("[Supabase] carregarMesas fallback:", e.message); }
+      }
       try{
         const salvo = localStorage.getItem(CHAVE_MESAS);
         if(salvo){ mesas = JSON.parse(salvo); if(!Array.isArray(mesas)) mesas = []; }
         else mesas = [];
       }catch(e){ mesas = []; }
     }
-    function salvarMesas(){
+    async function salvarMesas(){
       try{ localStorage.setItem(CHAVE_MESAS, JSON.stringify(mesas)); }catch(e){}
+      if(supabaseClient.disponivel()){
+        try{
+          await supabaseClient.mesas.salvar(mesas);
+        }catch(e){ console.warn("[Supabase] salvarMesas falhou:", e.message); }
+      }
     }
 
-    function carregarCupons(){
+    async function carregarCupons(){
+      if(supabaseClient.disponivel()){
+        try{
+          const dados = await supabaseClient.cupons.carregar();
+          if(Array.isArray(dados)){
+            cupons = dados.map(c=>({
+              id: c.id,
+              codigo: c.codigo,
+              tipo: c.tipo,
+              valor: c.valor,
+              validoAte: c.valido_ate || null,
+                ativo: c.ativo !== false
+            }));
+            return;
+          }
+        }catch(e){ console.warn("[Supabase] carregarCupons fallback:", e.message); }
+      }
       try{
         const salvo = localStorage.getItem(CHAVE_CUPOMS);
         if(salvo){ cupons = JSON.parse(salvo); if(!Array.isArray(cupons)) cupons = []; }
         else cupons = [];
       }catch(e){ cupons = []; }
     }
-    function salvarCupons(){
+    async function salvarCupons(){
       try{ localStorage.setItem(CHAVE_CUPOMS, JSON.stringify(cupons)); }catch(e){}
+      if(supabaseClient.disponivel()){
+        try{
+          await supabaseClient.cupons.salvar(cupons);
+        }catch(e){ console.warn("[Supabase] salvarCupons falhou:", e.message); }
+      }
     }
 
     /* ============ HORÁRIO (corrigido: Brasília) ============ */
@@ -1264,7 +1346,7 @@
       mostrarToast("PDF do dia exportado com sucesso.");
     }
 
-    function toggleStatusPedido(id){
+    async function toggleStatusPedido(id){
       const p = pedidos.find(x=>x.id===id);
       if(!p) return;
       const ciclo = ["recebido","preparando","pronto","entregue"];
@@ -1275,17 +1357,17 @@
       const idx = ciclo.indexOf(atual);
       const proximo = ciclo[(idx+1)%ciclo.length];
       p.status = proximo;
-      salvarPedidos();
+      await salvarPedidos();
       renderPedidos();
       renderVisao();
       const labels = { recebido:"Pedido recebido", preparando:"Em preparo", pronto:"Pedido pronto", entregue:"Pedido entregue" };
       mostrarToast(labels[proximo]);
     }
 
-    function excluirPedido(id){
+    async function excluirPedido(id){
       if(!confirm("Excluir este pedido?")) return;
       pedidos = pedidos.filter(x=>x.id!==id);
-      salvarPedidos();
+      await salvarPedidos();
       renderPedidos();
       renderVisao();
       mostrarToast("Pedido excluído");
@@ -1304,10 +1386,10 @@
       document.getElementById("comprovante-img").src = "";
     }
 
-    function limparPedidos(){
+    async function limparPedidos(){
       if(!confirm("Tem certeza que deseja limpar todos os pedidos?")) return;
       pedidos = [];
-      salvarPedidos();
+      await salvarPedidos();
       renderPedidos();
       renderVisao();
       mostrarToast("Pedidos limpos");
@@ -1336,24 +1418,24 @@
         </div>`).join("")}`;
     }
 
-    function adicionarMesa(){
+    async function adicionarMesa(){
       const el = document.getElementById("nova-mesa");
       const num = el.value.trim();
       if(!num){ mostrarToast("Informe o número da mesa"); el.focus(); return; }
       if(mesas.find(m=>m.numero===num)){ mostrarToast("Esta mesa já existe"); return; }
       mesas.push({ id:Date.now(), numero:num, ativa:false });
-      salvarMesas();
+      await salvarMesas();
       el.value="";
       renderMesas();
       renderVisao();
       mostrarToast("Mesa "+num+" adicionada");
     }
 
-    function toggleMesa(id){
+    async function toggleMesa(id){
       const m = mesas.find(x=>x.id===id);
       if(!m) return;
       m.ativa = !m.ativa;
-      salvarMesas();
+      await salvarMesas();
       renderMesas();
       renderVisao();
       mostrarToast(m.ativa?"Mesa ocupada":"Mesa liberada");
@@ -1387,7 +1469,7 @@
         </tr>`;
       }).join("");
     }
-    function adicionarCupom(){
+    async function adicionarCupom(){
       const codigo=document.getElementById("cupom-codigo").value.trim().toUpperCase();
       const tipo=document.getElementById("cupom-tipo").value;
       const valor=parseFloat(document.getElementById("cupom-valor").value);
@@ -1396,31 +1478,31 @@
       if(!valor||valor<=0){ mostrarToast("Informe um valor válido"); return; }
       if(cupons.find(c=>c.codigo===codigo)){ mostrarToast("Este código já existe"); return; }
       cupons.push({ id:Date.now(), codigo, tipo, valor, validoAte:validoAte||null, ativo:true });
-      salvarCupons();
+      await salvarCupons();
       document.getElementById("cupom-codigo").value="";
       document.getElementById("cupom-valor").value="";
       document.getElementById("cupom-valido-ate").value="";
       renderCupons();
       mostrarToast("Cupom "+codigo+" criado");
     }
-    function toggleCupom(id){
+    async function toggleCupom(id){
       const c=cupons.find(x=>x.id===id);
       if(!c) return;
       c.ativo=!c.ativo;
-      salvarCupons();
+      await salvarCupons();
       renderCupons();
       mostrarToast(c.ativo?"Cupom ativado":"Cupom desativado");
     }
-    function removerCupom(id){
+    async function removerCupom(id){
       if(!confirm("Excluir este cupom?")) return;
       cupons=cupons.filter(x=>x.id!==id);
-      salvarCupons();
+      await salvarCupons();
       renderCupons();
       mostrarToast("Cupom excluído");
     }
 
     /* ============ SALVAR DADOS ============ */
-    function salvarDados(){
+    async function salvarDados(){
       const dados = {
         nome: document.getElementById("input-nome").value.trim() || PADRAO.nome,
         endereco: document.getElementById("input-endereco").value.trim() || PADRAO.endereco,
@@ -1433,28 +1515,46 @@
         pratos: pratosAdmin
       };
       salvarDadosLocal(dados);
+      if(supabaseClient.disponivel()){
+        try{
+          await supabaseClient.restaurante.salvar(dados);
+        }catch(e){ console.warn("[Supabase] salvarDados falhou:", e.message); }
+      }
       const alert = document.getElementById("alert");
       alert.classList.add("show");
       setTimeout(()=>alert.classList.remove("show"), 2500);
       mostrarToast("Dados salvos");
     }
-    function salvarPratos(){
+    async function salvarPratos(){
       const d = carregarDados();
       d.pratos = pratosAdmin;
       salvarDadosLocal(d);
+      if(supabaseClient.disponivel()){
+        try{
+          await supabaseClient.restaurante.salvar(d);
+        }catch(e){ console.warn("[Supabase] salvarPratos falhou:", e.message); }
+      }
       const alert = document.getElementById("alert");
       alert.textContent = "Pratos salvos com sucesso.";
       alert.classList.add("show");
       setTimeout(()=>{ alert.textContent = "Alterações salvas com sucesso."; alert.classList.remove("show"); }, 2500);
       mostrarToast("Pratos salvos");
     }
-    function limparDados(){
+    async function limparDados(){
       if(!confirm("Tem certeza que deseja limpar todos os dados salvos?")) return;
       localStorage.removeItem(CHAVE);
       localStorage.removeItem(CHAVE_PEDIDOS);
       localStorage.removeItem(CHAVE_MESAS);
       localStorage.removeItem(CHAVE_CUPOMS);
       localStorage.removeItem("petry3d_login_sessao");
+      if(supabaseClient.disponivel()){
+        try{
+          await supabaseClient.cliente().from("restaurante").delete().neq("id", 0);
+          await supabaseClient.cliente().from("pedidos").delete().neq("id", 0);
+          await supabaseClient.cliente().from("mesas").delete().neq("id", 0);
+          await supabaseClient.cliente().from("cupons").delete().neq("id", 0);
+        }catch(e){ console.warn("[Supabase] limparDados falhou:", e.message); }
+      }
       location.reload();
     }
     function exportarBackup(){
@@ -1468,11 +1568,11 @@
       URL.revokeObjectURL(url);
       mostrarToast("Backup exportado");
     }
-    function importarBackup(){
+    async function importarBackup(){
       const f = document.getElementById("file-backup").files[0];
       if(!f){ mostrarToast("Selecione um arquivo JSON"); return; }
       const reader = new FileReader();
-      reader.onload = (e)=>{
+      reader.onload = async (e)=>{
         try{
           const dados = JSON.parse(e.target.result);
           if(!dados || typeof dados !== "object"){ throw new Error("Arquivo inválido"); }
@@ -1492,10 +1592,24 @@
             disponivel: p.disponivel !== false
           }));
           salvarDadosLocal(dados);
+          if(supabaseClient.disponivel()){
+            try{
+              await supabaseClient.restaurante.salvar(dados);
+            }catch(err2){ console.warn("[Supabase] importarBackup restaurante falhou:", err2.message); }
+          }
           carregarPratos();
-          if(Array.isArray(dados.pedidos)){ pedidos = dados.pedidos.filter(p=>p && p.id); salvarPedidos(); }
-          if(Array.isArray(dados.mesas)){ mesas = dados.mesas.filter(m=>m && m.id && m.numero); salvarMesas(); }
-          if(Array.isArray(dados.cupons)){ cupons = dados.cupons.filter(c=>c && c.id && c.codigo); salvarCupons(); }
+          if(Array.isArray(dados.pedidos)){
+            pedidos = dados.pedidos.filter(p=>p && p.id);
+            await salvarPedidos();
+          }
+          if(Array.isArray(dados.mesas)){
+            mesas = dados.mesas.filter(m=>m && m.id && m.numero);
+            await salvarMesas();
+          }
+          if(Array.isArray(dados.cupons)){
+            cupons = dados.cupons.filter(c=>c && c.id && c.codigo);
+            await salvarCupons();
+          }
           renderTabelaPratos();
           renderPedidos();
           renderMesas();
@@ -1594,13 +1708,16 @@
       if(e.key === "petry3d_pedidos" && e.newValue){ notificarNovoPedido(); }
     });
 
-    // Inicializa
-    carregarPratos();
-    carregarPedidos();
-    carregarMesas();
-    carregarCupons();
-    preencherFormulario();
-    renderVisao();
+    // Inicializa Supabase (se credenciais configuradas) e carrega dados
+    (async()=>{
+      supabaseClient.init();
+      await carregarPratos();
+      await carregarPedidos();
+      await carregarMesas();
+      await carregarCupons();
+      preencherFormulario();
+      renderVisao();
+    })();
 
     // Força limpeza de Service Workers antigos (v2 servia index.html no fallback)
     // e registra o novo (v3) para o admin não ficar com tela preta.
