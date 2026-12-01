@@ -421,6 +421,19 @@
       transform:translateY(-2px);
       box-shadow:var(--glow-weak);
     }
+    /* Surpreenda-me */
+    .btn-surpresa {
+      margin-top:22px;
+      background:linear-gradient(135deg, var(--gold), var(--gold-dim));
+      color:#040404; border:0; padding:14px 26px; border-radius:14px;
+      font-family:'Playfair Display', serif; font-size:15px; font-weight:800;
+      letter-spacing:1px; cursor:pointer; transition:all .3s cubic-bezier(.2,0,0,1);
+      box-shadow:0 10px 24px rgba(197,160,89,0.35);
+      display:inline-flex; align-items:center; gap:8px;
+      animation:fadeUp .8s ease forwards 1s; opacity:0;
+    }
+    .btn-surpresa:hover { transform:translateY(-2px) scale(1.03); box-shadow:0 14px 32px rgba(197,160,89,0.55); }
+    .btn-surpresa:active { transform:translateY(0) scale(0.98); }
     @keyframes fadeUp {
       to { opacity:1; transform:translateY(0); }
     }
@@ -624,6 +637,15 @@
       padding:5px 12px; border-radius:9px; letter-spacing:1.5px;
       text-transform:uppercase; z-index:2;
       box-shadow:0 6px 16px rgba(197,160,89,0.2);
+    }
+    .badge-chef {
+      position:absolute; top:14px; left:14px;
+      background:linear-gradient(135deg, #7c3aed, #4f46e5);
+      color:#fff; font-family:'Playfair Display', serif; font-size:10px; font-weight:800;
+      padding:5px 12px; border-radius:9px; letter-spacing:1.5px;
+      text-transform:uppercase; z-index:2;
+      box-shadow:0 6px 16px rgba(126,58,237,0.35);
+      animation:pulseBadge 3s ease-in-out infinite;
     }
     .dica-3d {
       position:absolute; bottom:14px; left:50%; transform:translateX(-50%);
@@ -1495,6 +1517,7 @@
     <h1 id="nome-restaurante">Petry</h1>
     <p id="desc-restaurante">Experiência gastronômica premium. Veja cada prato em três dimensões na sua mesa, com realidade aumentada — sem instalar nada.</p>
     <div class="ar-hint">📱 Toque no prato e aponte o celular para a mesa</div>
+    <button class="btn-surpresa" id="btn-surpresa" type="button">🎲 Surpreenda-me</button>
   </section>
 
   <main>
@@ -2143,6 +2166,7 @@
       else if(!p.imagem) badgeTopRight = "<div class='badge-sem3d'>Sem 3D</div>";
       const dica3d=(p.has3d && !modo2d)?"<div class='dica-3d'>🔍 Girar 360°</div>":"";
       const badgeDestaque = (p.tag==="mais-pedido" || p.tag==="novo") ? "<div class='badge-destaque'>"+(p.tag==="mais-pedido"?"Mais pedido":"Novo")+"</div>" : "";
+      const badgeChef = p.tag==="chef" ? "<div class='badge-chef'>Escolha do Chef</div>" : "";
       const tagHtml=p.tag?`<span class="tag ${p.tag}">${tagLabel(p.tag)}</span>`:"";
       const shareText = encodeURIComponent(`${p.nome} — ${p.preco} · ${RESTAURANTE.nome}`);
       const nomeDestacado = buscaAtual ? p.nome.replace(new RegExp(`(${buscaAtual})`, 'gi'), '<mark>$1</mark>') : p.nome;
@@ -2150,7 +2174,7 @@
         ? `<img class="prato-imagem-real" src="${p.imagem}" alt="${p.nome}" loading="lazy" decoding="async" onload="this.classList.add('loaded')">`
         : `<div class="placeholder-2d">${modo2d?'🍽️':'🍽️'}</div>`;
       card.innerHTML=`
-        <div class="prato-img">${badgeTopRight}${badgeDestaque}${dica3d}${imgHtml}</div>
+        <div class="prato-img">${badgeTopRight}${badgeDestaque}${badgeChef}${dica3d}${imgHtml}</div>
         <div class="prato-info">
           <div class="prato-meta">${tagHtml}</div>
           <div class="prato-nome">${nomeDestacado}</div>
@@ -2232,6 +2256,28 @@
           document.getElementById("secao-destaques").style.display=""; document.getElementById("secao-destaques").classList.add("visible");
         }
       }
+    }
+
+    /* ============ SURPRENDA-ME ============ */
+    function sortearPrato(){
+      const cat = selCat ? selCat.value : "todos";
+      const busca = buscaEl ? buscaEl.value.trim() : "";
+      const candidatos = PRATOS.filter(p=>{
+        const mc = (cat==="todos" || p.cat===cat);
+        const mb = (busca==="" || p.nome.toLowerCase().includes(busca.toLowerCase()));
+        const disp = p.disponivel!==false;
+        return mc && mb && disp;
+      });
+      if(candidatos.length===0){
+        mostrarToast("Nenhum prato disponível para sortear.");
+        return;
+      }
+      const p = candidatos[Math.floor(Math.random()*candidatos.length)];
+      mostrarToast("Sorteado: "+p.nome);
+      setTimeout(()=>{
+        if(p.has3d && !document.body.classList.contains("modo-2d")) abrirViewer(p);
+        else abrirDetalhes(p);
+      }, 600);
     }
 
     const observer=new IntersectionObserver((entries)=>{ entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add("visible"); }); },{threshold:0.1});
@@ -2852,6 +2898,16 @@
         window.scrollTo({top:0,behavior:"smooth"});
       });
     }
+    /* ============ SURPRENDA-ME EVENT ============ */
+    const btnSurpresa = document.getElementById("btn-surpresa");
+    if(btnSurpresa){
+      btnSurpresa.addEventListener("click",()=>{
+        btnSurpresa.classList.add("tocando");
+        setTimeout(()=>btnSurpresa.classList.remove("tocando"), 400);
+        sortearPrato();
+      });
+    }
+
     /* ============ CONFIG EVENTS ============ */
     if(btnConfig&&configOverlay&&configPanel&&btnFecharConfig){
       btnConfig.addEventListener("click",()=>{
