@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#050505">
+  <title>Login Admin | Petry 3D</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --gold:#c5a059;
+      --gold-light:#e8dcc8;
+      --gold-dim:#a38247;
+      --bg:#050505;
+      --surface:#0a0a0a;
+      --surface-2:#111111;
+      --glass:rgba(255,255,255,0.03);
+      --glass-border:rgba(255,255,255,0.08);
+      --text:#f5f5f0;
+      --muted:#8a8a82;
+      --border:#1f1f1f;
+      --success:#4ade80;
+      --error:#ff6b6b;
+      --shadow:0 20px 40px rgba(0,0,0,0.6);
+      --radius:20px;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background:var(--bg); color:var(--text);
+      font-family:'Inter', sans-serif; min-height:100vh;
+      line-height:1.6; display:grid; place-items:center;
+    }
+    a { color:inherit; text-decoration:none; }
+    button { font-family:inherit; cursor:pointer; border:none; background:none; }
+
+    .login-wrap {
+      width:100%; max-width:400px; padding:24px;
+    }
+    .login-card {
+      background:linear-gradient(180deg, var(--surface), var(--surface-2));
+      border:1px solid var(--glass-border);
+      border-radius:30px; padding:40px 32px;
+      box-shadow:var(--shadow);
+    }
+    .login-header { text-align:center; margin-bottom:32px; }
+    .logo {
+      font-family:'Playfair Display', serif; font-size:26px; font-weight:800;
+      letter-spacing:6px; color:var(--text); margin-bottom:8px; display:block;
+    }
+    .logo span { color:var(--gold); }
+    .login-sub { color:var(--muted); font-size:13px; letter-spacing:0.4px; }
+
+    .form-group { margin-bottom:20px; }
+    .form-group label {
+      display:block; font-size:12px; font-weight:700; color:var(--muted);
+      margin-bottom:8px; letter-spacing:0.5px; text-transform:uppercase;
+    }
+    .form-group input {
+      width:100%; padding:12px 16px; border-radius:12px;
+      border:1px solid var(--border); background:#000; color:var(--text);
+      font-size:14px; font-family:'Inter', sans-serif;
+      transition:border-color .2s, box-shadow .2s;
+    }
+    .form-group input:focus {
+      outline:none; border-color:var(--gold);
+      box-shadow:0 0 0 3px rgba(197,160,89,0.1);
+    }
+    .btn {
+      background:linear-gradient(135deg, var(--gold), var(--gold-dim));
+      color:#040404; border:0; width:100%; padding:14px; border-radius:14px;
+      font-weight:800; font-size:15px; font-family:'Inter', sans-serif;
+      cursor:pointer; transition:all .25s;
+      box-shadow:0 8px 20px rgba(197,160,89,0.25);
+    }
+    .btn:hover { transform:translateY(-1px); box-shadow:0 12px 24px rgba(197,160,89,0.35); }
+    .btn:disabled { opacity:.6; cursor:not-allowed; transform:none; box-shadow:none; }
+
+    .divider { display:flex; align-items:center; gap:12px; margin:24px 0; font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; }
+    .divider::before, .divider::after { content:''; flex:1; height:1px; background:var(--border); }
+
+    .cadastro-link {
+      text-align:center; color:var(--gold); font-size:13px; font-weight:700;
+      letter-spacing:0.5px; margin-top:16px;
+    }
+    .cadastro-link:hover { color:var(--gold-light); text-decoration:underline; }
+
+    .aviso {
+      background:rgba(244,162,97,0.1); border:1px solid rgba(244,162,97,0.3);
+      color:#f4a261; padding:12px 16px; border-radius:12px;
+      font-size:12px; margin-bottom:20px; display:none;
+      text-align:center;
+    }
+    .aviso.show { display:block; }
+
+    .abrir-cardapio {
+      display:block; text-align:center; margin-top:24px;
+      color:var(--muted); font-size:12px; font-weight:600;
+    }
+    .abrir-cardapio:hover { color:var(--gold); text-decoration:underline; }
+
+    footer { text-align:center; padding:30px 15px; color:#55524a; font-size:11px; letter-spacing:0.5px; }
+
+    @media (max-width:480px){
+      .login-card { padding:32px 22px; border-radius:24px; }
+      .login-wrap { padding:16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="logo">PETRY<span>3D</span></div>
+        <div class="login-sub">Painel de controle do cardápio digital</div>
+      </div>
+
+      <div class="aviso" id="aviso-erro"></div>
+
+      <form id="form-login">
+        <div class="form-group">
+          <label>Usuário</label>
+          <input type="text" id="input-usuario" placeholder="Digite o usuário" autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label>Senha</label>
+          <input type="password" id="input-senha" placeholder="Digite a senha" autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn" id="btn-entrar">Entrar no painel</button>
+      </form>
+
+      <div class="divider">ou</div>
+
+      <a href="#" class="cadastro-link" id="link-cadastro">Primeiro acesso? Cadastrar usuário e senha</a>
+
+      <a href="index.html" class="abrir-cardapio">→ Abrir cardápio para clientes</a>
+    </div>
+  </div>
+
+  <footer>
+    PETRY 3D Admin © 2026 · Acesso restrito ao restaurante
+  </footer>
+
+  <script>
+    const CHAVE_LOGIN = "petry3d_login";
+    const aviso = document.getElementById("aviso-erro");
+    const form = document.getElementById("form-login");
+    const inputUsuario = document.getElementById("input-usuario");
+    const inputSenha = document.getElementById("input-senha");
+    const btnEntrar = document.getElementById("btn-entrar");
+    const linkCadastro = document.getElementById("link-cadastro");
+
+    function mostrarErro(texto){
+      aviso.textContent = texto;
+      aviso.classList.add("show");
+      setTimeout(()=>aviso.classList.remove("show"), 3500);
+    }
+
+    function getCredenciais(){
+      try{
+        const s = localStorage.getItem(CHAVE_LOGIN);
+        if(s){ const d = JSON.parse(s); if(d.usuario && d.senha) return d; }
+      }catch(e){}
+      return null;
+    }
+
+    function cadastrarPrimeiroAcesso(){
+      const usuario = prompt("Crie um usuário para o admin:", "admin");
+      if(usuario === null || usuario.trim()==="") return;
+      const senha = prompt("Crie uma senha para o admin:", "admin123");
+      if(senha === null || senha.trim()==="") return;
+      localStorage.setItem(CHAVE_LOGIN, JSON.stringify({ usuario: usuario.trim(), senha: senha.trim() }));
+      mostrarErro("Credenciais cadastradas. Faça login agora.");
+      inputUsuario.value = usuario.trim();
+      inputSenha.focus();
+    }
+
+    // Se não há credenciais ainda, oferta cadastro automaticamente
+    if(!getCredenciais()){
+      linkCadastro.textContent = "Definir usuário e senha (primeiro acesso)";
+    }
+
+    linkCadastro.addEventListener("click",(e)=>{
+      e.preventDefault();
+      cadastrarPrimeiroAcesso();
+    });
+
+    form.addEventListener("submit",(e)=>{
+      e.preventDefault();
+      const cred = getCredenciais();
+      if(!cred){
+        mostrarErro("Nenhuma credencial cadastrada. Use 'Definir usuário e senha'.");
+        return;
+      }
+      btnEntrar.disabled = true;
+      btnEntrar.textContent = "Validando...";
+      setTimeout(()=>{
+        if(inputUsuario.value.trim() === cred.usuario && inputSenha.value === cred.senha){
+          localStorage.setItem("petry3d_login_sessao", "1");
+          location.href = "admin.html";
+        } else {
+          mostrarErro("Usuário ou senha incorretos.");
+          btnEntrar.disabled = false;
+          btnEntrar.textContent = "Entrar no painel";
+          inputSenha.value = "";
+          inputSenha.focus();
+        }
+      }, 600);
+    });
+  </script>
+</body>
+</html>

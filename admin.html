@@ -337,7 +337,7 @@
         <a href="#" data-sec="backup"><span class="icone">💾</span>Backup</a>
       </nav>
       <div class="aside-bottom">
-        <button class="btn-sair" onclick="abrirCardapio()">→ Abrir cardápio</button>
+        <button class="btn-sair" onclick="fazerLogout()">→ Sair do painel</button>
       </div>
     </aside>
 
@@ -611,6 +611,20 @@
   </footer>
 
   <script>
+    /* ============ AUTENTICAÇÃO DO ADMIN ============ */
+    (function(){
+      const sessao = localStorage.getItem("petry3d_login_sessao");
+      if(sessao !== "1"){
+        location.href = "admin-login.html";
+        return;
+      }
+    })();
+
+    function fazerLogout(){
+      localStorage.removeItem("petry3d_login_sessao");
+      location.href = "admin-login.html";
+    }
+
     /* ============ ESTADO ============ */
     const CHAVE = "petry3d_admin";
     const CHAVE_PEDIDOS = "petry3d_pedidos";
