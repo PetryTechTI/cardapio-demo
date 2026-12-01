@@ -1260,6 +1260,84 @@
       transition:all .25s; box-shadow:var(--glow);
     }
     .btn-ok:hover { transform:translateY(-2px); box-shadow:0 0 35px rgba(197,160,89,0.55); }
+
+    /* ============ AVALIAÇÃO POR ESTRELAS ============ */
+    .estrelas {
+      display:inline-flex; gap:6px; align-items:center; margin-top:6px;
+    }
+    .estrelas .estrela {
+      font-size:16px; color:#333333; cursor:pointer; transition:color .2s, transform .1s;
+      line-height:1;
+    }
+    .estrelas .estrela.ativo { color:var(--gold); text-shadow:0 0 8px rgba(197,160,89,0.6); }
+    .estrelas .estrela:hover { transform:scale(1.15); color:var(--gold); }
+    .estrelas-pequena .estrela { font-size:14px; }
+
+    .media-avaliacao {
+      display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--muted);
+      font-weight:600; margin-top:4px;
+    }
+    .media-avaliacao .numero { color:var(--text); font-weight:800; }
+    .media-avaliacao .contagem { opacity:0.7; font-size:11px; }
+
+    /* Modal de avaliação após pedido */
+    #avaliacao-overlay {
+      display:none; position:fixed; inset:0; z-index:1000;
+      background:rgba(5,5,5,0.85); backdrop-filter:blur(8px);
+      align-items:center; justify-content:center;
+    }
+    .avaliacao-card {
+      background:var(--surface); border:1px solid var(--glass-border);
+      border-radius:24px; padding:32px 28px; text-align:center;
+      max-width:420px; width:90vw; box-shadow:var(--shadow);
+      animation:confirmaUp 0.4s ease;
+    }
+    .avaliacao-card h2 {
+      font-family:'Playfair Display', serif; font-size:22px; color:var(--text);
+      margin-bottom:8px;
+    }
+    .avaliacao-card p {
+      color:var(--muted); font-size:13px; margin-bottom:24px; line-height:1.5;
+    }
+    .avaliacao-lista {
+      display:flex; flex-direction:column; gap:16px; margin-bottom:24px;
+      max-height:300px; overflow-y:auto;
+    }
+    .avaliacao-item {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:14px 18px; background:rgba(255,255,255,0.02);
+      border:1px solid var(--border); border-radius:16px;
+      text-align:left;
+    }
+    .avaliacao-item-nome {
+      font-weight:700; color:var(--text); font-size:14px;
+    }
+    .avaliacao-item-qtd {
+      color:var(--muted); font-size:12px; margin-left:8px;
+    }
+    .avaliacao-estrelas {
+      display:inline-flex; gap:8px;
+    }
+    .avaliacao-estrelas .estrela {
+      font-size:24px; color:#444444; cursor:pointer; transition:color .2s, transform .1s;
+      line-height:1;
+    }
+    .avaliacao-estrelas .estrela.ativo { color:var(--gold); text-shadow:0 0 10px rgba(197,160,89,0.7); }
+    .avaliacao-estrelas .estrela.selecionando { color:var(--gold-dim); transform:scale(1.1); }
+    .btn-avaliar {
+      width:100%; background:linear-gradient(135deg, var(--gold), var(--gold-dim));
+      color:#040404; border:0; padding:14px; border-radius:16px;
+      font-weight:800; font-size:15px; font-family:'Inter', sans-serif;
+      transition:all .25s; box-shadow:var(--glow); margin-top:8px;
+    }
+    .btn-avaliar:hover { transform:translateY(-2px); box-shadow:0 0 35px rgba(197,160,89,0.55); }
+    .btn-avaliar:disabled { opacity:.6; cursor:not-allowed; transform:none; box-shadow:none; }
+    .btn-pular-avaliacao {
+      margin-top:10px; background:none; border:none; color:var(--muted);
+      font-size:12px; font-weight:600; cursor:pointer; text-decoration:underline;
+      padding:6px 12px; border-radius:8px;
+    }
+    .btn-pular-avaliacao:hover { color:var(--gold); background:rgba(197,160,89,0.1); }
     @keyframes confirmaUp {
       from { opacity:0; transform:translateY(20px); }
       to { opacity:1; transform:translateY(0); }
@@ -1722,6 +1800,18 @@
     </div>
   </div>
 
+  <!-- Modal de avaliação por estrelas -->
+  <div id="avaliacao-overlay" onclick="fecharAvaliacao()"></div>
+  <div class="avaliacao-card" id="avaliacao-card">
+    <div class="avaliacao-header">
+      <h2 id="avaliacao-titulo">Como foi o seu pedido?</h2>
+      <p id="avaliacao-sub">Avalie cada prato de 1 a 5 estrelas. Sua opinião ajuda a melhorar o cardápio.</p>
+    </div>
+    <div class="avaliacao-lista" id="avaliacao-lista"></div>
+    <button class="btn-avaliar" id="btn-avaliar" type="button" disabled>Enviar avaliações</button>
+    <button class="btn-pular-avaliacao" id="btn-pular-avaliacao" type="button">Pular avaliação</button>
+  </div>
+
   <!-- Carrinho lateral -->
   <div id="carrinho-overlay" onclick="fecharCarrinho()"></div>
   <div id="carrinho-lateral">
@@ -1913,8 +2003,10 @@
     const CHAVE_CARRINHO = "petry3d_carrinho";
     const CHAVE_PEDIDOS = "petry3d_pedidos";
     const CHAVE_FAVORITOS = "petry3d_favoritos";
+    const CHAVE_AVALIACOES = "petry3d_avaliacoes";
     let PEDIDOS = [];
     let FAVORITOS = new Set();
+    let AVALIACOES = {}; // { pratoId: [nota1, nota2, ...] }
 
     /* ============ CONFIGURAÇÕES ============ */
     const CHAVE_CONFIG = "petry3d_config";
@@ -2266,6 +2358,7 @@
           <div class="prato-meta">${tagHtml}</div>
           <div class="prato-nome">${nomeDestacado}</div>
           <div class="prato-preco">${p.preco}</div>
+          ${estrelasHtml(p.id,"estrelas-pequena")}
           ${p.dimensao?`<div class="prato-dimensao">${p.dimensao}</div>`:""}
           <div class="acoes-prato">
             ${p.has3d && !modo2d?`<button class="btn-3d" type="button">Ver em 3D</button>`:`<button class="btn-3d" type="button" disabled>${modo2d?'Modo 2D':'Sem 3D'}</button>`}
@@ -2631,6 +2724,7 @@
     document.getElementById("btn-ok-confirmacao").addEventListener("click",()=>{
       document.getElementById("confirmacao-overlay").style.display="none";
       fecharCarrinho();
+      if(carrinho.length>0) mostrarModalAvaliacao(carrinho);
     });
     btnAddCarrinho.addEventListener("click",()=>{ if(!pratoSelecionado) return; const qtd=parseInt(modalQtd.value,10)||1; adicionarAoCarrinho(pratoSelecionado,qtd); });
     document.getElementById("btn-limpar-carrinho").addEventListener("click",()=>{
@@ -2660,9 +2754,11 @@
     });
     btnOkPix.addEventListener("click",()=>{
       fecharPix(); fecharCarrinho();
+      const confOverlay=document.getElementById("confirmacao-overlay");
+      if(confOverlay){ confOverlay.style.display="flex"; }
       const pedido = PEDIDOS[0];
       if(pedido && pedido.comprovante) mostrarToast("Pagamento recebido com comprovante. Confira no app bancário.");
-      else mostrarToast("Ótimo! Confira o pagamento no seu app bancário.");
+      else mostrarToast("Pedido confirmado! Avalie os pratos abaixo.");
     });
     btnFecharPix.addEventListener("click",fecharPix);
     pixPanel.addEventListener("click",(e)=>e.stopPropagation());
@@ -2781,6 +2877,104 @@
       if(PEDIDOS.length>50) PEDIDOS.length=50;
       salvarHistorico();
     }
+
+    /* ============ AVALIAÇÃO DE PRATOS (ESTRELAS) ============ */
+    function carregarAvaliacoes(){
+      try{
+        const salvo = localStorage.getItem(CHAVE_AVALIACOES);
+        if(salvo){ const d = JSON.parse(salvo); if(typeof d==="object") AVALIACOES = d; }
+      }catch(e){ AVALIACOES = {}; }
+    }
+    function salvarAvaliacoes(){
+      try{ localStorage.setItem(CHAVE_AVALIACOES, JSON.stringify(AVALIACOES)); }catch(e){}
+    }
+    function mediaEstrelas(pratoId){
+      const notas = AVALIACOES[pratoId];
+      if(!notas || notas.length===0) return null;
+      const soma = notas.reduce((a,b)=>a+b,0);
+      return soma / notas.length;
+    }
+    function estrelasHtml(pratoId, classe="estrelas"){
+      const media = mediaEstrelas(pratoId);
+      let html = `<div class="${classe}" data-prato="${pratoId}" title="Avaliação média">`;
+      for(let i=1;i<=5;i++){
+        const ativo = media !== null && i <= Math.round(media);
+        html += `<span class="estrela${ativo?' ativo':''}" aria-label="${i} estrela">${ativo?'★':'☆'}</span>`;
+      }
+      if(media!==null){
+        html += `</div><div class="media-avaliacao"><span class="numero">${media.toFixed(1)}</span><span class="contagem">(${AVALIACOES[pratoId].length} avaliações)</span></div>`;
+      } else {
+        html += `</div>`;
+      }
+      return html;
+    }
+    function avaliarPrato(pratoId, nota){
+      if(!AVALIACOES[pratoId]) AVALIACOES[pratoId] = [];
+      AVALIACOES[pratoId].push(nota);
+      salvarAvaliacoes();
+    }
+    function mostrarModalAvaliacao(itens){
+      if(!itens || itens.length===0) return;
+      const lista = document.getElementById("avaliacao-lista");
+      const btnEnviar = document.getElementById("btn-avaliar");
+      const btnPular = document.getElementById("btn-pular-avaliacao");
+      const overlay = document.getElementById("avaliacao-overlay");
+      const card = document.getElementById("avaliacao-card");
+      if(!lista||!btnEnviar||!btnPular||!overlay||!card) return;
+      let avaliacoesPendentes = {};
+      itens.forEach(i=>{ avaliacoesPendentes[i.id] = null; });
+      lista.innerHTML = itens.map(i=>`
+        <div class="avaliacao-item" data-item-id="${i.id}">
+          <div class="avaliacao-item-info">
+            <span class="avaliacao-item-nome">${i.nome}</span>
+            <span class="avaliacao-item-qtd">x${i.qtd}</span>
+          </div>
+          <div class="avaliacao-estrelas" data-prato-id="${i.id}">
+            ${[1,2,3,4,5].map(n=>`<span class="estrela" data-valor="${n}" onclick="selecionarEstrela('${i.id}',${n})">★</span>`).join("")}
+          </div>
+        </div>
+      `).join("");
+      btnEnviar.disabled = true;
+      window.avaliacoesPendentes = avaliacoesPendentes;
+      overlay.classList.add("shown");
+      overlay.style.display = "flex";
+      card.classList.add("shown");
+      document.body.style.overflow = "hidden";
+    }
+    window.selecionarEstrela = function(pratoId, nota){
+      const pendentes = window.avaliacoesPendentes || {};
+      pendentes[pratoId] = nota;
+      window.avaliacoesPendentes = pendentes;
+      // Atualiza visual das estrelas
+      const estrelas = document.querySelectorAll(`.avaliacao-estrelas[data-prato-id="${pratoId}"] .estrela`);
+      estrelas.forEach(el=>{
+        const v = parseInt(el.getAttribute("data-valor"),10);
+        el.classList.toggle("ativo", v <= nota);
+        el.classList.toggle("selecionando", v === nota);
+      });
+      // Habilita botão se todos forem avaliados
+      const todosAvaliados = Object.values(pendentes).every(n=>n!==null);
+      document.getElementById("btn-avaliar").disabled = !todosAvaliados;
+    };
+    function fecharAvaliacao(){
+      const overlay = document.getElementById("avaliacao-overlay");
+      const card = document.getElementById("avaliacao-card");
+      if(overlay){ overlay.classList.remove("shown"); overlay.style.display="none"; }
+      if(card){ card.classList.remove("shown"); }
+      document.body.style.overflow = "";
+      window.avaliacoesPendentes = {};
+    }
+    document.getElementById("btn-avaliar").addEventListener("click",()=>{
+      const pendentes = window.avaliacoesPendentes || {};
+      Object.entries(pendentes).forEach(([pratoId,nota])=>{
+        if(nota!==null) avaliarPrato(pratoId, nota);
+      });
+      fecharAvaliacao();
+      mostrarToast("Obrigado pela sua avaliação!");
+    });
+    document.getElementById("btn-pular-avaliacao").addEventListener("click",()=>{
+      fecharAvaliacao();
+    });
     function renderHistorico(){
       if(!historicoLista) return;
       historicoLista.innerHTML="";
@@ -3015,6 +3209,7 @@
     carregarDadosAdmin();
     carregarCarrinho();
     carregarFavoritos();
+    carregarAvaliacoes();
     sincronizarMesaHeader();
     aplicarConfiguracao();
     carregarConfig();
