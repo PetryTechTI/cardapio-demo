@@ -1,9 +1,5 @@
-const CACHE_NAME = "cardapio-petry-v5";
+const CACHE_NAME = "cardapio-petry-v6";
 const ASSETS = [
-  "./",
-  "./index.html",
-  "./admin.html",
-  "./admin-login.html",
   "./manifest.json",
   "./prato.glb"
 ];
@@ -28,6 +24,26 @@ self.addEventListener("activate", (e) => {
 });
 
 self.addEventListener("fetch", (e) => {
+  const url = new URL(e.request.url);
+
+  // Documentos HTML (index.html, admin.html, admin-login.html): sempre rede primeiro.
+  // Isso evita que o SW sirva versões antigas em cache causando tela preta ou botões sem função.
+  if (e.request.destination === "document") {
+    e.respondWith(
+      fetch(e.request).then((resp) => {
+        // Clona e armazena na cache para uso offline futuro, mas serve a rede imediatamente
+        const respClone = resp.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(e.request, respClone));
+        return resp;
+      }).catch(() => {
+        // Falha na rede: tenta servir do cache como fallback
+        return caches.match(e.request);
+      })
+    );
+    return;
+  }
+
+  // Outros assets (CSS, JS, imagens, fontes): cache-first com rede como fallback
   e.respondWith(
     caches.match(e.request).then((resp) => {
       if (resp) return resp;
@@ -38,8 +54,6 @@ self.addEventListener("fetch", (e) => {
         });
       });
     }).catch(() => {
-      // fallback offline: só para documentos, serve o próprio arquivo se estiver em cache,
-      // senão devolve uma resposta vazia para não misturar index.html com admin.html
       if (e.request.destination === "document") {
         return caches.match(e.request).then((cached) => cached || new Response("", { status: 200, statusText: "offline" }));
       }
