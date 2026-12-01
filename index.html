@@ -1560,39 +1560,40 @@
     /* ============ RESPONSIVO ============ */
     @media (max-width:640px) {
       header {
-        flex-direction:column; align-items:center; gap:8px;
-        padding:10px 5% 12px; border-bottom:none;
+        flex-wrap:wrap; align-items:center; gap:6px;
+        padding:8px 5% 10px; border-bottom:none;
+        min-height:auto;
       }
-      .logo { font-size:19px; letter-spacing:4px; order:1; }
-      .logo::after { width:5px; height:5px; }
-      .contato-topo {
-        order:2; width:auto; justify-content:center; gap:6px;
-        font-size:10px; padding:0; margin-bottom:4px;
+      .logo { font-size:17px; letter-spacing:3px; margin-bottom:4px; }
+      .logo::after { width:4px; height:4px; }
+      .contato-topo { display:none; order:1; }
+      .mesa {
+        font-size:9px; padding:4px 10px; gap:5px;
+        margin-bottom:3px; order:2;
       }
-      .contato-topo a {
-        font-size:10px; padding:5px 10px; gap:5px;
+      .mesa-icon { font-size:11px; }
+      .busca {
+        width:100%; order:3; margin:3px 0 4px;
       }
-      .contato-topo a::before { font-size:12px; }
-      .mesa { order:3; font-size:10px; padding:5px 12px; gap:6px; margin:4px 0 0; }
-      .mesa-icon { font-size:12px; }
-      .busca { order:4; max-width:none; width:100%; margin:6px 0 2px; }
-      .busca input { width:100%; padding:8px 14px; font-size:12px; }
+      .busca input {
+        width:100%; padding:7px 12px; font-size:12px;
+      }
       .carrinho-header {
-        order:5; width:auto; padding:6px 12px; font-size:11px; gap:6px;
-        margin-top:4px;
+        width:auto; padding:5px 10px; font-size:10px; gap:5px;
+        order:4; margin-bottom:3px;
       }
       .carrinho-label { display:none; }
-      .carrinho-icone { font-size:14px; }
+      .carrinho-icone { font-size:13px; }
       .carrinho-contador { font-size:9px; padding:1px 6px; min-width:auto; }
       .btn-historico {
-        order:6; width:auto; padding:7px 10px; font-size:10px; gap:5px;
-        margin-top:4px;
+        width:auto; padding:5px 9px; font-size:10px; gap:4px;
+        order:5; margin-bottom:3px;
       }
       .historico-label { display:none; }
-      .historico-icone { font-size:14px; }
+      .historico-icone { font-size:13px; }
       .btn-config {
-        order:7; width:40px; height:40px; font-size:18px;
-        margin-top:4px;
+        width:36px; height:36px; font-size:17px;
+        order:6; margin-bottom:3px;
       }
       .categorias { padding:14px 5%; }
       .pratos-grid { grid-template-columns:1fr; }
