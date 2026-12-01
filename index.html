@@ -150,6 +150,8 @@
       box-shadow:0 2px 24px rgba(0,0,0,0.5);
     }
     header.scrolled { background:linear-gradient(180deg, rgba(5,5,5,0.92), rgba(5,5,5,0.7)); box-shadow:0 4px 30px rgba(0,0,0,0.55); border-bottom-color:rgba(197,160,89,0.35); }
+    header.header-oculto { transform:translateY(-100%); }
+    header { transition:transform .35s ease, all .45s ease; }
     .logo {
       font-family:'Playfair Display', serif;
       font-size:25px; font-weight:800;
@@ -3342,6 +3344,12 @@
           header.classList.add("header-compacto","scrolled");
         } else {
           header.classList.remove("header-compacto","scrolled");
+        }
+        // Esconde header ao rolar para baixo, mostra ao rolar para cima
+        if(scrolled > ultimoScroll && scrolled > 100){
+          header.classList.add("header-oculto");
+        } else {
+          header.classList.remove("header-oculto");
         }
       }
       ultimoScroll=scrolled;
