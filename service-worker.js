@@ -1,16 +1,28 @@
-const CACHE_NAME = "cardapio-petry-v2";
+const CACHE_NAME = "cardapio-petry-v3";
 const ASSETS = [
   "./",
   "./index.html",
   "./admin.html",
   "./manifest.json",
-  "./prato.glb",
-  "./server.py"
+  "./prato.glb"
 ];
 
+// Força o novo SW a ativar imediatamente e tomar controle das páginas
 self.addEventListener("install", (e) => {
   e.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener("activate", (e) => {
+  e.waitUntil(
+    Promise.all([
+      caches.keys().then((keys) =>
+        Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      ),
+      self.clients.claim()
+    ])
   );
 });
 
@@ -25,18 +37,11 @@ self.addEventListener("fetch", (e) => {
         });
       });
     }).catch(() => {
-      // fallback offline para páginas
+      // fallback offline: só para documentos, serve o próprio arquivo se estiver em cache,
+      // senão devolve uma resposta vazia para não misturar index.html com admin.html
       if (e.request.destination === "document") {
-        return caches.match("./index.html");
+        return caches.match(e.request).then((cached) => cached || new Response("", { status: 200, statusText: "offline" }));
       }
     })
-  );
-});
-
-self.addEventListener("activate", (e) => {
-  e.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
   );
 });
