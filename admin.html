@@ -7,6 +7,9 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
+  <meta http-equiv="X-Frame-Options" content="DENY">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self';">
   <title>Painel Admin | Petry 3D</title>
   <link rel="manifest" href="manifest.json">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -19,10 +22,13 @@
         regs.forEach((r)=>r.unregister());
       });
     }
-    // Proteção de sessão: se não estiver logado, redireciona ANTES de renderizar anything.
+    // Proteção de sessão: se não estiver logado (ou a sessão expirou), redireciona ANTES de renderizar anything.
     (function(){
       const sessao = localStorage.getItem("petry3d_login_sessao");
-      if(sessao !== "1"){
+      const expira = localStorage.getItem("petry3d_login_expira");
+      if(sessao !== "1" || !expira || Date.now() > parseInt(expira,10)){
+        localStorage.removeItem("petry3d_login_sessao");
+        localStorage.removeItem("petry3d_login_expira");
         location.replace("admin-login.html");
       }
     })();
@@ -300,6 +306,11 @@
   .mesas-resumo { }
   .mesas-chip { display:flex; align-items:center; gap:8px; padding:9px 14px; background:var(--surface-2); border:1px solid var(--border); border-radius:12px; font-size:12px; color:var(--text); }
   .mesas-chip span:last-child { font-weight:800; color:var(--gold); }
+  .chip-cupon.ativo { background:rgba(74,222,128,0.15); color:var(--success); border:1px solid rgba(74,222,128,0.3); }
+  .chip-cupon.inativo { background:rgba(138,138,130,0.15); color:var(--muted); border:1px solid rgba(138,138,130,0.3); }
+  .chip-cupon.expirado { background:rgba(255,107,107,0.15); color:var(--error); border:1px solid rgba(255,107,107,0.3); }
+  .btn-icon { background:transparent; border:none; color:var(--text); cursor:pointer; font-size:16px; padding:4px; line-height:1; }
+  .btn-icon:hover { color:var(--gold); }
   .mesa-card { display:flex; flex-direction:column; gap:10px; padding:18px 18px 16px; border:1px solid var(--border); border-radius:16px; background:var(--surface); transition:all .3s; }
   .mesa-card:hover { border-color:var(--gold); transform:translateY(-2px); box-shadow:var(--shadow); }
   .mesa-card.mesa-ocupada { border-left:4px solid var(--gold); }
@@ -397,6 +408,7 @@
         <a href="#" data-sec="cardapio"><span class="icone">🍽️</span>Cardápio</a>
         <a href="#" data-sec="pedidos"><span class="icone">🧾</span>Pedidos</a>
         <a href="#" data-sec="mesas"><span class="icone">🪑</span>Mesas</a>
+        <a href="#" data-sec="cupons"><span class="icone">🏷️</span>Cupons</a>
         <a href="#" data-sec="dados"><span class="icone">🏢</span>Dados</a>
         <a href="#" data-sec="qr"><span class="icone">📱</span>QR Code</a>
         <a href="#" data-sec="backup"><span class="icone">💾</span>Backup</a>
@@ -594,6 +606,52 @@
         <p style="color:var(--muted); font-size:12px; margin-top:12px;">As mesas são marcadas automaticamente quando um cliente fecha um pedido pelo cardápio.</p>
       </section>
 
+      <!-- Cupons de desconto -->
+      <section id="sec-cupons" class="section">
+        <div class="page-head">
+          <div class="page-title">Cupons de Desconto</div>
+          <div class="page-sub">Crie cupons com validade para aplicar no carrinho do cliente</div>
+        </div>
+        <div class="row" style="margin-bottom:24px;">
+          <div class="form-group" style="min-width:170px;">
+            <label>Código</label>
+            <input type="text" id="cupom-codigo" placeholder="Ex: PRIMEIRA10" maxlength="20">
+          </div>
+          <div class="form-group" style="min-width:150px;">
+            <label>Tipo</label>
+            <select id="cupom-tipo" style="width:100%; padding:11px 14px; border-radius:12px; border:1px solid var(--border); background:#000; color:var(--text); font-size:13px;">
+              <option value="percentual">Percentual (%)</option>
+              <option value="fixo">Valor fixo (R$)</option>
+            </select>
+          </div>
+          <div class="form-group" style="min-width:150px;">
+            <label>Valor</label>
+            <input type="number" id="cupom-valor" placeholder="Ex: 10" min="0" step="0.01">
+          </div>
+          <div class="form-group" style="min-width:170px;">
+            <label>Validade (data)</label>
+            <input type="date" id="cupom-valido-ate">
+          </div>
+          <button class="btn" onclick="adicionarCupom()" style="margin-top:24px;">Adicionar cupom</button>
+        </div>
+        <div class="tabela-wrap" style="margin-top:10px;">
+          <table style="width:100%; border-collapse:collapse;">
+            <thead>
+              <tr style="border-bottom:1px solid var(--border);">
+                <th style="text-align:left; font-size:11px; color:var(--muted); padding:10px; text-transform:uppercase;">Código</th>
+                <th style="text-align:left; font-size:11px; color:var(--muted); padding:10px; text-transform:uppercase;">Tipo</th>
+                <th style="text-align:left; font-size:11px; color:var(--muted); padding:10px; text-transform:uppercase;">Valor</th>
+                <th style="text-align:left; font-size:11px; color:var(--muted); padding:10px; text-transform:uppercase;">Validade</th>
+                <th style="text-align:center; font-size:11px; color:var(--muted); padding:10px; text-transform:uppercase;">Status</th>
+                <th style="text-align:right; font-size:11px; color:var(--muted); padding:10px; text-transform:uppercase;">Ação</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-cupons"></tbody>
+          </table>
+          <p id="vazio-cupons" style="color:var(--muted); font-size:12px; text-align:center; padding:30px; display:none;">Nenhum cupom cadastrado.</p>
+        </div>
+      </section>
+
       <!-- Dados do Restaurante -->
       <section id="sec-dados" class="section">
         <div class="page-head">
@@ -756,6 +814,7 @@
   <script>
     function fazerLogout(){
       localStorage.removeItem("petry3d_login_sessao");
+      localStorage.removeItem("petry3d_login_expira");
       location.href = "admin-login.html";
     }
 
@@ -763,7 +822,19 @@
     const CHAVE = "petry3d_admin";
     const CHAVE_PEDIDOS = "petry3d_pedidos";
     const CHAVE_MESAS = "petry3d_mesas";
+    const CHAVE_CUPOMS = "petry3d_cupons";
     const FUSO_SP = "America/Sao_Paulo";
+
+    /* ============ SANITIZAÇÃO (previne XSS) ============ */
+    function escapeHtml(texto){
+      if(texto == null) return "";
+      const div = document.createElement("div");
+      div.textContent = String(texto);
+      return div.innerHTML;
+    }
+    function ehDataUrlImagem(valor){
+      return typeof valor === "string" && /^data:image\/(png|jpe?g|gif|webp|svg\+xml);base64,/[A-Za-z0-9+/=\s]*$/.test(valor);
+    }
 
     const PADRAO = {
       nome: "Petry", endereco: "Cabo Frio · Rua da Abobrinha, 7",
@@ -784,18 +855,24 @@
     let pratosAdmin = [];
     let pedidos = [];
     let mesas = [];
+    let cupons = [];
     let secaoAtual = "visao";
 
     function carregarDados(){
       const salvo = localStorage.getItem(CHAVE);
-      if(salvo){ try{ return JSON.parse(salvo); }catch(e){ return PADRAO; } }
+      if(salvo){
+        try{
+          const d = JSON.parse(salvo);
+          if(d && typeof d === "object" && d.nome) return d;
+        }catch(e){ console.warn("Falha ao ler dados do restaurante:", e); }
+      }
       return PADRAO;
     }
     function salvarDadosLocal(dados){ localStorage.setItem(CHAVE, JSON.stringify(dados)); }
 
     function carregarPratos(){
       const d = carregarDados();
-      pratosAdmin = d.pratos || PADRAO.pratos;
+      pratosAdmin = Array.isArray(d.pratos) ? d.pratos : PADRAO.pratos;
     }
 
     function carregarPedidos(){
@@ -818,6 +895,17 @@
     }
     function salvarMesas(){
       try{ localStorage.setItem(CHAVE_MESAS, JSON.stringify(mesas)); }catch(e){}
+    }
+
+    function carregarCupons(){
+      try{
+        const salvo = localStorage.getItem(CHAVE_CUPOMS);
+        if(salvo){ cupons = JSON.parse(salvo); if(!Array.isArray(cupons)) cupons = []; }
+        else cupons = [];
+      }catch(e){ cupons = []; }
+    }
+    function salvarCupons(){
+      try{ localStorage.setItem(CHAVE_CUPOMS, JSON.stringify(cupons)); }catch(e){}
     }
 
     /* ============ HORÁRIO (corrigido: Brasília) ============ */
@@ -849,12 +937,13 @@
       const ativo = document.querySelector(`nav a[data-sec="${sec}"]`);
       if(ativo) ativo.classList.add("ativa");
       document.getElementById("pagina-titulo").textContent =
-        {"visao":"Visão Geral","cardapio":"Cardápio","pedidos":"Pedidos","mesas":"Mesas","dados":"Dados","qr":"QR Code","backup":"Backup","relatorios":"Relatórios"}[sec]||sec;
+        {"visao":"Visão Geral","cardapio":"Cardápio","pedidos":"Pedidos","mesas":"Mesas","cupons":"Cupons","dados":"Dados","qr":"QR Code","backup":"Backup","relatorios":"Relatórios"}[sec]||sec;
 
       if(sec==="visao") renderVisao();
       if(sec==="cardapio") renderTabelaPratos();
       if(sec==="pedidos") renderPedidos();
       if(sec==="mesas") renderMesas();
+      if(sec==="cupons") renderCupons();
       if(sec==="dados") preencherFormulario();
       if(sec==="qr") atualizarLink();
       if(sec==="relatorios") renderRelatorios();
@@ -899,13 +988,13 @@
       if(recentes.length===0){ tbody.innerHTML=""; vazio.style.display="block"; return; }
       vazio.style.display="none";
       tbody.innerHTML = recentes.map(p=>{
-        const itens = (p.itens||[]).map(i=>i.nome+" x"+i.qtd).join(" · ");
+        const itens = (p.itens||[]).map(i=>escapeHtml(i.nome)+" x"+escapeHtml(i.qtd)).join(" · ");
         const status = p.status||"recebido";
         const sm = { recebido:"chip-recebido", preparando:"chip-preparando", pronto:"chip-pronto", entregue:"chip-entregue", pendente:"chip-pendente", concluido:"chip-entregue" }[status]||"chip-recebido";
         const label = { recebido:"Recebido", preparando:"Preparando", pronto:"Pronto", entregue:"Entregue", pendente:"Pendente", concluido:"Entregue" }[status]||"Recebido";
         return `<tr>
           <td>${formatarHoraBrasilia(p.data)}</td>
-          <td>${p.mesa||"—"}</td>
+          <td>${escapeHtml(p.mesa||"—")}</td>
           <td style="font-size:12px; color:var(--muted);">${itens||"—"}</td>
           <td>${formatarPreco(p.total||0)}</td>
           <td><span class="label-chip ${sm}" style="cursor:default;">${label}</span></td>
@@ -925,15 +1014,15 @@
           <td>
             <div style="display:flex; align-items:center; gap:10px;">
               <div style="width:36px; height:36px; background:#000; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:20px; color:var(--muted); flex-shrink:0;">🍽️</div>
-              <div>${p.nome}</div>
+              <div>${escapeHtml(p.nome)}</div>
             </div>
           </td>
-          <td>${catLabel(p.cat)}</td>
-          <td>${p.preco}</td>
-          <td>${p.dimensao||"—"}</td>
-          <td><span class="arquivo-nome" style="font-size:11px;">${p.glb||"—"}</span></td>
+          <td>${escapeHtml(catLabel(p.cat))}</td>
+          <td>${escapeHtml(p.preco)}</td>
+          <td>${escapeHtml(p.dimensao||"—")}</td>
+          <td><span class="arquivo-nome" style="font-size:11px;">${escapeHtml(p.glb||"—")}</span></td>
           <td><span class="label-chip ${p.has3d?'chip-sim':'chip-nao'}">${p.has3d?'Sim':'Não'}</span></td>
-          <td><span class="tag-chip ${p.tag?'chip-'+p.tag:'chip-nenhum'}">${tagLabel(p.tag)}</span></td>
+          <td><span class="tag-chip ${String(p.tag||"").replace(/[^a-z0-9-]/gi,"-")}">${escapeHtml(tagLabel(p.tag))}</span></td>
           <td>
             <span class="label-chip ${p.disponivel!==false?'chip-sim':'chip-nao'}" onclick="toggleDisponivel(${p.id})" title="Alternar disponível/indisponível" style="cursor:pointer;">
               ${p.disponivel!==false?'Sim':'Não'}
@@ -998,7 +1087,7 @@
     function toggleDisponivel(id){
       const p = pratosAdmin.find(x=>x.id===id);
       if(!p) return;
-      p.disponivel = p.disponivel!==false;
+      p.disponivel = p.disponivel !== true; // undefined/false → true; true → false (verdadeiro toggle)
       renderTabelaPratos();
       mostrarToast(p.disponivel?"Prato disponível":"Prato indisponível (não aparece no cardápio)");
     }
@@ -1017,7 +1106,7 @@
       if(lista.length===0){ tbody.innerHTML=""; vazio.style.display="block"; return; }
       vazio.style.display="none";
       tbody.innerHTML = lista.map(p=>{
-        const itens = (p.itens||[]).map(i=>i.nome+" x"+i.qtd).join(" · ");
+        const itens = (p.itens||[]).map(i=>escapeHtml(i.nome)+" x"+escapeHtml(i.qtd)).join(" · ");
         const status = p.status||"recebido";
         const statusMap = {
           recebido:{label:"Recebido",chip:"chip-recebido"},
@@ -1028,17 +1117,20 @@
           concluido:{label:"Entregue",chip:"chip-entregue"}
         };
         const sm = statusMap[status]||statusMap.recebido;
-        const obs = p.obs?`<span title="${p.obs}">${p.obs}</span>`:"—";
+        const obs = p.obs?`<span title="${escapeHtml(p.obs)}">${escapeHtml(p.obs)}</span>`:"—";
+        const comp = p.comprovante && ehDataUrlImagem(p.comprovante.dataUrl)
+          ? `<img src="${escapeHtml(p.comprovante.dataUrl)}" class="comprovante-thumb" alt="Comprovante" onclick="abrirComprovante(${p.id})" title="Ver comprovante"><span style="color:var(--gold);font-weight:700;font-size:11px;display:block;margin-top:4px;">Enviado</span>`
+          : `<span class="comprovante-vazio">—</span>`;
         return `<tr>
           <td style="font-family:'monospace';">${formatarHoraBrasilia(p.data)}</td>
-          <td>${p.mesa||"—"}</td>
+          <td>${escapeHtml(p.mesa||"—")}</td>
           <td style="font-size:12px; color:var(--muted);">${itens||"—"}</td>
           <td>${formatarPreco(p.subtotal||0)}</td>
           <td>${p.desconto?`- ${formatarPreco(p.desconto)}`:"—"}</td>
           <td style="font-weight:700; color:var(--text);">${formatarPreco(p.total||0)}</td>
           <td style="font-size:12px; color:var(--muted);">${obs}</td>
           <td><span class="label-chip ${sm.chip}" style="cursor:default;" onclick="toggleStatusPedido(${p.id})">${sm.label}</span></td>
-          <td class="comprovante-cell">${p.comprovante?`<img src="${p.comprovante.dataUrl}" class="comprovante-thumb" alt="Comprovante" onclick="abrirComprovante(${p.id})" title="Ver comprovante"><span style="color:var(--gold);font-weight:700;font-size:11px;display:block;margin-top:4px;">Enviado</span>`:`<span class="comprovante-vazio">—</span>`}</td>
+          <td class="comprovante-cell">${comp}</td>
           <td>
             <a href="#" class="acao" style="color:var(--error);" onclick="excluirPedido(${p.id})">Excluir</a>
           </td>
@@ -1106,7 +1198,7 @@
       tbodyPratos.innerHTML = Object.entries(porPrato)
         .sort((a,b)=>b[1].qtd - a[1].qtd)
         .slice(0,10)
-        .map(([nome,v])=>`<tr><td>${nome}</td><td>${v.qtd}</td><td>${formatarPreco(v.receita)}</td></tr>`).join("");
+        .map(([nome,v])=>`<tr><td>${escapeHtml(nome)}</td><td>${v.qtd}</td><td>${formatarPreco(v.receita)}</td></tr>`).join("");
 
       // Vazio
       const vazio = document.getElementById("vazio-relatorios");
@@ -1203,7 +1295,7 @@
       const p = pedidos.find(x=>x.id===id);
       if(!p || !p.comprovante){ mostrarToast("Comprovante não encontrado."); return; }
       document.getElementById("comprovante-img").src = p.comprovante.dataUrl;
-      document.getElementById("comprovante-meta").innerHTML = `<b>${p.comprovante.nome||"comprovante"}</b><br>Enviado em ${new Date(p.comprovante.data||p.data).toLocaleString("pt-BR")}`;
+      document.getElementById("comprovante-meta").innerHTML = `<b>${escapeHtml(p.comprovante.nome||"comprovante")}</b><br>Enviado em ${escapeHtml(new Date(p.comprovante.data||p.data).toLocaleString("pt-BR"))}`;
       document.getElementById("modal-comprovante").classList.add("ativo");
     }
 
@@ -1234,7 +1326,7 @@
       </div>${mesas.map(m=>`
         <div class="mesa-card ${m.ativa?'mesa-ocupada':'mesa-livre'}">
           <div class="mesa-header">
-            <div class="mesa-nome">Mesa ${m.numero}</div>
+            <div class="mesa-nome">Mesa ${escapeHtml(m.numero)}</div>
             <span class="mesa-status">${m.ativa?'Ocupada':'Livre'}</span>
           </div>
           <div class="mesa-corpo">
@@ -1265,6 +1357,66 @@
       renderMesas();
       renderVisao();
       mostrarToast(m.ativa?"Mesa ocupada":"Mesa liberada");
+    }
+
+    /* ============ CUPOM ============ */
+    function renderCupons(){
+      carregarCupons();
+      const tbody = document.getElementById("tbody-cupons");
+      const vazio = document.getElementById("vazio-cupons");
+      if(!tbody) return;
+      const hoje=new Date().toISOString().split("T")[0];
+      if(cupons.length===0){ tbody.innerHTML=""; vazio.style.display="block"; return; }
+      vazio.style.display="none";
+      tbody.innerHTML = cupons.map(c=>{
+        const expirado = c.validoAte && hoje > c.validoAte;
+        const status = !c.ativo ? "Inativo" : (expirado?"Expirado":"Ativo");
+        const statusClass = !c.ativo?"inativo":(expirado?"expirado":"ativo");
+        return `<tr style="border-bottom:1px solid var(--border);">
+          <td style="padding:12px 10px; font-size:13px; color:var(--text); font-weight:700;">${escapeHtml(c.codigo)}</td>
+          <td style="padding:12px 10px; font-size:13px; color:var(--text);">${c.tipo==="percentual"?escapeHtml(c.valor)+"%":("R$ "+escapeHtml(c.valor.toFixed(2).replace(".",",")))}</td>
+          <td style="padding:12px 10px; font-size:13px; color:var(--text);">${c.tipo==="percentual"?"% desconto":"R$ desconto"}</td>
+          <td style="padding:12px 10px; font-size:13px; color:var(--text);">${escapeHtml(c.validoAte||"—")}</td>
+          <td style="padding:12px 10px;">
+            <span class="chip-cupon ${statusClass}" style="font-size:11px; padding:4px 10px; border-radius:10px; text-transform:uppercase; font-weight:700;">${status}</span>
+          </td>
+          <td style="padding:12px 10px; text-align:right;">
+            <button class="btn-icon" onclick="toggleCupom(${c.id})" title="${c.ativo?'Desativar':'Ativar'}" style="color:${c.ativo?'var(--error)':'var(--success)'};">${c.ativo?'⏸':'▶'}</button>
+            <button class="btn-icon" onclick="removerCupom(${c.id})" title="Excluir" style="color:var(--muted); margin-left:6px;">🗑</button>
+          </td>
+        </tr>`;
+      }).join("");
+    }
+    function adicionarCupom(){
+      const codigo=document.getElementById("cupom-codigo").value.trim().toUpperCase();
+      const tipo=document.getElementById("cupom-tipo").value;
+      const valor=parseFloat(document.getElementById("cupom-valor").value);
+      const validoAte=document.getElementById("cupom-valido-ate").value;
+      if(!codigo){ mostrarToast("Informe o código"); return; }
+      if(!valor||valor<=0){ mostrarToast("Informe um valor válido"); return; }
+      if(cupons.find(c=>c.codigo===codigo)){ mostrarToast("Este código já existe"); return; }
+      cupons.push({ id:Date.now(), codigo, tipo, valor, validoAte:validoAte||null, ativo:true });
+      salvarCupons();
+      document.getElementById("cupom-codigo").value="";
+      document.getElementById("cupom-valor").value="";
+      document.getElementById("cupom-valido-ate").value="";
+      renderCupons();
+      mostrarToast("Cupom "+codigo+" criado");
+    }
+    function toggleCupom(id){
+      const c=cupons.find(x=>x.id===id);
+      if(!c) return;
+      c.ativo=!c.ativo;
+      salvarCupons();
+      renderCupons();
+      mostrarToast(c.ativo?"Cupom ativado":"Cupom desativado");
+    }
+    function removerCupom(id){
+      if(!confirm("Excluir este cupom?")) return;
+      cupons=cupons.filter(x=>x.id!==id);
+      salvarCupons();
+      renderCupons();
+      mostrarToast("Cupom excluído");
     }
 
     /* ============ SALVAR DADOS ============ */
@@ -1301,10 +1453,12 @@
       localStorage.removeItem(CHAVE);
       localStorage.removeItem(CHAVE_PEDIDOS);
       localStorage.removeItem(CHAVE_MESAS);
+      localStorage.removeItem(CHAVE_CUPOMS);
+      localStorage.removeItem("petry3d_login_sessao");
       location.reload();
     }
     function exportarBackup(){
-      const dados = { ...carregarDados(), pedidos, mesas };
+      const dados = { ...carregarDados(), pedidos, mesas, cupons };
       const blob = new Blob([JSON.stringify(dados, null, 2)], {type: "application/json"});
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -1321,14 +1475,31 @@
       reader.onload = (e)=>{
         try{
           const dados = JSON.parse(e.target.result);
-          if(!dados.pratos || !dados.nome){ throw new Error("Arquivo inválido"); }
+          if(!dados || typeof dados !== "object"){ throw new Error("Arquivo inválido"); }
+          if(!dados.nome || !Array.isArray(dados.pratos)){ throw new Error("Arquivo inválido: campos obrigatórios ausentes"); }
+          // Sanitiza pratos antes de aceitar
+          dados.pratos = dados.pratos.filter(p=>p && p.id && p.nome).map(p=>({
+            id: Number(p.id),
+            nome: String(p.nome).slice(0,100),
+            preco: String(p.preco||"").slice(0,30),
+            cat: String(p.cat||"destaques").slice(0,30),
+            tag: String(p.tag||"").slice(0,30),
+            descricao: String(p.descricao||"").slice(0,500),
+            dimensao: String(p.dimensao||"").slice(0,30),
+            glb: String(p.glb||"").slice(0,100),
+            imagem: String(p.imagem||"").slice(0,200),
+            has3d: !!p.has3d,
+            disponivel: p.disponivel !== false
+          }));
           salvarDadosLocal(dados);
           carregarPratos();
-          if(dados.pedidos){ pedidos = dados.pedidos; salvarPedidos(); }
-          if(dados.mesas){ mesas = dados.mesas; salvarMesas(); }
+          if(Array.isArray(dados.pedidos)){ pedidos = dados.pedidos.filter(p=>p && p.id); salvarPedidos(); }
+          if(Array.isArray(dados.mesas)){ mesas = dados.mesas.filter(m=>m && m.id && m.numero); salvarMesas(); }
+          if(Array.isArray(dados.cupons)){ cupons = dados.cupons.filter(c=>c && c.id && c.codigo); salvarCupons(); }
           renderTabelaPratos();
           renderPedidos();
           renderMesas();
+          renderCupons();
           renderVisao();
           preencherFormulario();
           mostrarToast("Backup importado com sucesso");
@@ -1354,7 +1525,9 @@
     }
     function copiarLink(){
       const link = linkTexto ? linkTexto.textContent : "";
-      navigator.clipboard.writeText(link).then(()=>mostrarToast("Link copiado"));
+      navigator.clipboard.writeText(link).then(()=>mostrarToast("Link copiado")).catch(()=>{
+        mostrarToast("Não foi possível copiar o link automaticamente.");
+      });
     }
     function baixarQR(){
       const canvas = qrEl.querySelector("canvas");
@@ -1384,7 +1557,11 @@
       alert("Demo: substitua manualmente o arquivo prato.glb na pasta do cardápio por este arquivo.");
     }
 
-    function formatarPreco(n){ return "R$ "+Number(n||0).toFixed(2).replace(".",","); }
+    function formatarPreco(n){
+      const v = Number(n);
+      if(!isFinite(v)||isNaN(v)) return "R$ 0,00";
+      return "R$ "+v.toFixed(2).replace(".",",");
+    }
 
     function mostrarToast(texto){
       let t = document.getElementById("toast-admin");
@@ -1421,6 +1598,7 @@
     carregarPratos();
     carregarPedidos();
     carregarMesas();
+    carregarCupons();
     preencherFormulario();
     renderVisao();
 

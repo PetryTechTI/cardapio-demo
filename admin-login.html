@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#050505">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Login Admin | Petry 3D</title>
   <link rel="manifest" href="manifest.json">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -149,6 +150,9 @@
 
   <script>
     const CHAVE_LOGIN = "petry3d_login";
+    const CHAVE_FALHAS = "petry3d_login_falhas";
+    const MAX_FALHAS = 5;
+    const BLOQUEIO_MINUTOS = 15;
     const aviso = document.getElementById("aviso-erro");
     const form = document.getElementById("form-login");
     const inputUsuario = document.getElementById("input-usuario");
@@ -156,18 +160,68 @@
     const btnEntrar = document.getElementById("btn-entrar");
     const linkCadastro = document.getElementById("link-cadastro");
 
+    async function sha256(texto){
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texto));
+      return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
+    }
+
     function mostrarErro(texto){
       aviso.textContent = texto;
       aviso.classList.add("show");
       setTimeout(()=>aviso.classList.remove("show"), 3500);
     }
 
+    function bloqueadoAte(){
+      try{
+        const f = JSON.parse(localStorage.getItem(CHAVE_FALHAS)||"{}");
+        const agora = Date.now();
+        if(f.bloqueadoAte && agora < f.bloqueadoAte) return f.bloqueadoAte;
+        if(f.bloqueadoAte && agora >= f.bloqueadoAte) localStorage.removeItem(CHAVE_FALHAS);
+      }catch(e){}
+      return 0;
+    }
+
+    function registrarFalha(){
+      try{
+        const agora = Date.now();
+        let f = {};
+        try{ f = JSON.parse(localStorage.getItem(CHAVE_FALHAS)||"{}"); }catch(e){}
+        if(f.bloqueadoAte && agora > f.bloqueadoAte) f = {};
+        f.count = (f.count||0) + 1;
+        f.ultimo = agora;
+        if(f.count >= MAX_FALHAS){
+          f.bloqueadoAte = agora + BLOQUEIO_MINUTOS*60*1000;
+          f.count = 0;
+        }
+        localStorage.setItem(CHAVE_FALHAS, JSON.stringify(f));
+      }catch(e){}
+    }
+
+    function limparFalhas(){
+      try{ localStorage.removeItem(CHAVE_FALHAS); }catch(e){}
+    }
+
     function getCredenciais(){
       try{
         const s = localStorage.getItem(CHAVE_LOGIN);
-        if(s){ const d = JSON.parse(s); if(d.usuario && d.senha) return d; }
+        if(s){ const d = JSON.parse(s); if(d.usuario && (d.senhaHash || d.senha)) return d; }
       }catch(e){}
       return null;
+    }
+
+    async function senhaCorreta(textoSenha, cred){
+      if(cred.senhaHash){
+        return (await sha256(textoSenha)) === cred.senhaHash;
+      }
+      // Legado: senha em texto plano -> compara e migra para hash
+      if(cred.senha && textoSenha === cred.senha){
+        try{
+          const hash = await sha256(textoSenha);
+          localStorage.setItem(CHAVE_LOGIN, JSON.stringify({usuario: cred.usuario, senhaHash: hash}));
+        }catch(e){}
+        return true;
+      }
+      return false;
     }
 
     function cadastrarPrimeiroAcesso(){
@@ -175,10 +229,15 @@
       if(usuario === null || usuario.trim()==="") return;
       const senha = prompt("Crie uma senha para o admin:", "admin123");
       if(senha === null || senha.trim()==="") return;
-      localStorage.setItem(CHAVE_LOGIN, JSON.stringify({ usuario: usuario.trim(), senha: senha.trim() }));
-      mostrarErro("Credenciais cadastradas. Faça login agora.");
-      inputUsuario.value = usuario.trim();
-      inputSenha.focus();
+      (async()=>{
+        try{
+          const hash = await sha256(senha.trim());
+          localStorage.setItem(CHAVE_LOGIN, JSON.stringify({usuario: usuario.trim(), senhaHash: hash}));
+          mostrarErro("Credenciais cadastradas. Faça login agora.");
+          inputUsuario.value = usuario.trim();
+          inputSenha.focus();
+        }catch(e){ mostrarErro("Erro ao cadastrar credenciais."); }
+      })();
     }
 
     // Se não há credenciais ainda, oferta cadastro automaticamente
@@ -191,8 +250,14 @@
       cadastrarPrimeiroAcesso();
     });
 
-    form.addEventListener("submit",(e)=>{
+    form.addEventListener("submit",async(e)=>{
       e.preventDefault();
+      const ate = bloqueadoAte();
+      if(ate){
+        const restante = Math.ceil((ate - Date.now())/60000);
+        mostrarErro(`Muitas tentativas. Tente novamente em ${restante} minuto(s).`);
+        return;
+      }
       const cred = getCredenciais();
       if(!cred){
         mostrarErro("Nenhuma credencial cadastrada. Use 'Definir usuário e senha'.");
@@ -200,16 +265,26 @@
       }
       btnEntrar.disabled = true;
       btnEntrar.textContent = "Validando...";
-      setTimeout(()=>{
-        if(inputUsuario.value.trim() === cred.usuario && inputSenha.value === cred.senha){
-          localStorage.setItem("petry3d_login_sessao", "1");
-          location.href = "admin.html";
-        } else {
-          mostrarErro("Usuário ou senha incorretos.");
+      setTimeout(async()=>{
+        try{
+          const ok = await senhaCorreta(inputSenha.value, cred);
+          if(ok){
+            limparFalhas();
+            localStorage.setItem("petry3d_login_sessao", "1");
+            localStorage.setItem("petry3d_login_expira", (Date.now() + 8*60*60*1000).toString()); // 8 horas
+            location.href = "admin.html";
+          } else {
+            registrarFalha();
+            mostrarErro("Usuário ou senha incorretos.");
+            btnEntrar.disabled = false;
+            btnEntrar.textContent = "Entrar no painel";
+            inputSenha.value = "";
+            inputSenha.focus();
+          }
+        }catch(err){
+          mostrarErro("Erro na validação.");
           btnEntrar.disabled = false;
           btnEntrar.textContent = "Entrar no painel";
-          inputSenha.value = "";
-          inputSenha.focus();
         }
       }, 600);
     });
