@@ -279,26 +279,37 @@
     }
     /* ============ FILTRO BAR ============ */
     .filtro-bar {
-      display:flex; gap:8px; overflow-x:auto;
-      padding:14px 6% 0; background:var(--bg);
+      display:flex; gap:10px; overflow-x:auto;
+      padding:16px 6% 0; background:var(--bg);
       border-bottom:1px solid var(--glass-border);
       scrollbar-width:none;
-      align-items:center;
+      align-items:flex-start;
     }
     .filtro-bar::-webkit-scrollbar { display:none; }
 
+    /* Grupo de filtros */
+    .filtro-grupo {
+      display:flex; flex-direction:column; gap:6px;
+    }
+    .filtro-grupo-label {
+      font-size:10px; font-weight:800; color:var(--muted);
+      text-transform:uppercase; letter-spacing:0.8px;
+      margin-left:2px; opacity:0.7;
+    }
+
     .filtro-sep {
-      width:1px; height:24px; background:var(--border);
-      margin:0 4px; opacity:0.4;
+      width:1px; height:28px; background:var(--border);
+      margin:0 6px; opacity:0.3;
+      align-self:center;
     }
 
     /* Chip base (aplica a .cat e .filtro) */
     .filtro-bar .cat,
     .filtro-bar .filtro {
-      font-size:12px; padding:8px 14px; border-radius:20px;
+      font-size:12.5px; padding:8px 14px; border-radius:20px;
       border:1px solid var(--border); background:transparent;
       color:var(--muted); cursor:pointer; white-space:nowrap;
-      font-family:'Inter', sans-serif; font-weight:500;
+      font-family:'Inter', sans-serif; font-weight:600;
       transition:all .25s;
       display:inline-flex; align-items:center; gap:6px;
     }
@@ -314,6 +325,12 @@
       transform:translateY(-1px);
     }
     .cat-icon { font-size:14px; }
+
+    /* Destaque do "Todos" quando ativo */
+    .filtro-bar .cat[data-cat="todos"].ativo {
+      background:linear-gradient(135deg, var(--gold), var(--gold-dim));
+      box-shadow:0 6px 16px rgba(197,160,89,0.4);
+    }
 
     /* ============ HERO ============ */
     .hero {
@@ -940,11 +957,15 @@
       padding:32px;
     }
     #proposta-panel {
+      display:none;
+      position:fixed; top:50%; left:50%; transform:translate(-50%,-50%);
       background:var(--surface); border:1px solid var(--glass-border);
       border-radius:26px; padding:40px 32px; max-width:480px; width:94vw;
       max-height:90vh; overflow-y:auto; box-shadow:var(--shadow);
       text-align:center; animation:modalUp .5s cubic-bezier(.2,0,0,1);
+      z-index:921;
     }
+    #proposta-panel.shown { display:block !important; }
     #proposta-panel h2 {
       font-family:'Playfair Display', serif; font-size:24px; color:var(--gold);
       margin-bottom:6px; letter-spacing:0.5px; display:flex; align-items:center; justify-content:center; gap:10px;
@@ -1186,8 +1207,8 @@
       transition:all .25s; box-shadow:var(--glow); margin-top:10px;
     }
     .btn-config-fechar:hover { transform:translateY(-2px); box-shadow:0 0 35px rgba(197,160,89,0.55); }
-    #config-overlay.shown, #config-panel.shown { display:block; }
     #config-panel { display:none; }
+    #config-overlay.shown, #config-panel.shown { display:block !important; }
 
     /* Modo 2D - esconder placeholders 3D e modelo */
     body.modo-2d .placeholder-3d { display:none !important; }
@@ -1294,21 +1315,30 @@
   </header>
 
   <div class="filtro-bar">
-    <button class="cat ativo" data-cat="todos"><span class="cat-icon">🍽️</span>Todos</button>
-    <button class="cat" data-cat="destaques"><span class="cat-icon">⭐</span>Destaques</button>
-    <button class="cat" data-cat="pratos"><span class="cat-icon">🍖</span>Pratos</button>
-    <button class="cat" data-cat="lanches"><span class="cat-icon">🍔</span>Lanches</button>
-    <button class="cat" data-cat="pizzas"><span class="cat-icon">🍕</span>Pizzas</button>
-    <button class="cat" data-cat="sobremesas"><span class="cat-icon">🍮</span>Sobremesas</button>
-    <button class="cat" data-cat="bebidas"><span class="cat-icon">🥤</span>Bebidas</button>
+    <div class="filtro-grupo">
+      <span class="filtro-grupo-label">Categorias</span>
+      <button class="cat ativo" data-cat="todos"><span class="cat-icon">🍽️</span>Todos</button>
+      <button class="cat" data-cat="destaques"><span class="cat-icon">⭐</span>Destaques</button>
+      <button class="cat" data-cat="pratos"><span class="cat-icon">🍖</span>Pratos</button>
+      <button class="cat" data-cat="lanches"><span class="cat-icon">🍔</span>Lanches</button>
+      <button class="cat" data-cat="pizzas"><span class="cat-icon">🍕</span>Pizzas</button>
+      <button class="cat" data-cat="sobremesas"><span class="cat-icon">🍮</span>Sobremesas</button>
+      <button class="cat" data-cat="bebidas"><span class="cat-icon">🥤</span>Bebidas</button>
+    </div>
     <div class="filtro-sep"></div>
-    <button class="filtro" data-preco="maximo-30">Até R$ 30</button>
-    <button class="filtro" data-preco="30-60">R$ 30–60</button>
-    <button class="filtro" data-preco="acima-60">Acima de R$ 60</button>
+    <div class="filtro-grupo">
+      <span class="filtro-grupo-label">Preço</span>
+      <button class="filtro" data-preco="maximo-30">Até R$ 30</button>
+      <button class="filtro" data-preco="30-60">R$ 30–60</button>
+      <button class="filtro" data-preco="acima-60">Acima de R$ 60</button>
+    </div>
     <div class="filtro-sep"></div>
-    <button class="filtro" data-ordenacao="padrao">Padrão</button>
-    <button class="filtro" data-ordenacao="barato">Mais barato</button>
-    <button class="filtro" data-ordenacao="caro">Mais caro</button>
+    <div class="filtro-grupo">
+      <span class="filtro-grupo-label">Ordenar</span>
+      <button class="filtro" data-ordenacao="padrao">Padrão</button>
+      <button class="filtro" data-ordenacao="barato">Mais barato</button>
+      <button class="filtro" data-ordenacao="caro">Mais caro</button>
+    </div>
   </div>
 
   <section class="hero">
@@ -1501,7 +1531,7 @@
       Cabo Frio · Rua da Abobrinha, 7 · Aberto 24h / 7 dias<br>
       Chave Pix cadastrada no painel admin.
     </div>
-    <button id="btn-fechar-proposta">Concordo e continuar</button>
+    <button id="btn-fechar-proposta" onclick="fecharProposta()">Concordo e continuar</button>
   </div>
 
   <!-- Modal Configurações -->

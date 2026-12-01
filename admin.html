@@ -252,6 +252,31 @@
     .vazio { text-align:center; color:var(--muted); padding:40px 16px; }
     .vazio p { font-size:14px; margin-bottom:6px; }
 
+    /* Aviso de Service Worker antigo */
+    #sw-aviso {
+      position:fixed; top:16px; left:50%; transform:translateX(-50%);
+      z-index:1000; max-width:480px; width:92vw;
+    }
+    .sw-aviso-conteudo {
+      display:flex; align-items:center; gap:12px;
+      background:rgba(244,162,97,0.15); border:1px solid rgba(244,162,97,0.4);
+      border-radius:14px; padding:14px 18px; color:#f4a261;
+      box-shadow:0 10px 30px rgba(0,0,0,0.5); animation:slideDown .4s ease;
+    }
+    .sw-aviso-icone { font-size:20px; flex-shrink:0; }
+    .sw-aviso-titulo { font-weight:800; font-size:13px; color:#f4a261; margin-bottom:2px; }
+    .sw-aviso-texto { font-size:12px; color:rgba(244,162,97,0.9); line-height:1.4; }
+    .sw-aviso-btn {
+      margin-left:auto; background:var(--gold); color:#040404; border:0;
+      padding:8px 16px; border-radius:10px; font-weight:800; font-size:12px;
+      cursor:pointer; transition:all .2s; flex-shrink:0;
+    }
+    .sw-aviso-btn:hover { background:#e8dcc8; transform:translateY(-1px); }
+    @keyframes slideDown {
+      from { opacity:0; transform:translateX(-50%) translateY(-10px); }
+      to { opacity:1; transform:translateX(-50%) translateY(0); }
+    }
+
     footer { text-align:center; padding:35px 15px; color:#55524a; font-size:11px; border-top:1px solid var(--glass-border); margin-top:30px; letter-spacing:0.5px; }
 
     @media (max-width:900px) {
@@ -300,6 +325,18 @@
     <main>
       <div id="toast-admin"></div>
       <div class="alert" id="alert">Alterações salvas com sucesso.</div>
+
+      <!-- Aviso de Service Worker antigo -->
+      <div id="sw-aviso" style="display:none;">
+        <div class="sw-aviso-conteudo">
+          <span class="sw-aviso-icone">⚠️</span>
+          <div>
+            <div class="sw-aviso-titulo">Versão antiga detectada</div>
+            <div class="sw-aviso-texto">O painel admin pode estar exibindo dados desatualizados ou tela preta.</div>
+          </div>
+          <button class="sw-aviso-btn" onclick="limparCacheSW()">Atualizar agora</button>
+        </div>
+      </div>
 
       <!-- Visão Geral -->
       <section id="sec-visao" class="section ativa">
@@ -1021,15 +1058,36 @@
 
     // Força limpeza de Service Workers antigos (v2 servia index.html no fallback)
     // e registra o novo (v3) para o admin não ficar com tela preta.
+    function limparCacheSW(){
+      if("serviceWorker" in navigator){
+        navigator.serviceWorker.getRegistrations().then((regs)=>{
+          regs.forEach((r)=>r.unregister());
+        });
+      }
+      // Limpa caches e recarrega
+      if("caches" in window){
+        caches.keys().then((keys)=>{
+          keys.forEach((key)=>caches.delete(key));
+        });
+      }
+      sessionStorage.removeItem("petry3d_admin_retry");
+      document.getElementById("sw-aviso").style.display="none";
+      location.reload();
+    }
+
     if("serviceWorker" in navigator){
       navigator.serviceWorker.getRegistrations().then((regs)=>{
+        const antigos = regs.filter((r)=>!r.active || !r.active.scriptURL.includes("v3"));
+        if(antigos.length>0){
+          const aviso=document.getElementById("sw-aviso");
+          if(aviso) aviso.style.display="block";
+        }
         regs.forEach((r)=>r.unregister().then(()=>{
           console.log("SW antigo desregistrado:", r.scope);
         }));
       });
       navigator.serviceWorker.register("./service-worker.js?v=3", { scope: "./" }).then((reg)=>{
         console.log("SW admin registrado (v3):", reg.scope);
-        // Tenta ativar imediatamente se ainda estiver instalando/waiting
         if(reg.waiting) reg.waiting.postMessage({ type: "SKIP_WAITING" });
       }).catch((err)=>{
         console.log("Erro ao registrar SW admin:", err);
