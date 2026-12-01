@@ -1,8 +1,9 @@
-const CACHE_NAME = "cardapio-petry-v3";
+const CACHE_NAME = "cardapio-petry-v4";
 const ASSETS = [
   "./",
   "./index.html",
   "./admin.html",
+  "./admin-login.html",
   "./manifest.json",
   "./prato.glb"
 ];

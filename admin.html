@@ -12,15 +12,24 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <script>
-    // Desliga Service Workers antigos (v2) o mais cedo possível para evitar
-    // que sirvam o index.html (cliente) em vez do admin.html.
+    // Desliga Service Workers antigos (v2/v3) o mais cedo possível para evitar
+    // que sirvam conteúdos em cache incorretos (tela preta / index.html no admin).
     if("serviceWorker" in navigator){
       navigator.serviceWorker.getRegistrations().then((regs)=>{
         regs.forEach((r)=>r.unregister());
       });
     }
+    // Proteção de sessão: se não estiver logado, redireciona ANTES de renderizar anything.
+    (function(){
+      const sessao = localStorage.getItem("petry3d_login_sessao");
+      if(sessao !== "1"){
+        location.replace("admin-login.html");
+      }
+    })();
   </script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -356,6 +365,7 @@
         <a href="#" data-sec="dados"><span class="icone">🏢</span>Dados</a>
         <a href="#" data-sec="qr"><span class="icone">📱</span>QR Code</a>
         <a href="#" data-sec="backup"><span class="icone">💾</span>Backup</a>
+        <a href="#" data-sec="relatorios"><span class="icone">📊</span>Relatórios</a>
       </nav>
       <div class="aside-bottom">
         <button class="btn-sair" onclick="fazerLogout()">→ Sair do painel</button>
@@ -627,6 +637,80 @@
           <button class="btn btn-danger btn-sm" onclick="limparDados()">Limpar localStorage</button>
         </div>
       </section>
+
+      <!-- Relatórios de Vendas -->
+      <section id="sec-relatorios" class="section">
+        <div class="page-head">
+          <div class="page-title">Relatórios de Vendas</div>
+          <div class="page-sub">Faturamento, pratos mais vendidos e ticket médio</div>
+        </div>
+
+        <div class="row" style="margin-bottom:18px; display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap;">
+          <div class="form-group" style="min-width:200px;">
+            <label>Período</label>
+            <select id="filtro-periodo" onchange="renderRelatorios()" style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--border); background:#000; color:var(--text); font-size:13px;">
+              <option value="dia">Hoje</option>
+              <option value="semana">Esta semana</option>
+              <option value="mes">Este mês</option>
+              <option value="todos">Todos os períodos</option>
+            </select>
+          </div>
+          <button class="btn" onclick="exportarPDPDia()" style="margin-top:auto;">📄 Exportar PDF do Dia</button>
+        </div>
+
+        <div class="grid" style="margin-bottom:24px;">
+          <div class="card card-stat" style="border-top:4px solid var(--gold);">
+            <div class="stat-head">
+              <div class="stat-icone">💰</div>
+              <div class="stat-label">Faturamento</div>
+            </div>
+            <div class="valor" id="rel-faturamento">R$ 0,00</div>
+            <p>Total vendido no período</p>
+          </div>
+          <div class="card card-stat" style="border-top:4px solid var(--success);">
+            <div class="stat-head">
+              <div class="stat-icone">🧾</div>
+              <div class="stat-label">Pedidos</div>
+            </div>
+            <div class="valor" id="rel-total-pedidos">0</div>
+            <p>Número de pedidos no período</p>
+          </div>
+          <div class="card card-stat" style="border-top:4px solid #6366f1;">
+            <div class="stat-head">
+              <div class="stat-icone">🎯</div>
+              <div class="stat-label">Ticket Médio</div>
+            </div>
+            <div class="valor" id="rel-ticket-medio">R$ 0,00</div>
+            <p>Valor médio por pedido</p>
+          </div>
+        </div>
+
+        <div class="row" style="display:flex; gap:20px; flex-wrap:wrap;">
+          <div class="tabela-wrap" style="flex:1; min-width:300px;">
+            <h3 style="color:var(--text); margin-bottom:10px; font-size:15px;">📈 Faturamento por Dia</h3>
+            <table class="tabela">
+              <thead>
+                <tr><th>Data</th><th>Vendas</th><th>Pedidos</th></tr>
+              </thead>
+              <tbody id="tbody-faturamento-dia"></tbody>
+            </table>
+          </div>
+          <div class="tabela-wrap" style="flex:1; min-width:300px;">
+            <h3 style="color:var(--text); margin-bottom:10px; font-size:15px;">🏆 Pratos Mais Vendidos</h3>
+            <table class="tabela">
+              <thead>
+                <tr><th>Prato</th><th>Qtd.</th><th>Receita</th></tr>
+              </thead>
+              <tbody id="tbody-pratos-vendidos"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="vazio" id="vazio-relatorios" style="display:none; text-align:center; padding:40px;">
+          <div style="font-size:48px; margin-bottom:12px;">📭</div>
+          <p>Nenhuma venda registrada no período selecionado.</p>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -635,15 +719,6 @@
   </footer>
 
   <script>
-    /* ============ AUTENTICAÇÃO DO ADMIN ============ */
-    (function(){
-      const sessao = localStorage.getItem("petry3d_login_sessao");
-      if(sessao !== "1"){
-        location.href = "admin-login.html";
-        return;
-      }
-    })();
-
     function fazerLogout(){
       localStorage.removeItem("petry3d_login_sessao");
       location.href = "admin-login.html";
@@ -739,7 +814,7 @@
       const ativo = document.querySelector(`nav a[data-sec="${sec}"]`);
       if(ativo) ativo.classList.add("ativa");
       document.getElementById("pagina-titulo").textContent =
-        {"visao":"Visão Geral","cardapio":"Cardápio","pedidos":"Pedidos","mesas":"Mesas","dados":"Dados","qr":"QR Code","backup":"Backup"}[sec]||sec;
+        {"visao":"Visão Geral","cardapio":"Cardápio","pedidos":"Pedidos","mesas":"Mesas","dados":"Dados","qr":"QR Code","backup":"Backup","relatorios":"Relatórios"}[sec]||sec;
 
       if(sec==="visao") renderVisao();
       if(sec==="cardapio") renderTabelaPratos();
@@ -747,6 +822,7 @@
       if(sec==="mesas") renderMesas();
       if(sec==="dados") preencherFormulario();
       if(sec==="qr") atualizarLink();
+      if(sec==="relatorios") renderRelatorios();
     }
     function abrirCardapio(){ location.href="index.html"; }
 
@@ -933,6 +1009,132 @@
           </td>
         </tr>`;
       }).join("");
+    }
+
+    /* ============ RELATÓRIOS DE VENDAS ============ */
+    function renderRelatorios(){
+      carregarPedidos();
+      const periodo = document.getElementById("filtro-periodo")?.value||"dia";
+      const agora = new Date();
+      const fusoSP = "America/Sao_Paulo";
+
+      // Filtra pedidos por período
+      let filtrados = [...pedidos];
+      if(periodo === "dia"){
+        const hoje = agora.toLocaleDateString("pt-BR", { timeZone: fusoSP });
+        filtrados = filtrados.filter(p=>{
+          const d = new Date(p.data||0).toLocaleDateString("pt-BR", { timeZone: fusoSP });
+          return d === hoje;
+        });
+      } else if(periodo === "semana"){
+        const inicioSemana = new Date(agora);
+        inicioSemana.setDate(agora.getDate() - agora.getDay());
+        inicioSemana.setHours(0,0,0,0);
+        filtrados = filtrados.filter(p=>new Date(p.data||0) >= inicioSemana);
+      } else if(periodo === "mes"){
+        const inicioMes = new Date(agora.getFullYear(), agora.getMonth(), 1);
+        filtrados = filtrados.filter(p=>new Date(p.data||0) >= inicioMes);
+      }
+
+      // Faturamento
+      const faturamento = filtrados.reduce((s,p)=>s+(p.total||0),0);
+      const totalPedidos = filtrados.length;
+      const ticketMedio = totalPedidos>0 ? faturamento/totalPedidos : 0;
+
+      document.getElementById("rel-faturamento").textContent = formatarPreco(faturamento);
+      document.getElementById("rel-total-pedidos").textContent = totalPedidos;
+      document.getElementById("rel-ticket-medio").textContent = formatarPreco(ticketMedio);
+
+      // Faturamento por dia (agrupa por data)
+      const porDia = {};
+      filtrados.forEach(p=>{
+        const d = new Date(p.data||0).toLocaleDateString("pt-BR", { timeZone: fusoSP });
+        if(!porDia[d]) porDia[d] = { total:0, qtd:0 };
+        porDia[d].total += p.total||0;
+        porDia[d].qtd += 1;
+      });
+      const tbodyDia = document.getElementById("tbody-faturamento-dia");
+      tbodyDia.innerHTML = Object.entries(porDia)
+        .sort((a,b)=>new Date(b[0].replace(/(\d+)\/(\d+)\/(\d+)/, "$3-$2-$1")) - new Date(a[0].replace(/(\d+)\/(\d+)\/(\d+)/, "$3-$2-$1")))
+        .map(([d,v])=>`<tr><td>${d}</td><td>${formatarPreco(v.total)}</td><td>${v.qtd}</td></tr>`).join("");
+
+      // Pratos mais vendidos
+      const porPrato = {};
+      filtrados.forEach(p=>{
+        (p.itens||[]).forEach(i=>{
+          if(!porPrato[i.nome]) porPrato[i.nome] = { qtd:0, receita:0 };
+          porPrato[i.nome].qtd += i.qtd||0;
+          porPrato[i.nome].receita += (i.subtotal||0);
+        });
+      });
+      const tbodyPratos = document.getElementById("tbody-pratos-vendidos");
+      tbodyPratos.innerHTML = Object.entries(porPrato)
+        .sort((a,b)=>b[1].qtd - a[1].qtd)
+        .slice(0,10)
+        .map(([nome,v])=>`<tr><td>${nome}</td><td>${v.qtd}</td><td>${formatarPreco(v.receita)}</td></tr>`).join("");
+
+      // Vazio
+      const vazio = document.getElementById("vazio-relatorios");
+      if(filtrados.length===0){ vazio.style.display="block"; }
+      else { vazio.style.display="none"; }
+    }
+
+    function exportarPDPDia(){
+      carregarPedidos();
+      const agora = new Date();
+      const hoje = agora.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
+      const filtrados = pedidos.filter(p=>{
+        const d = new Date(p.data||0).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
+        return d === hoje;
+      });
+
+      if(filtrados.length===0){
+        mostrarToast("Nenhuma venda hoje para exportar.");
+        return;
+      }
+
+      const faturamento = filtrados.reduce((s,p)=>s+(p.total||0),0);
+      const ticketMedio = faturamento/filtrados.length;
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(20);
+      doc.setTextColor(197, 160, 89);
+      doc.text("Relatório de Vendas — " + hoje, 20, 20);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(12);
+      doc.setTextColor(100, 100, 100);
+      doc.text("Petry 3D Cardápio Digital · Gerado em " + agora.toLocaleString("pt-BR"), 20, 32);
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(14);
+      doc.setTextColor(30, 30, 30);
+      doc.text("Resumo do Dia", 20, 48);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(11);
+      doc.text("Faturamento total: " + formatarPreco(faturamento), 20, 58);
+      doc.text("Pedidos: " + filtrados.length, 20, 68);
+      doc.text("Ticket médio: " + formatarPreco(ticketMedio), 20, 78);
+
+      let y = 95;
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(12);
+      doc.text("Pedidos Detalhados", 20, y);
+      y += 8;
+      filtrados.forEach(p=>{
+        const data = new Date(p.data||0).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", hour12:false });
+        const itens = (p.itens||[]).map(i=>i.nome+" x"+i.qtd).join(", ");
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(10);
+        doc.text(`${data} · Mesa ${p.mesa||"-"} · ${formatarPreco(p.total||0)}`, 20, y);
+        doc.text("  Itens: " + itens, 20, y+6);
+        y += 16;
+        if(y > 280){ doc.addPage(); y = 30; }
+      });
+
+      doc.save("relatorio_vendas_" + hoje.replace(/\//g,"-") + ".pdf");
+      mostrarToast("PDF do dia exportado com sucesso.");
     }
 
     function toggleStatusPedido(id){
@@ -1217,7 +1419,7 @@
           console.log("SW antigo desregistrado:", r.scope);
         }));
       });
-      navigator.serviceWorker.register("./service-worker.js?v=3", { scope: "./" }).then((reg)=>{
+      navigator.serviceWorker.register("./service-worker.js?v=4", { scope: "./" }).then((reg)=>{
         console.log("SW admin registrado (v3):", reg.scope);
         if(reg.waiting) reg.waiting.postMessage({ type: "SKIP_WAITING" });
       }).catch((err)=>{
