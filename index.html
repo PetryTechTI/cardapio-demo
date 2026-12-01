@@ -279,29 +279,22 @@
     }
     /* ============ FILTRO BAR ============ */
     .filtro-bar {
-      display:flex; gap:14px; overflow-x:auto;
-      padding:16px 6% 0; background:var(--bg);
+      display:flex; gap:8px; overflow-x:auto;
+      padding:14px 6% 0; background:var(--bg);
       border-bottom:1px solid var(--glass-border);
       scrollbar-width:none;
+      align-items:center;
     }
     .filtro-bar::-webkit-scrollbar { display:none; }
 
-    .filtro-grupo {
-      display:flex; flex-direction:column; gap:8px;
-    }
-
-    .filtro-label {
-      font-size:10px; font-weight:800; color:var(--muted);
-      text-transform:uppercase; letter-spacing:0.6px;
-    }
-
-    .filtro-chips {
-      display:flex; gap:8px; flex-wrap:wrap;
+    .filtro-sep {
+      width:1px; height:24px; background:var(--border);
+      margin:0 4px; opacity:0.4;
     }
 
     /* Chip base (aplica a .cat e .filtro) */
-    .filtro-chips .cat,
-    .filtro-chips .filtro {
+    .filtro-bar .cat,
+    .filtro-bar .filtro {
       font-size:12px; padding:8px 14px; border-radius:20px;
       border:1px solid var(--border); background:transparent;
       color:var(--muted); cursor:pointer; white-space:nowrap;
@@ -309,12 +302,12 @@
       transition:all .25s;
       display:inline-flex; align-items:center; gap:6px;
     }
-    .filtro-chips .cat:hover,
-    .filtro-chips .filtro:hover {
+    .filtro-bar .cat:hover,
+    .filtro-bar .filtro:hover {
       border-color:var(--gold-dim); color:var(--gold-light);
     }
-    .filtro-chips .cat.ativo,
-    .filtro-chips .filtro.ativo {
+    .filtro-bar .cat.ativo,
+    .filtro-bar .filtro.ativo {
       background:linear-gradient(135deg, var(--gold), var(--gold-dim));
       color:#040404; border-color:var(--gold);
       box-shadow:0 6px 16px rgba(197,160,89,0.35);
@@ -1286,34 +1279,21 @@
   </header>
 
   <div class="filtro-bar">
-    <div class="filtro-grupo">
-      <span class="filtro-label">Categorias</span>
-      <div class="filtro-chips">
-        <button class="cat ativo" data-cat="todos"><span class="cat-icon">🍽️</span>Todos</button>
-        <button class="cat" data-cat="destaques"><span class="cat-icon">⭐</span>Destaques</button>
-        <button class="cat" data-cat="pratos"><span class="cat-icon">🍖</span>Pratos</button>
-        <button class="cat" data-cat="lanches"><span class="cat-icon">🍔</span>Lanches</button>
-        <button class="cat" data-cat="pizzas"><span class="cat-icon">🍕</span>Pizzas</button>
-        <button class="cat" data-cat="sobremesas"><span class="cat-icon">🍮</span>Sobremesas</button>
-        <button class="cat" data-cat="bebidas"><span class="cat-icon">🥤</span>Bebidas</button>
-      </div>
-    </div>
-    <div class="filtro-grupo">
-      <span class="filtro-label">Preço</span>
-      <div class="filtro-chips">
-        <button class="filtro" data-preco="maximo-30">Até R$ 30</button>
-        <button class="filtro" data-preco="30-60">R$ 30–60</button>
-        <button class="filtro" data-preco="acima-60">Acima de R$ 60</button>
-      </div>
-    </div>
-    <div class="filtro-grupo">
-      <span class="filtro-label">Ordenar</span>
-      <div class="filtro-chips">
-        <button class="filtro" data-ordenacao="padrao">Padrão</button>
-        <button class="filtro" data-ordenacao="barato">Mais barato</button>
-        <button class="filtro" data-ordenacao="caro">Mais caro</button>
-      </div>
-    </div>
+    <button class="cat ativo" data-cat="todos"><span class="cat-icon">🍽️</span>Todos</button>
+    <button class="cat" data-cat="destaques"><span class="cat-icon">⭐</span>Destaques</button>
+    <button class="cat" data-cat="pratos"><span class="cat-icon">🍖</span>Pratos</button>
+    <button class="cat" data-cat="lanches"><span class="cat-icon">🍔</span>Lanches</button>
+    <button class="cat" data-cat="pizzas"><span class="cat-icon">🍕</span>Pizzas</button>
+    <button class="cat" data-cat="sobremesas"><span class="cat-icon">🍮</span>Sobremesas</button>
+    <button class="cat" data-cat="bebidas"><span class="cat-icon">🥤</span>Bebidas</button>
+    <div class="filtro-sep"></div>
+    <button class="filtro" data-preco="maximo-30">Até R$ 30</button>
+    <button class="filtro" data-preco="30-60">R$ 30–60</button>
+    <button class="filtro" data-preco="acima-60">Acima de R$ 60</button>
+    <div class="filtro-sep"></div>
+    <button class="filtro" data-ordenacao="padrao">Padrão</button>
+    <button class="filtro" data-ordenacao="barato">Mais barato</button>
+    <button class="filtro" data-ordenacao="caro">Mais caro</button>
   </div>
 
   <section class="hero">
