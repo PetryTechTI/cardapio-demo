@@ -27,6 +27,8 @@
       --muted:#8a8a82;
       --border:#1f1f1f;
       --success:#4ade80;
+      --warning:#fbbf24;
+      --error:#ff6b6b;
       --shadow:0 20px 40px rgba(0,0,0,0.6);
       --radius:20px;
     }
@@ -39,19 +41,53 @@
     a { color:inherit; text-decoration:none; }
     button { font-family:inherit; cursor:pointer; border:none; background:none; }
 
-    /* ============ HEADER ============ */
+    /* ============ LAYOUT ============ */
+    .app {
+      display:grid;
+      grid-template-columns: 260px 1fr;
+      grid-template-rows: 70px 1fr;
+      min-height:100vh;
+      overflow:hidden;
+    }
+    aside {
+      position:fixed; inset-y:0; left:0; width:260px;
+      background:rgba(5,5,5,0.9); border-right:1px solid var(--glass-border);
+      z-index:150; display:flex; flex-direction:column;
+      backdrop-filter:blur(12px);
+    }
+    .aside-top { padding:20px 20px 10px; }
+    .logo {
+      font-family:'Playfair Display', serif; font-size:20px; font-weight:800;
+      letter-spacing:4px; color:var(--text); margin-bottom:26px;
+    }
+    .logo span { color:var(--gold); }
+    nav { flex:1; }
+    nav a {
+      display:flex; align-items:center; gap:12px; padding:12px 20px;
+      font-size:13.5px; font-weight:600; color:var(--muted);
+      border-radius:12px; margin:4px 12px; transition:all .2s;
+      text-decoration:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    nav a:hover { background:rgba(197,160,89,0.08); color:var(--gold); border-left:3px solid var(--gold); padding-left:17px; }
+    nav a.ativa { background:linear-gradient(135deg, rgba(197,160,89,0.15), rgba(197,160,89,0.05)); color:var(--gold); border-left:3px solid var(--gold); box-shadow:0 8px 20px rgba(197,160,89,0.12); }
+    nav a.ativa .icone { color:var(--gold); }
+    .icone { width:20px; text-align:center; font-size:16px; flex-shrink:0; }
+    .aside-bottom { padding:18px 20px; border-top:1px solid var(--glass-border); }
+    .btn-sair {
+      width:100%; display:flex; align-items:center; justify-content:center; gap:10px;
+      padding:10px; border:1px solid var(--border); border-radius:12px;
+      color:var(--muted); font-size:12.5px; font-weight:700; transition:all .2s;
+    }
+    .btn-sair:hover { border-color:var(--error); color:var(--error); }
+
     header {
-      position:sticky; top:0; z-index:200; padding:18px 6%;
+      position:sticky; top:0; z-index:200; padding:18px 32px;
       display:flex; align-items:center; justify-content:space-between;
       border-bottom:1px solid var(--glass-border);
       background:rgba(5,5,5,0.75); backdrop-filter:blur(12px);
     }
-    .logo {
-      font-family:'Playfair Display', serif; font-size:20px; font-weight:800;
-      letter-spacing:4px; color:var(--text);
-    }
-    .logo span { color:var(--gold); }
-    .header-actions { display:flex; gap:12px; align-items:center; }
+    .header-left { display:flex; align-items:center; gap:18px; }
+    .header-actions { display:flex; gap:10px; align-items:center; }
     .btn-voltar {
       font-size:13px; color:var(--gold); font-weight:700; letter-spacing:1px;
       padding:10px 18px; border:1px solid var(--gold); border-radius:30px;
@@ -60,7 +96,7 @@
     .btn-voltar:hover { background:var(--gold); color:#040404; transform:translateY(-1px); }
 
     /* ============ CONTEÚDO ============ */
-    main { max-width:1150px; margin:0 auto; padding:0 6% 80px; }
+    main { max-width:none; margin:0; padding:32px; overflow-y:auto; width:100%; }
     .page-head {
       margin-bottom:32px; display:flex; flex-direction:column; gap:8px;
     }
@@ -81,41 +117,41 @@
     @keyframes fadeIn { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:translateY(0); } }
 
     /* Cards visão geral */
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:20px; margin-bottom:34px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:16px; margin-bottom:30px; }
     .card {
       background:linear-gradient(180deg, var(--surface), var(--surface-2));
       border:1px solid var(--glass-border); border-radius:var(--radius);
-      padding:24px 22px; display:flex; flex-direction:column; gap:12px;
+      padding:22px 20px; display:flex; flex-direction:column; gap:10px;
+      transition:transform .2s;
     }
+    .card:hover { transform:translateY(-4px); border-color:rgba(197,160,89,0.25); }
     .card h3 {
-      font-family:'Playfair Display', serif; font-size:15px; font-weight:700;
-      color:var(--gold); letter-spacing:1px;
+      font-family:'Playfair Display', serif; font-size:14px; font-weight:700;
+      color:var(--gold); letter-spacing:1px; text-transform:uppercase;
     }
     .card .valor {
-      font-family:'Playfair Display', serif; font-size:18px; font-weight:800;
+      font-family:'Playfair Display', serif; font-size:24px; font-weight:800;
       color:var(--text);
     }
-    .card p { font-size:13px; color:var(--muted); line-height:1.6; }
-    .status { font-size:11px; text-transform:uppercase; letter-spacing:1px;
-      padding:4px 12px; border-radius:10px; width:fit-content;
-      background:rgba(197,160,89,0.1); color:var(--gold);
-      border:1px solid rgba(197,160,89,0.3); font-weight:700; }
+    .card p { font-size:12px; color:var(--muted); line-height:1.5; }
 
     /* Seções */
     .section {
       background:linear-gradient(180deg, var(--surface), var(--surface-2));
       border:1px solid var(--glass-border); border-radius:var(--radius);
-      padding:30px 26px; margin-bottom:30px;
+      padding:26px 24px; margin-bottom:26px;
+      display:none;
     }
+    .section.ativa { display:block; }
     .section h2 {
       font-family:'Playfair Display', serif; font-size:18px; font-weight:700;
-      margin-bottom:22px; color:var(--gold); display:flex; align-items:center; gap:10px;
+      margin-bottom:20px; color:var(--gold); display:flex; align-items:center; gap:10px;
     }
     .section h2::before { content:''; width:3px; height:22px; background:linear-gradient(180deg,var(--gold),transparent); display:inline-block; }
 
     /* Formulário */
-    .row { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:18px; margin-bottom:22px; }
-    .form-group { margin-bottom:18px; }
+    .row { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; margin-bottom:20px; }
+    .form-group { margin-bottom:16px; }
     .form-group label {
       display:block; font-size:12px; font-weight:700; color:var(--muted);
       margin-bottom:8px; letter-spacing:0.5px; text-transform:uppercase;
@@ -130,10 +166,10 @@
       outline:none; border-color:var(--gold);
       box-shadow:0 0 0 3px rgba(197,160,89,0.1);
     }
-    .form-group textarea { min-height:110px; resize:vertical; }
+    .form-group textarea { min-height:100px; resize:vertical; }
     .btn {
       background:linear-gradient(135deg, var(--gold), var(--gold-dim));
-      color:#040404; border:0; padding:13px 22px; border-radius:14px;
+      color:#040404; border:0; padding:12px 22px; border-radius:14px;
       font-weight:800; font-size:14px; font-family:'Inter', sans-serif;
       cursor:pointer; transition:all .25s; width:fit-content;
       box-shadow:0 8px 20px rgba(197,160,89,0.25);
@@ -144,28 +180,12 @@
       box-shadow:none;
     }
     .btn-outline:hover { border-color:var(--gold); color:var(--gold); transform:translateY(-1px); }
-    .btn-danger { border-color:rgba(244,162,97,0.3); color:#f4a261; }
+    .btn-danger { border-color:rgba(244,162,97,0.3); color:#f4a261; box-shadow:none; }
     .btn-danger:hover { background:rgba(244,162,97,0.1); }
+    .btn-sm { padding:8px 14px; font-size:12px; font-weight:700; }
 
-    /* Upload imagem */
-    .arquivo {
-      border:2px dashed var(--glass-border); border-radius:14px;
-      padding:26px; text-align:center; color:var(--muted);
-      cursor:pointer; transition:all .25s; position:relative;
-    }
-    .arquivo:hover { border-color:var(--gold); color:var(--gold);
-      background:rgba(197,160,89,0.04); }
-    .arquivo input[type="file"] { display:none; }
-    .preview-wrap { display:none; gap:12px; align-items:center; margin-top:12px; }
-    .preview-img { width:120px; height:120px; border-radius:12px; object-fit:cover; border:1px solid var(--border); background:#000; }
-    .btn-remover-img {
-      background:rgba(244,162,97,0.1); border:1px solid rgba(244,162,97,0.3);
-      color:#f4a261; padding:6px 12px; border-radius:8px; font-size:12px;
-      transition:all .2s;
-    }
-    .btn-remover-img:hover { background:rgba(244,162,97,0.2); }
-
-    /* Tabela pratos */
+    /* Tabelas */
+    .tabela-wrap { overflow-x:auto; }
     .tabela { width:100%; border-collapse:collapse; font-size:13px; color:var(--text); }
     .tabela th {
       text-align:left; padding:14px 12px; color:var(--muted);
@@ -183,7 +203,9 @@
     .chip-nenhum { background:rgba(128,128,128,0.12); color:var(--muted); border:1px solid rgba(128,128,128,0.25); }
     .chip-sim { background:rgba(197,160,89,0.15); color:var(--gold); border:1px solid rgba(197,160,89,0.3); }
     .chip-nao { background:rgba(128,128,128,0.15); color:var(--muted); border:1px solid rgba(128,128,128,0.3); }
-    .acao { font-size:12px; color:var(--gold); margin-right:16px; font-weight:700; }
+    .chip-pendente { background:rgba(244,162,97,0.12); color:#f4a261; border:1px solid rgba(244,162,97,0.3); }
+    .chip-concluido { background:rgba(74,222,128,0.12); color:#6ee7b7; border:1px solid rgba(110,231,183,0.3); }
+    .acao { font-size:12px; color:var(--gold); margin-right:14px; font-weight:700; }
     .acao:hover { text-decoration:underline; opacity:.9; }
 
     /* QR Code */
@@ -214,173 +236,294 @@
     .section-limpar .btn { border-color:rgba(244,162,97,0.3); color:#f4a261; box-shadow:none; }
     .section-limpar .btn:hover { background:rgba(244,162,97,0.1); }
 
-    footer { text-align:center; padding:35px 15px; color:#55524a; font-size:11px; border-top:1px solid var(--glass-border); margin-top:40px; letter-spacing:0.5px; }
+    /* Vazio */
+    .vazio { text-align:center; color:var(--muted); padding:40px 16px; }
+    .vazio p { font-size:14px; margin-bottom:6px; }
 
-    @media (max-width:640px) {
-      header { padding:14px 5%; }
-      .qr-wrap { flex-direction:column; align-items:center; }
-      #qrcode { width:200px; height:200px; }
-      .qr-info { min-width:auto; width:100%; }
+    footer { text-align:center; padding:35px 15px; color:#55524a; font-size:11px; border-top:1px solid var(--glass-border); margin-top:30px; letter-spacing:0.5px; }
+
+    @media (max-width:900px) {
+      .app { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+      aside { position:relative; inset:auto; width:100%; height:auto; border-right:none; border-bottom:1px solid var(--glass-border); flex-direction:row; padding:0; }
+      .aside-top { display:none; }
+      nav { display:flex; overflow-x:auto; padding:10px 16px; flex-shrink:0; }
+      nav a { white-space:nowrap; margin:0 6px 0 0; padding:10px 14px; }
+      .aside-bottom { border-top:none; border-top:1px solid var(--glass-border); padding:10px 16px; }
+      header { padding:14px 16px; }
+      main { padding:16px; }
+      .logo { margin-bottom:0; }
     }
   </style>
 </head>
 <body>
 
-  <header>
-    <a href="#" class="logo">PETRY<span>3D</span></a>
-    <div class="header-actions">
-      <a href="index.html" target="_blank" class="btn-voltar">→ Abrir cardápio</a>
-    </div>
-  </header>
-
-  <main>
-    <div class="page-head">
-      <div class="page-title">Painel Admin</div>
-      <div class="page-sub">Gerencie o cardápio digital 3D do Petry</div>
-    </div>
-
-    <div class="alert" id="alert">Alterações salvas com sucesso.</div>
-
-    <!-- Visão geral -->
-    <div class="grid">
-      <div class="card">
-        <h3>Restaurante</h3>
-        <p class="valor" id="admin-nome">Petry</p>
-        <p class="status ativo">Ativo</p>
+  <div class="app">
+    <aside>
+      <div class="aside-top">
+        <div class="logo">PETRY<span>3D</span></div>
       </div>
-      <div class="card">
-        <h3>Endereço</h3>
-        <p id="admin-endereco">Cabo Frio · Rua da Abobrinha, 7</p>
+      <nav>
+        <a href="#" class="ativa icone-nome" data-sec="visao"><span class="icone">📊</span>Visão Geral</a>
+        <a href="#" data-sec="cardapio"><span class="icone">🍽️</span>Cardápio</a>
+        <a href="#" data-sec="pedidos"><span class="icone">🧾</span>Pedidos</a>
+        <a href="#" data-sec="mesas"><span class="icone">🪑</span>Mesas</a>
+        <a href="#" data-sec="dados"><span class="icone">🏢</span>Dados</a>
+        <a href="#" data-sec="qr"><span class="icone">📱</span>QR Code</a>
+        <a href="#" data-sec="backup"><span class="icone">💾</span>Backup</a>
+      </nav>
+      <div class="aside-bottom">
+        <button class="btn-sair" onclick="abrirCardapio()">→ Abrir cardápio</button>
       </div>
-      <div class="card">
-        <h3>Horário</h3>
-        <p id="admin-horario">24h / 7 dias</p>
-      </div>
-      <div class="card">
-        <h3>Modelo 3D</h3>
-        <p id="admin-modelo">prato.glb</p>
-        <p style="font-size:11px; color:var(--muted);">Arquivo na pasta do cardápio</p>
-      </div>
-    </div>
+    </aside>
 
-    <!-- Dados do restaurante -->
-    <div class="section">
-      <h2>🏢 Dados do Restaurante</h2>
-      <div class="row">
-        <div class="form-group">
-          <label>Nome do restaurante</label>
-          <input type="text" id="input-nome" value="Petry">
+    <header>
+      <div class="header-left">
+        <div id="pagina-titulo">Visão Geral</div>
+      </div>
+      <div class="header-actions">
+        <a href="index.html" target="_blank" class="btn-voltar">→ Abrir cardápio</a>
+      </div>
+    </header>
+
+    <main>
+      <div id="toast-admin"></div>
+      <div class="alert" id="alert">Alterações salvas com sucesso.</div>
+
+      <!-- Visão Geral -->
+      <section id="sec-visao" class="section ativa">
+        <div class="page-head">
+          <div class="page-title">Visão Geral</div>
+          <div class="page-sub">Controle total do seu cardápio 3D — Petry, Cabo Frio RJ</div>
         </div>
-        <div class="form-group">
-          <label>Endereço</label>
-          <input type="text" id="input-endereco" value="Cabo Frio · Rua da Abobrinha, 7">
+        <div class="grid">
+          <div class="card">
+            <h3>Total em vendas</h3>
+            <div class="valor" id="card-total-vendas">R$ 0,00</div>
+            <p>Soma de todos os pedidos registrados</p>
+          </div>
+          <div class="card">
+            <h3>Pedidos</h3>
+            <div class="valor" id="card-total-pedidos">0</div>
+            <p>Pedidos concluídos pelo cardápio</p>
+          </div>
+          <div class="card">
+            <h3>Mesas ativas</h3>
+            <div class="valor" id="card-mesas-ativas">0</div>
+            <p>Mesas com pedido aberto</p>
+          </div>
+          <div class="card">
+            <h3>Pratos no cardápio</h3>
+            <div class="valor" id="card-total-pratos">0</div>
+            <p>Pratos cadastrados no admin</p>
+          </div>
         </div>
-        <div class="form-group">
-          <label>Endereço para Google Maps</label>
-          <input type="text" id="input-endereçomaps" value="Cabo Frio, Rua da Abobrinha, 7, RJ" placeholder="Ex: Cabo Frio, Rua da Abobrinha, 7, RJ">
-        </div>
-        <div class="form-group">
-          <label>Horário</label>
-          <input type="text" id="input-horario" value="24h / 7 dias">
-        </div>
-        <div class="form-group">
-          <label>Telefone (somente números, ex: 5522999999999)</label>
-          <input type="text" id="input-telefone" value="5522999999999" placeholder="5522999999999">
-        </div>
-        <div class="form-group">
-          <label>Mesa padrão (exibida no cardápio)</label>
-          <input type="text" id="input-mesa" value="Sua Mesa">
-        </div>
-        <div class="form-group">
-          <label>Chave Pix (CPF/CNPJ/e-mail/celular)</label>
-          <input type="text" id="input-pix" value="" placeholder="Ex: 123.456.789-00">
-        </div>
-      </div>
-      <button class="btn" onclick="salvarDados()">Salvar dados do restaurante</button>
-    </div>
 
-    <!-- Cardápio e pratos -->
-    <div class="section">
-      <h2>🍽️ Cardápio e Pratos 3D</h2>
-      <p style="color:var(--muted); font-size:13px; margin-bottom:18px;">Edite cada prato. Para AR, preencha o arquivo .glb. Mantenha modelos abaixo de 5 MB.</p>
-      <table class="tabela">
-        <thead>
-          <tr>
-            <th>Prato</th>
-            <th>Categoria</th>
-            <th>Preço</th>
-            <th>Dimensão</th>
-            <th>Modelo 3D</th>
-            <th>AR</th>
-            <th>Tag</th>
-            <th>Disponível</th>
-            <th>Ações</th>
-          </tr>
-        </thead>
-        <tbody id="tbody-pratos"></tbody>
-      </table>
-      <div style="margin-top:20px;">
-        <p style="color:var(--muted); font-size:12px; margin-bottom:8px;">Após editar, clique em "Salvar pratos". Os arquivos .glb devem ser colocados manualmente na pasta do cardápio.</p>
-        <button class="btn btn-outline" onclick="salvarPratos()">Salvar pratos</button>
-        <button class="btn btn-outline" onclick="location.href='index.html'" style="margin-left:10px;">Abrir cardápio</button>
-      </div>
-    </div>
-
-    <!-- Upload de imagem / modelo -->
-    <div class="section">
-      <h2>📦 Substituir Modelo 3D (.glb)</h2>
-      <div class="arquivo" onclick="document.getElementById('file-glb').click()">
-        Clique para selecionar o arquivo .glb
-        <input type="file" id="file-glb" accept=".glb,.usdz" style="display:none;">
-      </div>
-      <div id="arquivo-selecionado" style="margin-top:10px; font-size:12px; color:var(--muted);"></div>
-      <button class="btn" style="margin-top:14px;" onclick="simularUpload()">Simular envio (demo)</button>
-      <p style="color:var(--muted); font-size:12px; margin-top:10px;">Dica: substitua manualmente o prato.glb na pasta pelo novo arquivo. Depois recarregue o cardápio.</p>
-    </div>
-
-    <!-- QR Code -->
-    <div class="qr-section">
-      <h2 style="margin-bottom:16px;">📱 QR Code do Cardápio</h2>
-      <div class="qr-head">
-        <div class="qr-link">Link para colar nas mesas</div>
-      </div>
-      <div class="qr-wrap">
-        <div id="qrcode"></div>
-        <div class="qr-info">
-          <p>Gere este QR Code, imprima e cole nas mesas do restaurante. O cliente aponta a câmera e abre o cardápio 3D instantaneamente.</p>
-          <div class="link-texto" id="link-texto">https://seuusuario.github.io/cardapio-demo/</div>
-          <button class="btn-copy" onclick="copiarLink()">Copiar link</button>
-          <button class="btn-copy" onclick="baixarQR()">Baixar QR (PNG)</button>
+        <div class="section" style="margin-top:0;">
+          <h2>📈 Vendas recentes</h2>
+          <div class="tabela-wrap">
+            <table class="tabela">
+              <thead>
+                <tr>
+                  <th>Horário</th>
+                  <th>Mesa</th>
+                  <th>Itens</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-vendas-recentes"></tbody>
+            </table>
+          </div>
+          <div class="vazio" id="vazio-vendas" style="display:none;">
+            <p>Nenhuma venda registrada ainda</p>
+            <p style="font-size:12px;">Os pedidos feitos no cardápio aparecem aqui.</p>
+          </div>
         </div>
-      </div>
-    </div>
+      </section>
 
-    <!-- Limpar dados -->
-    <div class="section section-limpar">
-      <h2>🗑️ Limpar dados salvos</h2>
-      <p style="color:var(--muted); font-size:13px; margin-bottom:10px;">Remove tudo que foi salvo neste navegador (localStorage).</p>
-      <button class="btn btn-danger" onclick="limparDados()">Limpar localStorage</button>
-    </div>
+      <!-- Cardápio / Pratos -->
+      <section id="sec-cardapio" class="section">
+        <div class="page-head">
+          <div class="page-title">Cardápio e Pratos 3D</div>
+          <div class="page-sub">Edite cada prato. Para AR, preencha o arquivo .glb. Mantenha modelos abaixo de 5 MB.</div>
+        </div>
+        <table class="tabela">
+          <thead>
+            <tr>
+              <th>Prato</th>
+              <th>Categoria</th>
+              <th>Preço</th>
+              <th>Dimensão</th>
+              <th>Modelo 3D</th>
+              <th>AR</th>
+              <th>Tag</th>
+              <th>Disponível</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-pratos"></tbody>
+        </table>
+        <div style="margin-top:20px;">
+          <p style="color:var(--muted); font-size:12px; margin-bottom:8px;">Após editar, clique em "Salvar pratos". Os arquivos .glb devem ser colocados manualmente na pasta do cardápio.</p>
+          <button class="btn btn-outline" onclick="salvarPratos()">Salvar pratos</button>
+          <button class="btn btn-outline" onclick="abrirCardapio()" style="margin-left:10px;">Abrir cardápio</button>
+        </div>
+      </section>
 
-    <!-- Backup / Restaurar -->
-    <div class="section section-backup">
-      <h2>💾 Backup / Restaurar</h2>
-      <p style="color:var(--muted); font-size:13px; margin-bottom:10px;">Exporte ou importe todos os dados do cardápio (pratos, restaurante, configurações) em um arquivo JSON.</p>
-      <div style="display:flex; gap:10px; align-items:center;">
-        <button class="btn btn-outline" onclick="exportarBackup()">Exportar backup (JSON)</button>
-        <button class="btn btn-outline" onclick="document.getElementById('file-backup').click()">Importar backup</button>
-        <input type="file" id="file-backup" accept=".json" style="display:none;">
-      </div>
-      <p style="color:var(--muted); font-size:12px; margin-top:10px;">Útil para trocar de computador ou fazer backup antes de mudanças grandes.</p>
-    </div>
-  </main>
+      <!-- Pedidos -->
+      <section id="sec-pedidos" class="section">
+        <div class="page-head">
+          <div class="page-title">Pedidos e Vendas</div>
+          <div class="page-sub">Todos os pedidos feitos pelos clientes pelo cardápio 3D</div>
+        </div>
+        <div class="row" style="margin-bottom:14px;">
+          <div class="form-group" style="min-width:240px;">
+            <label>Filtrar por mesa</label>
+            <input type="text" id="filtro-mesa" placeholder="Ex: 4" oninput="renderPedidos()">
+          </div>
+          <div class="form-group" style="min-width:240px;">
+            <label>Filtrar por status</label>
+            <select id="filtro-status" onchange="renderPedidos()" style="min-width:240px;">
+              <option value="todos">Todos os status</option>
+              <option value="pendente">Pendente</option>
+              <option value="concluido">Concluído</option>
+            </select>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="limparPedidos()" style="margin-top:24px;">Limpar todos os pedidos</button>
+        </div>
+        <div class="tabela-wrap">
+          <table class="tabela">
+            <thead>
+              <tr>
+                <th>Horário</th>
+                <th>Mesa</th>
+                <th>Itens</th>
+                <th>Subtotal</th>
+                <th>Desconto</th>
+                <th>Total</th>
+                <th>Observações</th>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-pedidos"></tbody>
+          </table>
+        </div>
+        <div class="vazio" id="vazio-pedidos" style="display:none;">
+          <p>Nenhum pedido registrado ainda</p>
+          <p style="font-size:12px;">Os pedidos feitos no cardápio aparecem aqui com horário correto de Brasília.</p>
+        </div>
+      </section>
+
+      <!-- Mesas -->
+      <section id="sec-mesas" class="section">
+        <div class="page-head">
+          <div class="page-title">Controle de Mesas</div>
+          <div class="page-sub">Gerencie quais mesas estão livres ou ocupadas</div>
+        </div>
+        <div class="row">
+          <div class="form-group">
+            <label>Número da mesa</label>
+            <input type="text" id="nova-mesa" placeholder="Ex: 4">
+          </div>
+          <button class="btn" onclick="adicionarMesa()" style="margin-top:24px;">Adicionar mesa</button>
+        </div>
+        <div class="grid" id="grid-mesas" style="margin-top:20px;"></div>
+        <p style="color:var(--muted); font-size:12px; margin-top:12px;">As mesas são marcadas automaticamente quando um cliente fecha um pedido pelo cardápio.</p>
+      </section>
+
+      <!-- Dados do Restaurante -->
+      <section id="sec-dados" class="section">
+        <div class="page-head">
+          <div class="page-title">Dados do Restaurante</div>
+          <div class="page-sub">Informações que aparecem no cardápio para os clientes</div>
+        </div>
+        <div class="row">
+          <div class="form-group">
+            <label>Nome do restaurante</label>
+            <input type="text" id="input-nome" value="Petry">
+          </div>
+          <div class="form-group">
+            <label>Endereço</label>
+            <input type="text" id="input-endereco" value="Cabo Frio · Rua da Abobrinha, 7">
+          </div>
+          <div class="form-group">
+            <label>Endereço para Google Maps</label>
+            <input type="text" id="input-endereçomaps" value="Cabo Frio, Rua da Abobrinha, 7, RJ" placeholder="Ex: Cabo Frio, Rua da Abobrinha, 7, RJ">
+          </div>
+          <div class="form-group">
+            <label>Horário</label>
+            <input type="text" id="input-horario" value="24h / 7 dias">
+          </div>
+          <div class="form-group">
+            <label>Telefone (somente números)</label>
+            <input type="text" id="input-telefone" value="5522999999999" placeholder="5522999999999">
+          </div>
+          <div class="form-group">
+            <label>Mesa padrão</label>
+            <input type="text" id="input-mesa" value="Sua Mesa">
+          </div>
+          <div class="form-group">
+            <label>Chave Pix (CPF/CNPJ/e-mail/celular)</label>
+            <input type="text" id="input-pix" value="" placeholder="Ex: 123.456.789-00">
+          </div>
+        </div>
+        <button class="btn" onclick="salvarDados()">Salvar dados do restaurante</button>
+      </section>
+
+      <!-- QR Code -->
+      <section id="sec-qr" class="section">
+        <div class="page-head">
+          <div class="page-title">QR Code do Cardápio</div>
+          <div class="page-sub">Imprima e cole nas mesas. O cliente aponta a câmera e abre o cardápio 3D.</div>
+        </div>
+        <div class="qr-head">
+          <div class="qr-link">Link para colar nas mesas</div>
+        </div>
+        <div class="qr-wrap">
+          <div id="qrcode"></div>
+          <div class="qr-info">
+            <p>Gere este QR Code, imprima e cole nas mesas do restaurante. O cliente aponta a câmera e abre o cardápio 3D instantaneamente.</p>
+            <div class="link-texto" id="link-texto">https://seuusuario.github.io/cardapio-demo/</div>
+            <button class="btn-copy" onclick="copiarLink()">Copiar link</button>
+            <button class="btn-copy" onclick="baixarQR()">Baixar QR (PNG)</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Backup -->
+      <section id="sec-backup" class="section">
+        <div class="page-head">
+          <div class="page-title">Backup / Restaurar</div>
+          <div class="page-sub">Exporte ou importe todos os dados (pratos, restaurante, configurações) em JSON.</div>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center; margin-bottom:10px;">
+          <button class="btn btn-outline" onclick="exportarBackup()">Exportar backup (JSON)</button>
+          <button class="btn btn-outline" onclick="document.getElementById('file-backup').click()">Importar backup</button>
+          <input type="file" id="file-backup" accept=".json" style="display:none;">
+        </div>
+        <p style="color:var(--muted); font-size:12px; margin-top:10px;">Útil para trocar de computador ou fazer backup antes de mudanças grandes.</p>
+
+        <div class="section-limpar" style="margin-top:26px;">
+          <h2>🗑️ Limpar dados salvos</h2>
+          <p style="color:var(--muted); font-size:13px; margin-bottom:10px;">Remove tudo que foi salvo neste navegador (localStorage: restaurante, pratos, pedidos, mesas).</p>
+          <button class="btn btn-danger btn-sm" onclick="limparDados()">Limpar localStorage</button>
+        </div>
+      </section>
+    </main>
+  </div>
 
   <footer>
-    PETRY 3D Admin © 2026 · Painel de demonstração (localStorage)
+    PETRY 3D Admin © 2026 · Centro de controle do cardápio digital (localStorage)
   </footer>
 
   <script>
+    /* ============ ESTADO ============ */
     const CHAVE = "petry3d_admin";
+    const CHAVE_PEDIDOS = "petry3d_pedidos";
+    const CHAVE_MESAS = "petry3d_mesas";
+    const FUSO_SP = "America/Sao_Paulo";
+
     const PADRAO = {
       nome: "Petry", endereco: "Cabo Frio · Rua da Abobrinha, 7",
       enderecoMaps: "Cabo Frio, Rua da Abobrinha, 7, RJ", horario: "24h / 7 dias",
@@ -397,6 +540,11 @@
       ]
     };
 
+    let pratosAdmin = [];
+    let pedidos = [];
+    let mesas = [];
+    let secaoAtual = "visao";
+
     function carregarDados(){
       const salvo = localStorage.getItem(CHAVE);
       if(salvo){ try{ return JSON.parse(salvo); }catch(e){ return PADRAO; } }
@@ -404,13 +552,74 @@
     }
     function salvarDadosLocal(dados){ localStorage.setItem(CHAVE, JSON.stringify(dados)); }
 
-    // Carrega pratos do localStorage (mesma estrutura que o index.html espera)
-    let pratosAdmin = [];
     function carregarPratos(){
       const d = carregarDados();
       pratosAdmin = d.pratos || PADRAO.pratos;
     }
 
+    function carregarPedidos(){
+      try{
+        const salvo = localStorage.getItem(CHAVE_PEDIDOS);
+        if(salvo){ pedidos = JSON.parse(salvo); if(!Array.isArray(pedidos)) pedidos = []; }
+        else pedidos = [];
+      }catch(e){ pedidos = []; }
+    }
+    function salvarPedidos(){
+      try{ localStorage.setItem(CHAVE_PEDIDOS, JSON.stringify(pedidos)); }catch(e){}
+    }
+
+    function carregarMesas(){
+      try{
+        const salvo = localStorage.getItem(CHAVE_MESAS);
+        if(salvo){ mesas = JSON.parse(salvo); if(!Array.isArray(mesas)) mesas = []; }
+        else mesas = [];
+      }catch(e){ mesas = []; }
+    }
+    function salvarMesas(){
+      try{ localStorage.setItem(CHAVE_MESAS, JSON.stringify(mesas)); }catch(e){}
+    }
+
+    /* ============ HORÁRIO (corrigido: Brasília) ============ */
+    function agoraBrasilia(){
+      return new Date().toLocaleString("pt-BR", { timeZone: FUSO_SP, hour12: false });
+    }
+    function agoraISO(){
+      return new Date().toISOString();
+    }
+    function formatarHoraBrasilia(iso){
+      if(!iso) return "—";
+      return new Date(iso).toLocaleString("pt-BR", { timeZone: FUSO_SP, hour12: false });
+    }
+
+    /* ============ NAVEGAÇÃO POR ABAS ============ */
+    const navLinks = document.querySelectorAll("nav a");
+    navLinks.forEach(a=>{
+      a.addEventListener("click",(e)=>{
+        e.preventDefault();
+        const sec = a.dataset.sec;
+        abrirSecao(sec);
+      });
+    });
+    function abrirSecao(sec){
+      secaoAtual = sec;
+      document.querySelectorAll("section.section").forEach(s=>s.classList.remove("ativa"));
+      document.getElementById("sec-"+sec).classList.add("ativa");
+      navLinks.forEach(a=>a.classList.remove("ativa"));
+      const ativo = document.querySelector(`nav a[data-sec="${sec}"]`);
+      if(ativo) ativo.classList.add("ativa");
+      document.getElementById("pagina-titulo").textContent =
+        {"visao":"Visão Geral","cardapio":"Cardápio","pedidos":"Pedidos","mesas":"Mesas","dados":"Dados","qr":"QR Code","backup":"Backup"}[sec]||sec;
+
+      if(sec==="visao") renderVisao();
+      if(sec==="cardapio") renderTabelaPratos();
+      if(sec==="pedidos") renderPedidos();
+      if(sec==="mesas") renderMesas();
+      if(sec==="dados") preencherFormulario();
+      if(sec==="qr") atualizarLink();
+    }
+    function abrirCardapio(){ location.href="index.html"; }
+
+    /* ============ PREENCHER FORMULÁRIO ============ */
     function preencherFormulario(){
       const d = carregarDados();
       document.getElementById("input-nome").value = d.nome;
@@ -420,17 +629,53 @@
       document.getElementById("input-telefone").value = d.telefone;
       document.getElementById("input-mesa").value = d.mesa;
       document.getElementById("input-pix").value = d.pix || "";
-      document.getElementById("admin-nome").textContent = d.nome;
-      document.getElementById("admin-endereco").textContent = d.endereco;
-      document.getElementById("admin-horario").textContent = d.horario;
-      document.getElementById("admin-modelo").textContent = d.modelo;
+      document.getElementById("admin-nome") && (document.getElementById("admin-nome").textContent = d.nome);
+      document.getElementById("admin-endereco") && (document.getElementById("admin-endereco").textContent = d.endereco);
+      document.getElementById("admin-horario") && (document.getElementById("admin-horario").textContent = d.horario);
+      document.getElementById("admin-modelo") && (document.getElementById("admin-modelo").textContent = d.modelo);
     }
 
+    /* ============ VISÃO GERAL ============ */
+    function renderVisao(){
+      const d = carregarDados();
+      carregarPedidos();
+      carregarMesas();
+
+      const totalVendas = pedidos.reduce((s,p)=>s+(p.total||0),0);
+      const totalPedidos = pedidos.length;
+      const mesasAtivas = mesas.filter(m=>m.ativa).length;
+      const totalPratos = (d.pratos||[]).length;
+
+      document.getElementById("card-total-vendas").textContent = formatarPreco(totalVendas);
+      document.getElementById("card-total-pedidos").textContent = totalPedidos;
+      document.getElementById("card-mesas-ativas").textContent = mesasAtivas;
+      document.getElementById("card-total-pratos").textContent = totalPratos;
+
+      const tbody = document.getElementById("tbody-vendas-recentes");
+      const vazio = document.getElementById("vazio-vendas");
+      const recentes = [...pedidos].sort((a,b)=>new Date(b.data||0)-new Date(a.data||0)).slice(0,6);
+      if(recentes.length===0){ tbody.innerHTML=""; vazio.style.display="block"; return; }
+      vazio.style.display="none";
+      tbody.innerHTML = recentes.map(p=>{
+        const itens = (p.itens||[]).map(i=>i.nome+" x"+i.qtd).join(" · ");
+        const status = p.status||"pendente";
+        return `<tr>
+          <td>${formatarHoraBrasilia(p.data)}</td>
+          <td>${p.mesa||"—"}</td>
+          <td style="font-size:12px; color:var(--muted);">${itens||"—"}</td>
+          <td>${formatarPreco(p.total||0)}</td>
+          <td><span class="label-chip ${status==='concluido'?'chip-concluido':'chip-pendente'}" style="cursor:default;">${status==='concluido'?'Concluído':'Pendente'}</span></td>
+        </tr>`;
+      }).join("");
+    }
+
+    /* ============ CARDÁPIO / PRATOS ============ */
     function tagLabel(t){ if(t==="exclusivo")return "Exclusivo"; if(t==="mais-pedido")return "Mais pedido"; if(t==="novo")return "Novo"; return "—"; }
     function catLabel(c){ const m={destaques:"Destaques",pratos:"Pratos",lanches:"Lanches",pizzas:"Pizzas",sobremesas:"Sobremesas",bebidas:"Bebidas"}; return m[c]||c; }
 
     function renderTabelaPratos(){
       const tbody = document.getElementById("tbody-pratos");
+      if(!tbody) return;
       tbody.innerHTML = pratosAdmin.map(p => `
         <tr>
           <td>
@@ -465,7 +710,6 @@
       editandoId = id;
       const p = pratosAdmin.find(x=>x.id===id);
       if(!p) return;
-      // Monta formulário de edição inline (modal simples via prompt-like)
       const nome = prompt("Nome do prato:", p.nome);
       if(nome===null) return;
       const preco = prompt("Preço (ex: R$ 48,00):", p.preco);
@@ -484,7 +728,7 @@
       if(imagem===null) return;
       const has3d = confirm("Este prato tem modelo 3D/AR?");
       const idx = pratosAdmin.findIndex(x=>x.id===id);
-      pratosAdmin[idx] = { id, nome, preco, cat:cat.trim()||p.cat, tag:tag.trim()||"", has3d, glb:glb.trim()||"", descricao:desc||"", dimensao:dim||"", imagem:imagem.trim()||"" };
+      pratosAdmin[idx] = { id, nome, preco, cat:cat.trim()||p.cat, tag:tag.trim()||"", has3d, glb:glb.trim()||"", descricao:desc||"", dimensao:dim||"", imagem:imagem.trim()||"", disponivel:p.disponivel!==false };
       renderTabelaPratos();
       mostrarToast("Prato editado (salve para persistir)");
     }
@@ -496,7 +740,6 @@
       mostrarToast("Prato removido (salve para persistir)");
     }
 
-    // Reordenação manual de pratos (arraste a ordem desejada com ↑ / ↓ e depois clique em "Salvar pratos")
     function moverPrato(id, direcao){
       const idx = pratosAdmin.findIndex(x=>x.id===id);
       if(idx===-1) return;
@@ -516,6 +759,110 @@
       mostrarToast(p.disponivel?"Prato disponível":"Prato indisponível (não aparece no cardápio)");
     }
 
+    /* ============ PEDIDOS ============ */
+    function renderPedidos(){
+      carregarPedidos();
+      const filtroMesa = document.getElementById("filtro-mesa")?.value.trim()||"";
+      const filtroStatus = document.getElementById("filtro-status")?.value||"todos";
+      const tbody = document.getElementById("tbody-pedidos");
+      const vazio = document.getElementById("vazio-pedidos");
+      let lista = [...pedidos].sort((a,b)=>new Date(b.data||0)-new Date(a.data||0));
+      if(filtroMesa) lista = lista.filter(p=>String(p.mesa||"").includes(filtroMesa));
+      if(filtroStatus!=="todos") lista = lista.filter(p=>(p.status||"pendente")===filtroStatus);
+      if(!tbody) return;
+      if(lista.length===0){ tbody.innerHTML=""; vazio.style.display="block"; return; }
+      vazio.style.display="none";
+      tbody.innerHTML = lista.map(p=>{
+        const itens = (p.itens||[]).map(i=>i.nome+" x"+i.qtd).join(" · ");
+        const status = p.status||"pendente";
+        const obs = p.obs?`<span title="${p.obs}">${p.obs}</span>`:"—";
+        return `<tr>
+          <td style="font-family:'monospace';">${formatarHoraBrasilia(p.data)}</td>
+          <td>${p.mesa||"—"}</td>
+          <td style="font-size:12px; color:var(--muted);">${itens||"—"}</td>
+          <td>${formatarPreco(p.subtotal||0)}</td>
+          <td>${p.desconto?`- ${formatarPreco(p.desconto)}`:"—"}</td>
+          <td style="font-weight:700; color:var(--text);">${formatarPreco(p.total||0)}</td>
+          <td style="font-size:12px; color:var(--muted);">${obs}</td>
+          <td><span class="label-chip ${status==='concluido'?'chip-concluido':'chip-pendente'}" style="cursor:default;" onclick="toggleStatusPedido(${p.id})">${status==='concluido'?'Concluído':'Pendente'}</span></td>
+          <td>
+            <a href="#" class="acao" style="color:var(--error);" onclick="excluirPedido(${p.id})">Excluir</a>
+          </td>
+        </tr>`;
+      }).join("");
+    }
+
+    function toggleStatusPedido(id){
+      const p = pedidos.find(x=>x.id===id);
+      if(!p) return;
+      p.status = p.status==="concluido"?"pendente":"concluido";
+      salvarPedidos();
+      renderPedidos();
+      renderVisao();
+      mostrarToast(p.status==="concluido"?"Pedido concluído":"Pedido pendente");
+    }
+
+    function excluirPedido(id){
+      if(!confirm("Excluir este pedido?")) return;
+      pedidos = pedidos.filter(x=>x.id!==id);
+      salvarPedidos();
+      renderPedidos();
+      renderVisao();
+      mostrarToast("Pedido excluído");
+    }
+
+    function limparPedidos(){
+      if(!confirm("Tem certeza que deseja limpar todos os pedidos?")) return;
+      pedidos = [];
+      salvarPedidos();
+      renderPedidos();
+      renderVisao();
+      mostrarToast("Pedidos limpos");
+    }
+
+    /* ============ MESAS ============ */
+    function renderMesas(){
+      carregarMesas();
+      const grid = document.getElementById("grid-mesas");
+      if(!grid) return;
+      grid.innerHTML = mesas.map(m=>{
+        const ativa = m.ativa;
+        return `<div class="card" style="grid-column:span 1; min-width:170px;">
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <div>
+              <div class="valor" style="font-size:20px;">Mesa ${m.numero}</div>
+              <div style="font-size:12px; color:var(--muted);">${ativa?"Ocupada":"Livre"}</div>
+            </div>
+            <span class="label-chip ${ativa?'chip-nao':'chip-sim'}" style="cursor:pointer;" onclick="toggleMesa(${m.id})">${ativa?'Ocupar/Liberar':'Liberar'}</span>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    function adicionarMesa(){
+      const el = document.getElementById("nova-mesa");
+      const num = el.value.trim();
+      if(!num){ mostrarToast("Informe o número da mesa"); el.focus(); return; }
+      if(mesas.find(m=>m.numero===num)){ mostrarToast("Esta mesa já existe"); return; }
+      mesas.push({ id:Date.now(), numero:num, ativa:false });
+      salvarMesas();
+      el.value="";
+      renderMesas();
+      renderVisao();
+      mostrarToast("Mesa "+num+" adicionada");
+    }
+
+    function toggleMesa(id){
+      const m = mesas.find(x=>x.id===id);
+      if(!m) return;
+      m.ativa = !m.ativa;
+      salvarMesas();
+      renderMesas();
+      renderVisao();
+      mostrarToast(m.ativa?"Mesa ocupada":"Mesa liberada");
+    }
+
+    /* ============ SALVAR DADOS ============ */
     function salvarDados(){
       const dados = {
         nome: document.getElementById("input-nome").value.trim() || PADRAO.nome,
@@ -525,7 +872,7 @@
         telefone: document.getElementById("input-telefone").value.trim() || PADRAO.telefone,
         mesa: document.getElementById("input-mesa").value.trim() || PADRAO.mesa,
         pix: document.getElementById("input-pix").value.trim() || "",
-        modelo: document.getElementById("admin-modelo").textContent || PADRAO.modelo,
+        modelo: document.getElementById("admin-modelo")?.textContent || PADRAO.modelo,
         pratos: pratosAdmin
       };
       salvarDadosLocal(dados);
@@ -547,10 +894,12 @@
     function limparDados(){
       if(!confirm("Tem certeza que deseja limpar todos os dados salvos?")) return;
       localStorage.removeItem(CHAVE);
+      localStorage.removeItem(CHAVE_PEDIDOS);
+      localStorage.removeItem(CHAVE_MESAS);
       location.reload();
     }
     function exportarBackup(){
-      const dados = carregarDados();
+      const dados = { ...carregarDados(), pedidos, mesas };
       const blob = new Blob([JSON.stringify(dados, null, 2)], {type: "application/json"});
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -570,7 +919,12 @@
           if(!dados.pratos || !dados.nome){ throw new Error("Arquivo inválido"); }
           salvarDadosLocal(dados);
           carregarPratos();
+          if(dados.pedidos){ pedidos = dados.pedidos; salvarPedidos(); }
+          if(dados.mesas){ mesas = dados.mesas; salvarMesas(); }
           renderTabelaPratos();
+          renderPedidos();
+          renderMesas();
+          renderVisao();
           preencherFormulario();
           mostrarToast("Backup importado com sucesso");
         }catch(err){
@@ -580,7 +934,7 @@
       reader.readAsText(f);
     }
 
-    // Link dinâmico + QR Code
+    /* ============ QR CODE ============ */
     const linkTexto = document.getElementById("link-texto");
     const qrEl = document.getElementById("qrcode");
     function atualizarLink(){
@@ -607,25 +961,27 @@
       }
     }
 
-    // Upload preview
+    /* ============ UPLOAD ============ */
     const fileInput = document.getElementById("file-glb");
     const arquivoSelecionado = document.getElementById("arquivo-selecionado");
-    fileInput.addEventListener("change",()=>{
-      if(fileInput.files.length){
-        const f = fileInput.files[0];
-        arquivoSelecionado.textContent = "Selecionado: "+f.name+" ("+(f.size/1024/1024).toFixed(2)+" MB)";
-      }
-    });
+    if(fileInput){
+      fileInput.addEventListener("change",()=>{
+        if(fileInput.files.length){
+          const f = fileInput.files[0];
+          arquivoSelecionado.textContent = "Selecionado: "+f.name+" ("+(f.size/1024/1024).toFixed(2)+" MB)";
+        }
+      });
+    }
     function simularUpload(){
-      if(!fileInput.files.length){ alert("Selecione um arquivo .glb primeiro."); return; }
+      if(!fileInput||!fileInput.files.length){ alert("Selecione um arquivo .glb primeiro."); return; }
       const f = fileInput.files[0];
-      arquivoSelecionado.textContent = "Selecionado: "+f.name+" ("+(f.size/1024/1024).toFixed(2)+" MB)";
+      if(arquivoSelecionado) arquivoSelecionado.textContent = "Selecionado: "+f.name+" ("+(f.size/1024/1024).toFixed(2)+" MB)";
       alert("Demo: substitua manualmente o arquivo prato.glb na pasta do cardápio por este arquivo.");
     }
 
+    function formatarPreco(n){ return "R$ "+Number(n||0).toFixed(2).replace(".",","); }
+
     function mostrarToast(texto){
-      // Reutiliza toast do index.html? Não existe aqui. Usa alert simples.
-      // Criamos um toast flutuante leve
       let t = document.getElementById("toast-admin");
       if(!t){
         t = document.createElement("div");
@@ -646,7 +1002,10 @@
 
     // Inicializa
     carregarPratos();
+    carregarPedidos();
+    carregarMesas();
     preencherFormulario();
+    renderVisao();
 
     // Registra Service Worker para cache offline (PWA)
     if("serviceWorker" in navigator){
@@ -656,8 +1015,6 @@
         console.log("Erro ao registrar SW admin:", err);
       });
     }
-    renderTabelaPratos();
-    atualizarLink();
   </script>
 </body>
 </html>

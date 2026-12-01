@@ -1834,7 +1834,7 @@
         return;
       }
       PEDIDOS.forEach(p=>{
-        const d=new Date(p.data).toLocaleString("pt-BR");
+        const d=new Date(p.data).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", hour12: false });
         const itensHtml=p.itens.map(i=>i.nome+" x"+i.qtd).join(" · ");
         const el=document.createElement("div"); el.className="historico-item";
         el.innerHTML=`
