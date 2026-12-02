@@ -11,7 +11,7 @@
  */
 
 // ── Credenciais (substitua pelos seus valores do Supabase) ──────────────────
-const SUPABASE_URL = "https://bcxfqviarwfkylamnsxb.supabaseInstance.co";
+const SUPABASE_URL = "https://bcxfqviarwfkylamnsxb.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_JdpQ7OFg3CJTtRrgYQPrWw_F7f9DQ74";
 
 let supabaseInstance = null;
@@ -56,7 +56,7 @@ function initSupabase(){
 async function supabaseCarregarRestaurante(){
   if(!supabaseDisponivel) return null;
   try{
-    const { data, error } = await supabase
+    const { data, error } = await supabaseInstance
       .from("restaurante")
       .select("*")
       .eq("id", 1)
