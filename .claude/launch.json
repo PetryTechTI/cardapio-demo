@@ -6,6 +6,10 @@
       "runtimeExecutable": "python",
       "runtimeArgs": ["server.py"],
       "port": 8080
+    },
+    {
+      "name": "cardapio-demo-attach",
+      "url": "http://localhost:8080"
     }
   ]
 }
