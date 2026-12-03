@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#050505">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta http-equiv="X-Frame-Options" content="DENY">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://bcxfqviarwfkylamnsxb.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self';">
+  <title>Super Admin | Cardápio Petry 3D</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <script>
+    // Desliga Service Workers antigos para evitar conteúdos em cache incorretos.
+    if("serviceWorker" in navigator){
+      navigator.serviceWorker.getRegistrations().then((regs)=>{
+        regs.forEach((r)=>r.unregister());
+      });
+    }
+    // ── Super Admin: e-mail do dono da SaaS (gate de acesso) ──
+    // Altere este valor para o e-mail da sua conta de dono no Supabase Auth.
+    const SUPER_ADMIN_EMAIL = "seu@email.com";
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-client.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --gold:#c5a059;
+      --gold-light:#e8dcc8;
+      --gold-dim:#a38247;
+      --bg:#050505;
+      --surface:#0a0a0a;
+      --surface-2:#111111;
+      --glass:rgba(255,255,255,0.03);
+      --glass-border:rgba(255,255,255,0.08);
+      --text:#f5f5f0;
+      --muted:#8a8a82;
+      --border:#1f1f1f;
+      --success:#4ade80;
+      --warning:#fbbf24;
+      --error:#ff6b6b;
+      --shadow:0 20px 40px rgba(0,0,0,0.6);
+      --radius:20px;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background:var(--bg); color:var(--text);
+      font-family:'Inter', sans-serif; min-height:100vh;
+      line-height:1.6; overflow-x:hidden;
+    }
+    a { color:inherit; text-decoration:none; }
+    button { font-family:inherit; cursor:pointer; border:none; background:none; }
+
+    /* ============ LAYOUT ============ */
+    .app {
+      display:grid;
+      grid-template-columns: 260px 1fr;
+      grid-template-rows: 70px 1fr;
+      min-height:100vh;
+      overflow:hidden;
+    }
+    aside {
+      position:sticky; top:0; height:100vh; width:260px;
+      background:rgba(5,5,5,0.9); border-right:1px solid var(--glass-border);
+      z-index:150; display:flex; flex-direction:column;
+      backdrop-filter:blur(12px);
+    }
+    main { grid-column: 2; padding-left:0; }
+    .aside-top { padding:20px 20px 10px; }
+    .logo {
+      font-family:'Playfair Display', serif; font-size:20px; font-weight:800;
+      letter-spacing:4px; color:var(--text); margin-bottom:26px;
+    }
+    .logo span { color:var(--gold); }
+    nav { flex:1; }
+    nav a {
+      display:flex; align-items:center; gap:12px; padding:12px 20px;
+      font-size:13.5px; font-weight:600; color:var(--muted);
+      border-radius:12px; margin:4px 12px; transition:all .2s;
+      text-decoration:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    nav a:hover { background:rgba(197,160,89,0.08); color:var(--gold); border-left:3px solid var(--gold); padding-left:17px; }
+    nav a.ativa { background:linear-gradient(135deg, rgba(197,160,89,0.15), rgba(197,160,89,0.05)); color:var(--gold); border-left:3px solid var(--gold); box-shadow:0 8px 20px rgba(197,160,89,0.12); }
+    nav a.ativa .icone { color:var(--gold); }
+    .icone { width:20px; text-align:center; font-size:16px; flex-shrink:0; }
+    .aside-bottom { padding:18px 20px; border-top:1px solid var(--glass-border); }
+    .btn-sair {
+      width:100%; display:flex; align-items:center; justify-content:center; gap:10px;
+      padding:10px; border:1px solid var(--border); border-radius:12px;
+      color:var(--muted); font-size:12.5px; font-weight:700; transition:all .2s;
+    }
+    .btn-sair:hover { border-color:var(--error); color:var(--error); }
+
+    header {
+      position:sticky; top:0; z-index:200; padding:18px 32px;
+      display:flex; align-items:center; justify-content:space-between;
+      border-bottom:1px solid var(--glass-border);
+      background:rgba(5,5,5,0.75); backdrop-filter:blur(12px);
+    }
+    .header-left { display:flex; align-items:center; gap:18px; }
+    .header-actions { display:flex; gap:10px; align-items:center; }
+    .btn-voltar {
+      font-size:13px; color:var(--gold); font-weight:700; letter-spacing:1px;
+      padding:10px 18px; border:1px solid var(--gold); border-radius:30px;
+      transition:all .25s;
+    }
+    .btn-voltar:hover { background:var(--gold); color:#040404; transform:translateY(-1px); }
+
+    /* ============ CONTEÚDO ============ */
+    main { max-width:none; margin:0; padding:32px; overflow-y:auto; }
+    .page-head {
+      margin-bottom:32px; display:flex; flex-direction:column; gap:8px;
+    }
+    .page-title {
+      font-family:'Playfair Display', serif; font-size:28px; font-weight:800;
+      letter-spacing:1px; color:var(--text);
+    }
+    .page-sub { color:var(--muted); font-size:14px; }
+
+    /* Alert */
+    .alert {
+      background:rgba(197,160,89,0.1); border:1px solid rgba(197,160,89,0.3);
+      color:var(--gold); padding:12px 18px; border-radius:12px;
+      font-size:13px; margin-bottom:26px; display:none;
+      animation:fadeIn .3s ease;
+    }
+    .alert.show { display:block; }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:translateY(0); } }
+
+    /* Cards visão geral */
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:16px; margin-bottom:30px; }
+    .card {
+      background:linear-gradient(180deg, var(--surface), var(--surface-2));
+      border:1px solid var(--glass-border); border-radius:var(--radius);
+      padding:22px 20px; display:flex; flex-direction:column; gap:10px;
+      transition:transform .2s;
+    }
+    .card:hover { transform:translateY(-4px); border-color:rgba(197,160,89,0.25); }
+    .card h3 {
+      font-family:'Playfair Display', serif; font-size:14px; font-weight:700;
+      color:var(--gold); letter-spacing:1px; text-transform:uppercase;
+    }
+    .card .valor {
+      font-family:'Playfair Display', serif; font-size:24px; font-weight:800;
+      color:var(--text);
+    }
+    .card p { font-size:12px; color:var(--muted); line-height:1.5; }
+
+    /* Seções */
+    .section {
+      background:linear-gradient(180deg, var(--surface), var(--surface-2));
+      border:1px solid var(--glass-border); border-radius:var(--radius);
+      padding:26px 24px; margin-bottom:26px;
+      display:none;
+    }
+    .section.ativa { display:block; }
+    .section h2 {
+      font-family:'Playfair Display', serif; font-size:18px; font-weight:700;
+      margin-bottom:20px; color:var(--gold); display:flex; align-items:center; gap:10px;
+    }
+    .section h2::before { content:''; width:3px; height:22px; background:linear-gradient(180deg,var(--gold),transparent); display:inline-block; }
+
+    /* Formulário */
+    .row { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; margin-bottom:20px; }
+    .form-group { margin-bottom:16px; }
+    .form-group label {
+      display:block; font-size:12px; font-weight:700; color:var(--muted);
+      margin-bottom:8px; letter-spacing:0.5px; text-transform:uppercase;
+    }
+    .form-group input, .form-group textarea, .form-group select {
+      width:100%; padding:12px 16px; border-radius:12px;
+      border:1px solid var(--border); background:#000; color:var(--text);
+      font-size:14px; font-family:'Inter', sans-serif;
+      transition:border-color .2s, box-shadow .2s;
+    }
+    .form-group input:focus, .form-group select:focus {
+      outline:none; border-color:var(--gold);
+      box-shadow:0 0 0 3px rgba(197,160,89,0.1);
+    }
+    .btn {
+      background:linear-gradient(135deg, var(--gold), var(--gold-dim));
+      color:#040404; border:0; padding:12px 22px; border-radius:14px;
+      font-weight:800; font-size:14px; font-family:'Inter', sans-serif;
+      cursor:pointer; transition:all .25s; width:fit-content;
+      box-shadow:0 8px 20px rgba(197,160,89,0.25);
+    }
+    .btn:hover { transform:translateY(-1px); box-shadow:0 12px 24px rgba(197,160,89,0.35); }
+    .btn-outline {
+      background:transparent; border:1px solid var(--border); color:var(--text);
+      box-shadow:none;
+    }
+    .btn-outline:hover { border-color:var(--gold); color:var(--gold); transform:translateY(-1px); }
+    .btn-danger { border-color:rgba(244,162,97,0.3); color:#f4a261; box-shadow:none; }
+    .btn-danger:hover { background:rgba(244,162,97,0.1); }
+    .btn-sm { padding:8px 14px; font-size:12px; font-weight:700; }
+
+    /* Tabelas */
+    .tabela-wrap { overflow-x:auto; }
+    .tabela { width:100%; border-collapse:collapse; font-size:13px; color:var(--text); }
+    .tabela th {
+      text-align:left; padding:14px 12px; color:var(--muted);
+      font-weight:600; border-bottom:1px solid var(--border); font-size:11.5px;
+    }
+    .tabela td { padding:14px 12px; border-bottom:1px solid var(--border); }
+    .tabela tr:hover { background:rgba(255,255,255,0.02); }
+    .tag-chip {
+      font-size:10px; padding:3px 10px; border-radius:10px; font-weight:800;
+      letter-spacing:1px; text-transform:uppercase;
+    }
+    .chip-sim { background:rgba(197,160,89,0.15); color:var(--gold); border:1px solid rgba(197,160,89,0.3); }
+    .chip-nao { background:rgba(128,128,128,0.15); color:var(--muted); border:1px solid rgba(128,128,128,0.3); }
+    .chip-ativo { background:rgba(74,222,128,0.15); color:var(--success); border:1px solid rgba(74,222,128,0.3); }
+    .chip-pausado { background:rgba(244,162,97,0.15); color:#f4a261; border:1px solid rgba(244,162,97,0.3); }
+    .acao { font-size:12px; color:var(--gold); margin-right:14px; font-weight:700; }
+    .acao:hover { text-decoration:underline; opacity:.9; }
+
+    /* Vazio */
+    .vazio { text-align:center; color:var(--muted); padding:40px 16px; }
+    .vazio p { font-size:14px; margin-bottom:6px; }
+
+    /* Login/gate de acesso */
+    .gate {
+      display:flex; align-items:center; justify-content:center;
+      min-height:100vh; background:radial-gradient(circle at center, #0a0a0a 0%, #050505 100%);
+    }
+    .gate-card {
+      background:var(--surface-2); border:1px solid var(--glass-border);
+      border-radius:var(--radius); padding:40px 32px; max-width:420px; width:92vw;
+      box-shadow:var(--shadow);
+    }
+    .gate-title {
+      font-family:'Playfair Display', serif; font-size:24px; font-weight:800;
+      color:var(--text); margin-bottom:8px;
+    }
+    .gate-sub { color:var(--muted); font-size:13px; margin-bottom:26px; line-height:1.6; }
+    .btn-block { width:100%; }
+
+    footer { text-align:center; padding:35px 15px; color:#55524a; font-size:11px; border-top:1px solid var(--glass-border); margin-top:30px; letter-spacing:0.5px; }
+
+    @media (max-width:900px) {
+      .app { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+      aside { position:relative; inset:auto; width:100%; height:auto; border-right:none; border-bottom:1px solid var(--glass-border); flex-direction:row; padding:0; z-index:200; }
+      .aside-top { display:none; }
+      nav { display:flex; overflow-x:auto; padding:10px 16px; flex-shrink:0; -webkit-overflow-scrolling:touch; }
+      nav a { white-space:nowrap; margin:0 6px 0 0; padding:10px 14px; font-size:12px; }
+      .aside-bottom { border-top:none; border-top:1px solid var(--glass-border); padding:10px 16px; }
+      header { padding:14px 16px; }
+      main { padding:16px; overflow-y:auto; }
+      .logo { margin-bottom:0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============ GATE DE ACESSO (Super Admin) ============ -->
+  <div id="gate" class="gate">
+    <div class="gate-card">
+      <div class="gate-title">Super Admin</div>
+      <div class="gate-sub">
+        Acesso exclusivo ao dono da SaaS. Informe o e-mail da sua conta de dono
+        para gerenciar todos os restaurantes cadastrados.
+      </div>
+      <div class="form-group">
+        <label>E-mail do dono</label>
+        <input type="email" id="gate-email" placeholder="seu@email.com">
+      </div>
+      <button class="btn btn-block" onclick="entrarSuperAdmin()">Acessar painel</button>
+      <p style="margin-top:14px; font-size:12px; color:var(--muted); text-align:center;">
+        Já tem acesso? <a href="admin.html" style="color:var(--gold); font-weight:700;">→ Ir ao painel do restaurante</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- ============ PAINEL SUPER ADMIN ============ -->
+  <div id="app" class="app" style="display:none;">
+    <aside>
+      <div class="aside-top">
+        <div class="logo">SUPER<span>ADMIN</span></div>
+      </div>
+      <nav>
+        <a href="#" class="ativa" data-sec="visao"><span class="icone">🌐</span>Visão Geral</a>
+        <a href="#" data-sec="restaurantes"><span class="icone">🏢</span>Restaurantes</a>
+      </nav>
+      <div class="aside-bottom">
+        <button class="btn-sair" onclick="sairSuperAdmin()">→ Sair do super admin</button>
+      </div>
+    </aside>
+
+    <header>
+      <div class="header-left">
+        <div id="pagina-titulo">Visão Geral</div>
+      </div>
+      <div class="header-actions">
+        <a href="index.html" target="_blank" class="btn-voltar">→ Abrir cardápio demo</a>
+      </div>
+    </header>
+
+    <main>
+      <div id="toast-sa"></div>
+      <div class="alert" id="alert-sa">Alterações salvas com sucesso.</div>
+
+      <!-- Visão Geral -->
+      <section id="sec-visao" class="section ativa">
+        <div class="page-head">
+          <div class="page-title">Visão Geral</div>
+          <div class="page-sub">Gerencie todos os restaurantes da sua SaaS.</div>
+        </div>
+        <div class="grid">
+          <div class="card card-stat" style="border-top:4px solid var(--gold);">
+            <div class="stat-head">
+              <div class="stat-icone">🏢</div>
+              <div class="stat-label">Restaurantes</div>
+            </div>
+            <div class="valor" id="sa-total-restaurantes">0</div>
+            <p>Restaurantes cadastrados na SaaS</p>
+          </div>
+          <div class="card card-stat" style="border-top:4px solid var(--success);">
+            <div class="stat-head">
+              <div class="stat-icone">✅</div>
+              <div class="stat-label">Ativos</div>
+            </div>
+            <div class="valor" id="sa-total-ativos">0</div>
+            <p>Cardápios online</p>
+          </div>
+          <div class="card card-stat" style="border-top:4px solid var(--warning);">
+            <div class="stat-head">
+              <div class="stat-icone">⏸</div>
+              <div class="stat-label">Pausados</div>
+            </div>
+            <div class="valor" id="sa-total-pausados">0</div>
+            <p>Cardápios temporariamente indisponíveis</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Restaurantes -->
+      <section id="sec-restaurantes" class="section">
+        <div class="page-head">
+          <div class="page-title">Restaurantes</div>
+          <div class="page-sub">Cadastre, ative/pausa e acesse o cardápio de cada restaurante.</div>
+        </div>
+
+        <!-- Novo restaurante -->
+        <div class="section" style="margin-bottom:0; border-top:4px solid var(--gold);">
+          <div class="page-head" style="margin-bottom:18px;">
+            <div class="page-title">Cadastrar novo restaurante</div>
+            <div class="page-sub">O slug é usado na URL: <code style="color:var(--gold);">index.html?r=<b>slug</b></code></div>
+          </div>
+          <div class="row">
+            <div class="form-group">
+              <label>Nome do restaurante</label>
+              <input type="text" id="sa-nome" placeholder="Ex: Petry">
+            </div>
+            <div class="form-group">
+              <label>Slug (único)</label>
+              <input type="text" id="sa-slug" placeholder="Ex: petry" maxlength="60">
+              <p style="font-size:11px; color:var(--muted); margin-top:4px;">minúsculas, números e hífens</p>
+            </div>
+            <div class="form-group">
+              <label>WhatsApp / Telefone</label>
+              <input type="text" id="sa-telefone" placeholder="Ex: 5522999999999">
+            </div>
+            <div class="form-group">
+              <label>Chave Pix</label>
+              <input type="text" id="sa-pix" placeholder="Ex: seu@email.com">
+            </div>
+            <div class="form-group" style="align-self:end;">
+              <label>E-mail do dono</label>
+              <input type="email" id="sa-email-dono" placeholder="dono@restaurante.com">
+            </div>
+          </div>
+          <button class="btn" onclick="cadastrarRestaurante()">Cadastrar restaurante</button>
+        </div>
+
+        <!-- Lista -->
+        <div class="tabela-wrap" style="margin-top:0;">
+          <table class="tabela">
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>Slug</th>
+                <th>WhatsApp</th>
+                <th>Pix</th>
+                <th>Dono (e-mail)</th>
+                <th>Status</th>
+                <th>Criado em</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-restaurantes"></tbody>
+          </table>
+        </div>
+        <div class="vazio" id="vazio-restaurantes" style="display:none;">
+          <div style="font-size:32px; margin-bottom:8px;">🏢</div>
+          <p>Nenhum restaurante cadastrado ainda.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      Super Admin · Cardápio Petry 3D — Gerencie todos os restaurantes da sua SaaS.
+    </footer>
+  </div>
+
+  <script>
+    /* ============ ESTADO ============ */
+    let restaurantes = [];
+    const CHAVE_LISTA = "petry3d_superadmin_restaurantes";
+
+    function mostrarToast(texto){
+      let t = document.getElementById("toast-sa");
+      if(!t){
+        t = document.createElement("div");
+        t.id = "toast-sa";
+        Object.assign(t.style, {
+          position:"fixed", bottom:"24px", left:"50%", transform:"translateX(-50%) translateY(140px)",
+          background:"linear-gradient(135deg, #0a0a0a, #111111)", border:"1px solid rgba(255,255,255,0.08)",
+          color:"#f5f5f0", padding:"10px 20px", borderRadius:"12px", fontSize:"13px", zIndex:"900",
+          boxShadow:"0 14px 30px rgba(0,0,0,0.7)", opacity:"0", transition:"all .4s",
+          display:"flex", alignItems:"center", gap:"10px"
+        });
+        document.body.appendChild(t);
+      }
+      t.textContent = texto;
+      t.style.opacity = "1"; t.style.transform = "translateX(-50%) translateY(0)";
+      setTimeout(()=>{ t.style.opacity="0"; t.style.transform="translateX(-50%) translateY(140px)"; }, 2500);
+    }
+    function mostrarAlerta(texto){
+      const el = document.getElementById("alert-sa");
+      if(el){ el.textContent = texto; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"), 2500); }
+    }
+
+    /* ============ GATE DE ACESSO ============ */
+    function entrarSuperAdmin(){
+      const email = document.getElementById("gate-email").value.trim();
+      if(!email){ mostrarToast("Informe o e-mail do dono"); return; }
+      if(email.toLowerCase() !== SUPER_ADMIN_EMAIL.toLowerCase()){
+        mostrarToast("E-mail não autorizado como super admin.");
+        return;
+      }
+      localStorage.setItem("petry3d_superadmin_email", email);
+      desbloquear();
+    }
+    function sairSuperAdmin(){
+      localStorage.removeItem("petry3d_superadmin_email");
+      document.getElementById("app").style.display = "none";
+      document.getElementById("gate").style.display = "flex";
+    }
+    function estaAutorizado(){
+      return localStorage.getItem("petry3d_superadmin_email") === SUPER_ADMIN_EMAIL;
+    }
+    function getSupabase(){
+      if(!supabaseClient || !supabaseClient.disponivel()){
+        return null;
+      }
+      return supabaseClient.cliente();
+    }
+    async function sessaoTem2FA(){
+      const sb = getSupabase();
+      if(!sb) return false;
+      try{
+        const { data } = await sb.auth.getAuthenticatorAssuranceLevel();
+        return data?.currentLevel === 'aal2';
+      }catch(e){
+        return false;
+      }
+    }
+    function desbloquear(){
+      document.getElementById("gate").style.display = "none";
+      document.getElementById("app").style.display = "grid";
+      supabaseClient.init();
+      carregarRestaurantes();
+    }
+
+    // Proteção: se não autorizado, mostra o gate.
+    // Se autorizado, exige sessão com AAL2 (2FA verificada) antes de liberar o painel.
+    (async function(){
+      if(!estaAutorizado()){
+        document.getElementById("app").style.display = "none";
+        document.getElementById("gate").style.display = "flex";
+        return;
+      }
+      if(!await sessaoTem2FA()){
+        localStorage.removeItem("petry3d_superadmin_email");
+        location.replace("admin-login.html");
+        return;
+      }
+      desbloquear();
+    })();
+
+    /* ============ RESTAURANTES ============ */
+    async function carregarRestaurantes(){
+      let lista = null;
+      if(supabaseClient.disponivel()){
+        try{
+          lista = await supabaseClient.restaurante.listar();
+        }catch(e){ console.warn("[SuperAdmin] listar falhou:", e.message); }
+      }
+      if(!Array.isArray(lista)){
+        lista = JSON.parse(localStorage.getItem(CHAVE_LISTA) || "[]");
+      }
+      restaurantes = lista.map(normalizarRestaurante);
+      renderVisao();
+      renderLista();
+    }
+    function normalizarRestaurante(r){
+      return {
+        id: r.id || Date.now(),
+        slug: String(r.slug||"").trim(),
+        nome: String(r.nome||"").trim(),
+        telefone: String(r.telefone||"").trim(),
+        pix: String(r.pix||"").trim(),
+        emailDono: String(r.emailDono||r.email_dono||"").trim(),
+        ativo: r.ativo !== false,
+        created_at: r.created_at || new Date().toISOString()
+      };
+    }
+    function salvarListaLocal(){
+      localStorage.setItem(CHAVE_LISTA, JSON.stringify(restaurantes));
+    }
+
+    function formatarData(iso){
+      if(!iso) return "—";
+      try{ return new Date(iso).toLocaleString("pt-BR"); }catch(e){ return "—"; }
+    }
+    function formatarTelefone(t){ return t || "—"; }
+    function formatarPix(p){ return p || "—"; }
+
+    function renderVisao(){
+      const total = restaurantes.length;
+      const ativos = restaurantes.filter(r=>r.ativo).length;
+      const pausados = total - ativos;
+      document.getElementById("sa-total-restaurantes").textContent = total;
+      document.getElementById("sa-total-ativos").textContent = ativos;
+      document.getElementById("sa-total-pausados").textContent = pausados;
+    }
+
+    function renderLista(){
+      const tbody = document.getElementById("tbody-restaurantes");
+      const vazio = document.getElementById("vazio-restaurantes");
+      if(!tbody) return;
+      if(restaurantes.length===0){ tbody.innerHTML=""; vazio.style.display="block"; return; }
+      vazio.style.display="none";
+      tbody.innerHTML = restaurantes.map(r=>`
+        <tr>
+          <td style="font-weight:700; color:var(--text);">${escapeHtml(r.nome)}</td>
+          <td style="font-family:'monospace'; font-size:12px; color:var(--muted);">${escapeHtml(r.slug)}</td>
+          <td style="font-size:12px; color:var(--text);">${formatarTelefone(r.telefone)}</td>
+          <td style="font-size:12px; color:var(--text);">${formatarPix(r.pix)}</td>
+          <td style="font-size:12px; color:var(--text);">${escapeHtml(r.emailDono||"—")}</td>
+          <td>
+            <span class="label-chip ${r.ativo?'chip-ativo':'chip-pausado'}" style="cursor:pointer;" onclick="toggleStatus(${r.id})" title="Alternar ativo/pausado">
+              ${r.ativo?'Ativo':'Pausado'}
+            </span>
+          </td>
+          <td style="font-size:12px; color:var(--muted);">${formatarData(r.created_at)}</td>
+          <td style="text-align:right;">
+            <a href="index.html?r=${encodeURIComponent(r.slug)}" target="_blank" class="acao" title="Abrir cardápio">Cardápio</a>
+            <a href="admin.html?r=${encodeURIComponent(r.slug)}" target="_blank" class="acao" title="Editar cardápio e pratos">Editar</a>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    async function toggleStatus(id){
+      const r = restaurantes.find(x=>x.id===id);
+      if(!r) return;
+      const novo = !r.ativo;
+      if(supabaseClient.disponivel()){
+        try{
+          await supabaseClient.restaurante.alternarStatus(r.id, novo);
+        }catch(e){ console.warn("[SuperAdmin] alternarStatus falhou:", e.message); mostrarToast("Falha ao alterar status"); return; }
+      }
+      r.ativo = novo;
+      salvarListaLocal();
+      renderVisao();
+      renderLista();
+      mostrarToast(novo?"Restaurante ativado":"Restaurante pausado");
+    }
+
+    async function cadastrarRestaurante(){
+      const nome = document.getElementById("sa-nome").value.trim();
+      const slug = document.getElementById("sa-slug").value.trim().toLowerCase().replace(/[^a-z0-9-]/g,"-");
+      const telefone = document.getElementById("sa-telefone").value.trim();
+      const pix = document.getElementById("sa-pix").value.trim();
+      const emailDono = document.getElementById("sa-email-dono").value.trim();
+
+      if(!nome || !slug){ mostrarToast("Nome e slug são obrigatórios"); return; }
+      if(!/^[a-z0-9-]+$/.test(slug)){ mostrarToast("Slug inválido (use apenas letras, números e hífens)"); return; }
+      if(restaurantes.find(r=>r.slug===slug)){ mostrarToast("Este slug já está em uso"); return; }
+
+      const novoId = restaurantes.length>0 ? Math.max(...restaurantes.map(r=>r.id))+1 : 1;
+      const agora = new Date().toISOString();
+      const novo = {
+        id: novoId, slug, nome, telefone, pix, emailDono, ativo: true, created_at: agora
+      };
+
+      if(supabaseClient.disponivel()){
+        try{
+          await supabaseClient.restaurante.salvar({
+            id: novoId, slug, nome, telefone, mesa:"", pix, pratos:[], owner_id: null
+          });
+        }catch(e){
+          console.warn("[SuperAdmin] salvar restaurante falhou:", e.message);
+          // ainda salva localmente para não bloquear o fluxo
+        }
+      }
+
+      restaurantes.push(novo);
+      salvarListaLocal();
+      document.getElementById("sa-nome").value="";
+      document.getElementById("sa-slug").value="";
+      document.getElementById("sa-telefone").value="";
+      document.getElementById("sa-pix").value="";
+      document.getElementById("sa-email-dono").value="";
+      renderVisao();
+      renderLista();
+      mostrarToast("Restaurante cadastrado: "+nome);
+    }
+
+    /* ============ HELPERS ============ */
+    function escapeHtml(texto){
+      if(texto==null) return "";
+      const div = document.createElement("div");
+      div.textContent = String(texto);
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>
