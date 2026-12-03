@@ -235,6 +235,11 @@
     .header-compacto .contato-topo { font-size:11px; gap:8px; }
     .header-compacto .contato-topo a { font-size:11px; }
     .header-compacto .mesa { font-size:11px; padding:5px 14px; }
+    /* Grupos do header (sem a logo POLUIDORA) */
+    .header-esquerda { display:flex; align-items:center; gap:10px; }
+    .header-direita { display:flex; align-items:center; gap:10px; }
+    .busca { flex:1; max-width:340px; margin:0 8px; }
+    .busca input { width:100%; }
     .header-compacto .busca input { padding:8px 14px; font-size:12px; }
     .header-compacto .carrinho-header { padding:7px 14px; font-size:11.5px; }
     /* Grupo contato topo */
@@ -1758,30 +1763,27 @@
   </div>
 
   <header>
-    <a href="#" class="logo">PETRY</a>
-    <div class="contato-topo" id="contato-topo"></div>
-    <div class="mesa" id="mesa" role="button" tabindex="0">
-      <span class="mesa-icon">🍽️</span>
-      <span id="mesa-texto" data-i18n="mesa-texto">Sua Mesa</span>
-    </div>
-    <button class="btn-reserva" id="btn-reserva" title="Reservar mesa">📅 Reserva</button>
-    <div class="mesa-input-inline" id="mesa-input-inline">
-      <label style="font-size:11px; color:var(--muted); font-weight:800; text-transform:uppercase; letter-spacing:0.6px;" data-i18n="label-mesa">Mesa</label>
-      <input type="number" id="mesa-input-numero" min="1" placeholder="Nº" maxlength="3">
-      <button class="btn-confirmar-mesa" id="btn-confirmar-mesa">OK</button>
-      <span class="btn-cancelar-mesa" id="btn-cancelar-mesa">×</span>
+    <div class="header-esquerda">
+      <div class="mesa" id="mesa" role="button" tabindex="0">
+        <span class="mesa-icon">🍽️</span>
+        <span id="mesa-texto" data-i18n="mesa-texto">Sua Mesa</span>
+      </div>
+      <button class="btn-reserva" id="btn-reserva" title="Reservar mesa">📅 Reserva</button>
     </div>
     <div class="busca"><input type="text" id="busca" placeholder="Buscar prato…" data-i18n-placeholder="placeholder-busca"></div>
-    <div class="carrinho-header" id="carrinho-header" title="Carrinho">
-      <span class="carrinho-icone">🛒</span>
-      <span class="carrinho-label" data-i18n="carrinho-label">Carrinho</span>
-      <span class="carrinho-contador" id="carrinho-contador">0</span>
+    <div class="header-direita">
+      <div class="carrinho-header" id="carrinho-header" title="Carrinho">
+        <span class="carrinho-icone">🛒</span>
+        <span class="carrinho-label" data-i18n="carrinho-label">Carrinho</span>
+        <span class="carrinho-contador" id="carrinho-contador">0</span>
+      </div>
+      <button class="btn-historico" id="btn-historico" title="Meus pedidos">
+        <span class="historico-icone">🧾</span>
+        <span class="historico-label" data-i18n="historico-label">Histórico</span>
+      </button>
+      <button class="btn-config" id="btn-config" title="Configurações">⚙️</button>
+      <div class="contato-topo" id="contato-topo"></div>
     </div>
-    <button class="btn-historico" id="btn-historico" title="Meus pedidos">
-      <span class="historico-icone">🧾</span>
-      <span class="historico-label" data-i18n="historico-label">Histórico</span>
-    </button>
-    <button class="btn-config" id="btn-config" title="Configurações">⚙️</button>
   </header>
 
   <div class="filtro-bar">
