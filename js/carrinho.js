@@ -185,17 +185,16 @@ function confirmarMesa(){
   fecharInputMesa();
   mostrarToast(cm["toast-mesa-definida"]+" "+v);
 }
-mesaEl.addEventListener("click",abrirInputMesa);
-mesaEl.addEventListener("keydown",(e)=>{ if(e.key==="Enter") abrirInputMesa(); });
-btnConfirmarMesa.addEventListener("click",confirmarMesa);
-btnCancelarMesa.addEventListener("click",fecharInputMesa);
-mesaInputNumero.addEventListener("keydown",(e)=>{ if(e.key==="Enter") confirmarMesa(); });
+if(mesaEl){ mesaEl.addEventListener("click",abrirInputMesa); mesaEl.addEventListener("keydown",(e)=>{ if(e.key==="Enter") abrirInputMesa(); }); }
+if(btnConfirmarMesa) btnConfirmarMesa.addEventListener("click",confirmarMesa);
+if(btnCancelarMesa) btnCancelarMesa.addEventListener("click",fecharInputMesa);
+if(mesaInputNumero) mesaInputNumero.addEventListener("keydown",(e)=>{ if(e.key==="Enter") confirmarMesa(); });
 document.addEventListener("click",(e)=>{
-  if(mesaInputInline.style.display==="flex"&&!mesaInputInline.contains(e.target)&&!mesaEl.contains(e.target)){
+  if(mesaInputInline&&mesaInputInline.style.display==="flex"&&!mesaInputInline.contains(e.target)&&!mesaEl.contains(e.target)){
     fecharInputMesa();
   }
 });
-btnFinalizar.addEventListener("click",()=>{
+if(btnFinalizar) btnFinalizar.addEventListener("click",()=>{
   const bf=TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"];
   if(carrinho.length===0) return;
   if(!mesaSelecionada){ mostrarToast(bf["toast-informe-mesa"]); inputMesa.focus(); return; }
