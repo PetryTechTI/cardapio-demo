@@ -14,9 +14,9 @@ const PRATOS_PADRAO = [
   { id:2, cat:"destaques", nome:"Pizza Margherita", preco:"R$ 42,00", tag:"novo", has3d:true, glb:"prato.glb", dieta:"vegetariano", descricao:"Molho de tomate, muçarela de búfala e manjericão fresco. Forno a lenha.", dimensao:"Diâmetro 30 cm", imagem:"" },
   { id:3, cat:"pratos", nome:"Feijoada Completa", preco:"R$ 52,00", tag:"mais-pedido", has3d:true, glb:"prato.glb", dieta:"contem-gluten", descricao:"Feijão preto com carnes suínas, acompanhamentos e farofa.", dimensao:"Prato 27 cm", imagem:"" },
   { id:4, cat:"pratos", nome:"Strogonoff de Frango", preco:"R$ 38,00", tag:"", has3d:true, glb:"prato.glb", dieta:"sem-lactose", descricao:"Frango ao molho cremoso com batata palha e arroz branco.", dimensao:"Prato 24 cm", imagem:"" },
-  { id:5, cat:"lanches", nome:"X-Bacon", preco:"R$ 26,00", tag:"", has3d:false, glb:"", dieta:"contem-gluten", descricao:"Carne 150g, queijo prato, bacon crocante e molho especial.", dimensao:"Lanche 14 cm", imagem:"" },
-  { id:6, cat:"pizzas", nome:"Pizza Calabresa", preco:"R$ 44,00", tag:"", has3d:false, glb:"", dieta:"contem-gluten", descricao:"Calabresa, cebola e queijo mussarela. Forno a lenha.", dimensao:"Diâmetro 30 cm", imagem:"" },
-  { id:7, cat:"sobremesas", nome:"Pudim de Leite", preco:"R$ 14,00", tag:"", has3d:false, glb:"", dieta:"vegetariano", descricao:"Pudim clássico com calda de caramelo.", dimensao:"Porção 100 ml", imagem:"" },
+  { id:5, cat:"lanches", nome:"X-Bacon", preco:"R$ 26,00", tag:"", has3d:true, glb:"ham__cheese_sandwich.glb", dieta:"contem-gluten", descricao:"Carne 150g, queijo prato, bacon crocante e molho especial.", dimensao:"Lanche 14 cm", imagem:"" },
+  { id:6, cat:"pizzas", nome:"Pizza Calabresa", preco:"R$ 44,00", tag:"", has3d:true, glb:"prato.glb", dieta:"contem-gluten", descricao:"Calabresa, cebola e queijo mussarela. Forno a lenha.", dimensao:"Diâmetro 30 cm", imagem:"" },
+  { id:7, cat:"sobremesas", nome:"Pudim de Leite", preco:"R$ 14,00", tag:"", has3d:true, glb:"extra_chocolate_marshmallow_cupcake.glb", dieta:"vegetariano", descricao:"Pudim clássico com calda de caramelo.", dimensao:"Porção 100 ml", imagem:"" },
   { id:8, cat:"bebidas", nome:"Refrigerante Lata", preco:"R$ 6,00", tag:"", has3d:false, glb:"", dieta:"vegano", descricao:"Lata 350 ml gelada.", dimensao:"Lata 350 ml", imagem:"" },
 ];
 
@@ -223,7 +223,11 @@ const TRADUCOES = {
     "toast-comanda-gerada": "Comanda de cozinha gerada",
     "toast-comanda-erro": "Erro ao gerar comanda de cozinha",
     "toast-ar-requer-https": "AR requer HTTPS. Publique no GitHub Pages/Netlify/Vercel.",
-    "toast-reserva-confirmada": "Reserva confirmada"
+    "toast-reserva-confirmada": "Reserva confirmada",
+    "label-forma-pagamento": "Forma de pagamento",
+    "pagamento-pix": "Pix",
+    "pagamento-cartao": "Cartão",
+    "pagamento-dinheiro": "Dinheiro"
   },
   "en": {
     "nome-restaurante": "Petry",
@@ -649,12 +653,14 @@ function mostrarToast(texto,tipo="sucesso"){
 }
 
 /* ============ DADOS SALVOS PELO ADMIN (localStorage compartilhado) ============ */
-async function carregarDadosAdmin(){
+async function carregarDadosAdmin(slug){
   // Tenta Supabase primeiro
   if(typeof supabaseClient !== "undefined" && supabaseClient.disponivel()){
     try{
-      const dados = await supabaseClient.restaurante.carregar();
+      const dados = await supabaseClient.restaurante.carregar(slug);
       if(dados && dados.nome){
+        RESTAURANTE.id = dados.id;
+        RESTAURANTE.slug = dados.slug || slug;
         RESTAURANTE.nome = dados.nome;
         RESTAURANTE.descricao = dados.descricao || RESTAURANTE.descricao;
         RESTAURANTE.mesa = dados.mesa || RESTAURANTE.mesa;
@@ -662,6 +668,9 @@ async function carregarDadosAdmin(){
         RESTAURANTE.enderecoMaps = dados.enderecoMaps || RESTAURANTE.enderecoMaps;
         RESTAURANTE.horario = dados.horario || RESTAURANTE.horario;
         RESTAURANTE.telefone = dados.telefone || RESTAURANTE.telefone;
+        RESTAURANTE.pix = dados.pix || RESTAURANTE.pix;
+        RESTAURANTE.ativo = dados.ativo !== false;
+        RESTAURANTE.owner_id = dados.owner_id || null;
         if(Array.isArray(dados.pratos) && dados.pratos.length) PRATOS = dados.pratos;
         // Também grava no localStorage como cache
         try{ localStorage.setItem(CHAVE_ADMIN, JSON.stringify(dados)); }catch(e){}
@@ -674,6 +683,8 @@ async function carregarDadosAdmin(){
     const salvo = localStorage.getItem(CHAVE_ADMIN);
     if(!salvo) return false;
     const d = JSON.parse(salvo);
+    if(d.id) RESTAURANTE.id = d.id;
+    if(d.slug) RESTAURANTE.slug = d.slug;
     if(d.nome) RESTAURANTE.nome = d.nome;
     if(d.descricao) RESTAURANTE.descricao = d.descricao;
     if(d.mesa) RESTAURANTE.mesa = d.mesa;
@@ -681,6 +692,9 @@ async function carregarDadosAdmin(){
     if(d.enderecoMaps) RESTAURANTE.enderecoMaps = d.enderecoMaps;
     if(d.horario) RESTAURANTE.horario = d.horario;
     if(d.telefone) RESTAURANTE.telefone = d.telefone;
+    if(d.pix) RESTAURANTE.pix = d.pix;
+    if(d.ativo !== undefined) RESTAURANTE.ativo = d.ativo;
+    if(d.owner_id) RESTAURANTE.owner_id = d.owner_id;
     if(d.pratos && Array.isArray(d.pratos) && d.pratos.length) PRATOS = d.pratos;
     return true;
   }catch(e){ return false; }

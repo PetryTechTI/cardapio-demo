@@ -15,7 +15,7 @@
   <meta property="og:url" content="https://petrytechti.github.io/cardapio-demo/">
   <meta property="og:image" content="https://petrytechti.github.io/cardapio-demo/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
-  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <link rel="manifest" href="manifest.json">
@@ -1332,12 +1332,15 @@
       background:rgba(5,5,5,0.85); backdrop-filter:blur(10px);
       align-items:center; justify-content:center;
     }
+    #reserva-overlay.shown { display:flex; }
     .reserva-card {
       background:var(--surface); border:1px solid var(--glass-border);
       border-radius:28px; padding:34px 28px; max-width:420px; width:92vw;
-      box-shadow:var(--shadow); position:relative; animation:confirmaUp 0.45s cubic-bezier(.2,0,0,1);
-      text-align:center; display:flex; flex-direction:column; align-items:center;
+      box-shadow:var(--shadow); position:fixed; top:50%; left:50%; transform:translate(-50%,-50%);
+      animation:confirmaUp 0.45s cubic-bezier(.2,0,0,1);
+      text-align:center; display:none; flex-direction:column; align-items:center;
     }
+    .reserva-card.shown { display:flex; }
     .reserva-card .reserva-header,
     .reserva-card .reserva-grupo,
     .reserva-card .reserva-acoes,
@@ -1404,7 +1407,8 @@
       background:var(--surface); border:1px solid var(--glass-border);
       border-radius:28px; padding:36px 30px; text-align:center;
       max-width:440px; width:92vw; box-shadow:var(--shadow);
-      position:relative; animation:confirmaUp 0.45s cubic-bezier(.2,0,0,1);
+      position:fixed; top:50%; left:50%; transform:translate(-50%,-50%);
+      animation:confirmaUp 0.45s cubic-bezier(.2,0,0,1); display:none;
     }
     .avaliacao-card h2 {
       font-family:'Playfair Display', serif; font-size:22px; color:var(--text);
@@ -1754,7 +1758,7 @@
   </div>
 
   <header>
-    <a href="#" class="logo">PETRY<span>3D</span></a>
+    <a href="#" class="logo">PETRY</a>
     <div class="contato-topo" id="contato-topo"></div>
     <div class="mesa" id="mesa" role="button" tabindex="0">
       <span class="mesa-icon">🍽️</span>
@@ -2064,6 +2068,14 @@
         </div>
         <span id="cupom-mensagem" style="font-size:11px; color:var(--success); margin-top:6px; display:block;"></span>
         <button class="btn-remover-cupom" id="btn-remover-cupom" style="display:none; margin-top:6px; background:none; border:none; color:var(--gold); font-size:11px; font-weight:700; cursor:pointer; text-decoration:underline; padding:0;">Remover cupom</button>
+      </div>
+      <div class="pagamento-input">
+        <label data-i18n="label-forma-pagamento">Forma de pagamento</label>
+        <select id="forma-pagamento">
+          <option value="pix" data-i18n="pagamento-pix">Pix</option>
+          <option value="cartao" data-i18n="pagamento-cartao">Cartão</option>
+          <option value="dinheiro" data-i18n="pagamento-dinheiro">Dinheiro</option>
+        </select>
       </div>
       <button class="btn-finalizar" id="btn-finalizar" disabled>Resumo do Pedido</button>
       <button class="btn-outline" id="btn-whatsapp-pedido" style="margin-top:10px;width:100%;">📱 Enviar pelo WhatsApp</button>

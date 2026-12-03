@@ -359,12 +359,40 @@ if("serviceWorker" in navigator){
 
 /* ============ INIT ============ */
 (async()=>{
-  await carregarDadosAdmin();
+  await supabaseClient.init();
+  const params = new URLSearchParams(location.search);
+  const slug = params.get("r") || "demo";
+  const mesa = params.get("mesa");
+  if(mesa){
+    try{ localStorage.setItem("petry3d_mesa", mesa); }catch(e){}
+  }
+  await carregarDadosAdmin(slug);
   carregarCarrinho();
   carregarFavoritos();
   carregarAvaliacoes();
   sincronizarMesaHeader();
   aplicarConfiguracao();
+  if(RESTAURANTE && RESTAURANTE.ativo === false){
+    const aviso = document.createElement("div");
+    aviso.className="aviso-indisponivel";
+    aviso.innerHTML = `
+      <div class="aviso-box">
+        <h2>Cardápio temporariamente indisponível</h2>
+        <p>O restaurante <strong>${escapeHtml(RESTAURANTE.nome||"")}</strong> está pausado no momento. Volte mais tarde ou tente outro cardápio.</p>
+      </div>
+    `;
+    const estilo = document.createElement("style");
+    estilo.textContent = `
+      .aviso-indisponivel{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:9999;display:flex;align-items:center;justify-content:center;padding:1rem;color:#fff;font-family:Inter,sans-serif}
+      .aviso-box{background:#111;border:1px solid #333;border-radius:16px;padding:2rem 2.5rem;max-width:420px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,0.6)}
+      .aviso-box h2{margin:0 0 .5rem;font-family:Playfair Display,serif;color:#d4af37;font-size:1.5rem}
+      .aviso-box p{margin:0;color:#ccc;font-size:1rem}
+      .aviso-box strong{color:#fff}
+    `;
+    document.head.appendChild(estilo);
+    document.body.appendChild(aviso);
+    return;
+  }
   carregarConfig();
   carregarCategoria();
   processarURLInicial();

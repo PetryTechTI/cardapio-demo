@@ -267,9 +267,8 @@ btnPdfComanda.addEventListener("click",()=>{
 
 /* ============ WHATSAPP PEDIDO ============ */
 function telefoneRestaurante(){
-  const contato = document.getElementById("info-telefone");
-  if(contato) return contato.textContent.replace(/\D/g,"");
-  return "";
+  const tel = (RESTAURANTE && RESTAURANTE.telefone) ? String(RESTAURANTE.telefone) : RESTAURANTE_PADRAO.telefone;
+  return tel.replace(/\D/g,"");
 }
 function montarMensagemWhatsApp(){
   let subtotal=0; carrinho.forEach((item)=>{ subtotal+=item.precoNumero*item.qtd; });
@@ -282,15 +281,29 @@ function montarMensagemWhatsApp(){
   const total=subtotal-desconto;
   const mesa=mesaSelecionada||"Não informada";
   const obs=document.getElementById("carrinho-obs").value.trim();
+  const formaEl=document.getElementById("forma-pagamento");
+  const forma = formaEl ? (formaEl.value==="pix"?"Pix":formaEl.value==="cartao"?"Cartão":"Dinheiro") : "Pix";
   const itens=carrinho.map(i=>`• ${i.nome} x${i.qtd} – ${formatarPreco(i.precoNumero*i.qtd)}`).join("\n");
-  const msg=`*Novo Pedido – Petry 3D*\n\n*Itens:*\n${itens}\n\n*Mesa:* ${mesa}\n*Subtotal:* ${formatarPreco(subtotal)}\n${desconto>0?`*Desconto:* -${formatarPreco(desconto)}\n`:""}*Total:* ${formatarPreco(total)}\n${obs?`*Obs:* ${obs}\n`:""}\n*Enviado via Cardápio Digital 3D*`;
+  const msg=`*Novo Pedido – ${RESTAURANTE && RESTAURANTE.nome ? RESTAURANTE.nome : 'Petry 3D'}*\n\n*Itens:*\n${itens}\n\n*Mesa:* ${mesa}\n*Forma de pagamento:* ${forma}\n${cupomAplicado?`*Cupom:* ${cupomAplicado.codigo} (-${formatarPreco(desconto)})\n`:""}*Subtotal:* ${formatarPreco(subtotal)}\n*Total:* ${formatarPreco(total)}\n${obs?`*Obs:* ${obs}\n`:""}\n*Enviado via Cardápio Digital 3D*`;
   return msg;
 }
 btnWhatsappPedido.addEventListener("click",()=>{
   const wp=TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"];
   if(carrinho.length===0){ mostrarToast(wp["toast-carrinho-vazio"]); return; }
+  if(!mesaSelecionada){ mostrarToast(wp["toast-informe-mesa"]); inputMesa.focus(); return; }
   const tel=telefoneRestaurante();
   if(!tel){ mostrarToast(wp["toast-tel-nao-cadastrado"]); return; }
+  // Salva o pedido no Supabase/localStorage antes de abrir o WhatsApp
+  let subtotal=0; carrinho.forEach((item)=>{ subtotal+=item.precoNumero*item.qtd; });
+  let desconto=0;
+  if(cupomAplicado){
+    if(cupomAplicado.tipo==="percentual") desconto=subtotal*(cupomAplicado.valor/100);
+    else desconto=cupomAplicado.valor;
+    desconto=Math.min(desconto,subtotal);
+  }
+  const total=subtotal-desconto;
+  const obs=document.getElementById("carrinho-obs").value.trim();
+  adicionarPedido(subtotal,desconto,total,mesaSelecionada,obs,carrinho);
   const msg=montarMensagemWhatsApp();
   const url=`https://wa.me/${tel}?text=${encodeURIComponent(msg)}`;
   window.open(url,"_blank");
@@ -400,7 +413,7 @@ function gerarPDFComanda(){
       </table>
     </div>
     <div style="font-size:11px; color:#8a8a82; border-top:1px solid #1f1f1f; padding-top:10px; text-transform:uppercase; letter-spacing:0.5px;">
-      Impresso para preparo na cozinha · Petry 3D
+      Impresso para preparo na cozinha · ${RESTAURANTE && RESTAURANTE.nome ? RESTAURANTE.nome : 'Petry 3D'}
     </div>
   `;
   document.body.appendChild(el);

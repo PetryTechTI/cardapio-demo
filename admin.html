@@ -15,22 +15,45 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <script>
-    // Desliga Service Workers antigos (v2/v3) o mais cedo possível para evitar
-    // que sirvam conteúdos em cache incorretos (tela preta / index.html no admin).
+    // E-mail do dono da SaaS (super admin). Deve coincidir com SUPER_ADMIN_EMAIL do admin-login.html e super-admin.html.
+    const SUPER_ADMIN_EMAIL = "seu@email.com";
+
+    // Estado do admin logado
+    window.ADMIN_USUARIO = null;        // { email, id }
+    window.EH_SUPER_ADMIN = false;
+    window.RESTAURANTE_ATIVO_ID = null;   // id do restaurante sendo gerenciado
+    window.RESTAURANTE_ATIVO_SLUG = null; // slug do restaurante sendo gerenciado
+
+    // Desliga Service Workers antigos (v2/v3) para evitar conteúdos em cache incorretos.
     if("serviceWorker" in navigator){
       navigator.serviceWorker.getRegistrations().then((regs)=>{
         regs.forEach((r)=>r.unregister());
       });
     }
-    // Proteção de sessão: se não estiver logado (ou a sessão expirou), redireciona ANTES de renderizar anything.
-    (function(){
-      const sessao = localStorage.getItem("petry3d_login_sessao");
-      const expira = localStorage.getItem("petry3d_login_expira");
-      if(sessao !== "1" || !expira || Date.now() > parseInt(expira,10)){
+
+    // Proteção de sessão via Supabase Auth: se não houver sessão, redireciona ao login.
+    (async()=>{
+      await supabaseClient.init();
+      const sb = supabaseClient.cliente();
+      const { data: { session }, error } = await sb.auth.getSession();
+      if(error || !session){
         localStorage.removeItem("petry3d_login_sessao");
         localStorage.removeItem("petry3d_login_expira");
         location.replace("admin-login.html");
+        return;
       }
+      const user = session.user;
+      window.ADMIN_USUARIO = { id: user.id, email: user.email };
+      if(user.email && user.email.toLowerCase() === SUPER_ADMIN_EMAIL.toLowerCase()){
+        window.EH_SUPER_ADMIN = true;
+      }
+      // Se vier ?r=slug na URL e for super admin, usa esse slug; senão usa o restaurante do owner_id.
+      const params = new URLSearchParams(location.search);
+      const slugUrl = params.get("r");
+      if(slugUrl && window.EH_SUPER_ADMIN){
+        window.RESTAURANTE_ATIVO_SLUG = slugUrl;
+      }
+      // Se não for super admin, ignora qualquer ?r= na URL (só gerencia o próprio restaurante).
     })();
   </script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
@@ -426,7 +449,7 @@
         <div id="pagina-titulo">Visão Geral</div>
       </div>
       <div class="header-actions">
-        <a href="index.html" target="_blank" class="btn-voltar">→ Abrir cardápio</a>
+        <a id="link-abrir-cardapio" href="index.html" target="_blank" class="btn-voltar">→ Abrir cardápio</a>
       </div>
     </header>
 
@@ -815,9 +838,18 @@
   </footer>
 
   <script>
-    function fazerLogout(){
+    async function fazerLogout(){
+      try{
+        const sb = supabaseClient.cliente();
+        if(sb) await sb.auth.signOut();
+      }catch(e){ console.warn("[Admin] logout falhou:", e.message); }
       localStorage.removeItem("petry3d_login_sessao");
       localStorage.removeItem("petry3d_login_expira");
+      localStorage.removeItem("petry3d_super_admin");
+      window.ADMIN_USUARIO = null;
+      window.EH_SUPER_ADMIN = false;
+      window.RESTAURANTE_ATIVO_ID = null;
+      window.RESTAURANTE_ATIVO_SLUG = null;
       location.href = "admin-login.html";
     }
 
@@ -848,9 +880,9 @@
         { id:2, nome:"Pizza Margherita", cat:"destaques", preco:"R$ 42,00", tag:"novo", has3d:true, glb:"prato.glb", descricao:"Molho de tomate, muçarela de búfala e manjericão fresco. Forno a lenha.", dimensao:"Diâmetro 30 cm", imagem:"", disponivel:true },
         { id:3, nome:"Feijoada Completa", cat:"pratos", preco:"R$ 52,00", tag:"chef", has3d:true, glb:"prato.glb", descricao:"Feijão preto com carnes suínas, acompanhamentos e farofa.", dimensao:"Prato 27 cm", imagem:"", disponivel:true },
         { id:4, nome:"Strogonoff de Frango", cat:"pratos", preco:"R$ 38,00", tag:"", has3d:true, glb:"prato.glb", descricao:"Frango ao molho cremoso com batata palha e arroz branco.", dimensao:"Prato 24 cm", imagem:"", disponivel:true },
-        { id:5, nome:"X-Bacon", cat:"lanches", preco:"R$ 26,00", tag:"", has3d:false, glb:"", descricao:"Carne 150g, queijo prato, bacon crocante e molho especial.", dimensao:"Lanche 14 cm", imagem:"", disponivel:true },
-        { id:6, nome:"Pizza Calabresa", cat:"pizzas", preco:"R$ 44,00", tag:"", has3d:false, glb:"", descricao:"Calabresa, cebola e queijo mussarela. Forno a lenha.", dimensao:"Diâmetro 30 cm", imagem:"", disponivel:true },
-        { id:7, nome:"Pudim de Leite", cat:"sobremesas", preco:"R$ 14,00", tag:"", has3d:false, glb:"", descricao:"Pudim clássico com calda de caramelo.", dimensao:"Porção 100 ml", imagem:"", disponivel:true },
+        { id:5, nome:"X-Bacon", cat:"lanches", preco:"R$ 26,00", tag:"", has3d:true, glb:"ham__cheese_sandwich.glb", descricao:"Carne 150g, queijo prato, bacon crocante e molho especial.", dimensao:"Lanche 14 cm", imagem:"", disponivel:true },
+        { id:6, nome:"Pizza Calabresa", cat:"pizzas", preco:"R$ 44,00", tag:"", has3d:true, glb:"prato.glb", descricao:"Calabresa, cebola e queijo mussarela. Forno a lenha.", dimensao:"Diâmetro 30 cm", imagem:"", disponivel:true },
+        { id:7, nome:"Pudim de Leite", cat:"sobremesas", preco:"R$ 14,00", tag:"", has3d:true, glb:"extra_chocolate_marshmallow_cupcake.glb", descricao:"Pudim clássico com calda de caramelo.", dimensao:"Porção 100 ml", imagem:"", disponivel:true },
         { id:8, nome:"Refrigerante Lata", cat:"bebidas", preco:"R$ 6,00", tag:"", has3d:false, glb:"", descricao:"Lata 350 ml gelada.", dimensao:"Lata 350 ml", imagem:"", disponivel:true },
       ]
     };
@@ -878,9 +910,10 @@
     function salvarDadosLocal(dados){ localStorage.setItem(CHAVE, JSON.stringify(dados)); }
 
     async function carregarPratos(){
+      const slug = window.RESTAURANTE_ATIVO_SLUG;
       if(supabaseClient.disponivel()){
         try{
-          const dados = await supabaseClient.restaurante.carregar();
+          const dados = await supabaseClient.restaurante.carregar(slug);
           if(dados && Array.isArray(dados.pratos)){
             pratosAdmin = dados.pratos;
             return;
@@ -892,9 +925,10 @@
     }
 
     async function carregarPedidos(){
+      const restauranteId = window.RESTAURANTE_ATIVO_ID;
       if(supabaseClient.disponivel()){
         try{
-          const dados = await supabaseClient.pedidos.carregar();
+          const dados = await supabaseClient.pedidos.carregar(restauranteId);
           if(Array.isArray(dados)){
             pedidos = dados.map(p=>({
               id: p.id,
@@ -919,21 +953,23 @@
       }catch(e){ pedidos = []; }
     }
     async function salvarPedidos(){
+      const restauranteId = window.RESTAURANTE_ATIVO_ID;
       try{ localStorage.setItem(CHAVE_PEDIDOS, JSON.stringify(pedidos)); }catch(e){}
       if(supabaseClient.disponivel()){
         try{
           // Salva cada pedido individualmente (upsert por id)
           for(const p of pedidos){
-            await supabaseClient.pedidos.salvar(p);
+            await supabaseClient.pedidos.salvar({ ...p, restaurante_id: restauranteId });
           }
         }catch(e){ console.warn("[Supabase] salvarPedidos falhou:", e.message); }
       }
     }
 
     async function carregarMesas(){
+      const restauranteId = window.RESTAURANTE_ATIVO_ID;
       if(supabaseClient.disponivel()){
         try{
-          const dados = await supabaseClient.mesas.carregar();
+          const dados = await supabaseClient.mesas.carregar(restauranteId);
           if(Array.isArray(dados)){
             mesas = dados.map(m=>({
               id: m.id,
@@ -951,18 +987,20 @@
       }catch(e){ mesas = []; }
     }
     async function salvarMesas(){
+      const restauranteId = window.RESTAURANTE_ATIVO_ID;
       try{ localStorage.setItem(CHAVE_MESAS, JSON.stringify(mesas)); }catch(e){}
       if(supabaseClient.disponivel()){
         try{
-          await supabaseClient.mesas.salvar(mesas);
+          await supabaseClient.mesas.salvar(mesas, restauranteId);
         }catch(e){ console.warn("[Supabase] salvarMesas falhou:", e.message); }
       }
     }
 
     async function carregarCupons(){
+      const restauranteId = window.RESTAURANTE_ATIVO_ID;
       if(supabaseClient.disponivel()){
         try{
-          const dados = await supabaseClient.cupons.carregar();
+          const dados = await supabaseClient.cupons.carregar(restauranteId);
           if(Array.isArray(dados)){
             cupons = dados.map(c=>({
               id: c.id,
@@ -983,10 +1021,11 @@
       }catch(e){ cupons = []; }
     }
     async function salvarCupons(){
+      const restauranteId = window.RESTAURANTE_ATIVO_ID;
       try{ localStorage.setItem(CHAVE_CUPOMS, JSON.stringify(cupons)); }catch(e){}
       if(supabaseClient.disponivel()){
         try{
-          await supabaseClient.cupons.salvar(cupons);
+          await supabaseClient.cupons.salvar(cupons, restauranteId);
         }catch(e){ console.warn("[Supabase] salvarCupons falhou:", e.message); }
       }
     }
@@ -1565,6 +1604,9 @@
     /* ============ SALVAR DADOS ============ */
     async function salvarDados(){
       const dados = {
+        id: window.RESTAURANTE_ATIVO_ID,
+        slug: window.RESTAURANTE_ATIVO_SLUG,
+        restaurante_id: window.RESTAURANTE_ATIVO_ID,
         nome: document.getElementById("input-nome").value.trim() || PADRAO.nome,
         endereco: document.getElementById("input-endereco").value.trim() || PADRAO.endereco,
         enderecoMaps: document.getElementById("input-endereçomaps").value.trim() || PADRAO.enderecoMaps,
@@ -1588,6 +1630,9 @@
     }
     async function salvarPratos(){
       const d = carregarDados();
+      d.id = window.RESTAURANTE_ATIVO_ID;
+      d.slug = window.RESTAURANTE_ATIVO_SLUG;
+      d.restaurante_id = window.RESTAURANTE_ATIVO_ID;
       d.pratos = pratosAdmin;
       salvarDadosLocal(d);
       if(supabaseClient.disponivel()){
@@ -1602,18 +1647,19 @@
       mostrarToast("Pratos salvos");
     }
     async function limparDados(){
-      if(!confirm("Tem certeza que deseja limpar todos os dados salvos?")) return;
+      if(!confirm("Tem certeza que deseja limpar todos os dados deste restaurante?")) return;
+      const restauranteId = window.RESTAURANTE_ATIVO_ID;
       localStorage.removeItem(CHAVE);
       localStorage.removeItem(CHAVE_PEDIDOS);
       localStorage.removeItem(CHAVE_MESAS);
       localStorage.removeItem(CHAVE_CUPOMS);
       localStorage.removeItem("petry3d_login_sessao");
-      if(supabaseClient.disponivel()){
+      if(supabaseClient.disponivel() && restauranteId){
         try{
-          await supabaseClient.cliente().from("restaurante").delete().neq("id", 0);
-          await supabaseClient.cliente().from("pedidos").delete().neq("id", 0);
-          await supabaseClient.cliente().from("mesas").delete().neq("id", 0);
-          await supabaseClient.cliente().from("cupons").delete().neq("id", 0);
+          await supabaseClient.cliente().from("pedidos").delete().eq("restaurante_id", restauranteId);
+          await supabaseClient.cliente().from("mesas").delete().eq("restaurante_id", restauranteId);
+          await supabaseClient.cliente().from("cupons").delete().eq("restaurante_id", restauranteId);
+          await supabaseClient.cliente().from("avaliacoes").delete().eq("restaurante_id", restauranteId);
         }catch(e){ console.warn("[Supabase] limparDados falhou:", e.message); }
       }
       location.reload();
@@ -1652,6 +1698,9 @@
             has3d: !!p.has3d,
             disponivel: p.disponivel !== false
           }));
+          dados.id = window.RESTAURANTE_ATIVO_ID;
+          dados.slug = window.RESTAURANTE_ATIVO_SLUG;
+          dados.restaurante_id = window.RESTAURANTE_ATIVO_ID;
           salvarDadosLocal(dados);
           if(supabaseClient.disponivel()){
             try{
@@ -1660,15 +1709,15 @@
           }
           carregarPratos();
           if(Array.isArray(dados.pedidos)){
-            pedidos = dados.pedidos.filter(p=>p && p.id);
+            pedidos = dados.pedidos.filter(p=>p && p.id).map(p=>({...p, restaurante_id: window.RESTAURANTE_ATIVO_ID}));
             await salvarPedidos();
           }
           if(Array.isArray(dados.mesas)){
-            mesas = dados.mesas.filter(m=>m && m.id && m.numero);
+            mesas = dados.mesas.filter(m=>m && m.id && m.numero).map(m=>({...m, restaurante_id: window.RESTAURANTE_ATIVO_ID}));
             await salvarMesas();
           }
           if(Array.isArray(dados.cupons)){
-            cupons = dados.cupons.filter(c=>c && c.id && c.codigo);
+            cupons = dados.cupons.filter(c=>c && c.id && c.codigo).map(c=>({...c, restaurante_id: window.RESTAURANTE_ATIVO_ID}));
             await salvarCupons();
           }
           renderTabelaPratos();
@@ -1769,16 +1818,64 @@
       if(e.key === "petry3d_pedidos" && e.newValue){ notificarNovoPedido(); }
     });
 
-    // Inicializa Supabase (se credenciais configuradas) e carrega dados
-    (async()=>{
-      supabaseClient.init();
+    // Inicializa Supabase (se credenciais configuradas) e carrega dados do restaurante ativo
+    async function inicializarAdmin(){
+      await supabaseClient.init();
+      const sb = supabaseClient.cliente();
+
+      // Determina o slug do restaurante a carregar
+      let slug = window.RESTAURANTE_ATIVO_SLUG || null;
+
+      if(!slug && !window.EH_SUPER_ADMIN){
+        // Dono comum: busca o restaurante vinculado ao owner_id (auth.uid)
+        const { data: restaurantes, error } = await sb
+          .from("restaurante")
+          .select("id, slug, nome, ativo")
+          .eq("owner_id", window.ADMIN_USUARIO.id)
+          .limit(1);
+        if(error){
+          console.warn("[Admin] busca restaurante por owner_id falhou:", error.message);
+        }
+        if(restaurantes && restaurantes.length>0){
+          const r = restaurantes[0];
+          window.RESTAURANTE_ATIVO_ID = r.id;
+          window.RESTAURANTE_ATIVO_SLUG = r.slug;
+          slug = r.slug;
+        }
+      }
+
+      // Atualiza link "Abrir cardápio" com o slug do restaurante
+      const linkCardapio = document.getElementById("link-abrir-cardapio");
+      if(linkCardapio && slug){
+        linkCardapio.href = `index.html?r=${encodeURIComponent(slug)}`;
+      }
+
+      // Carrega os dados do restaurante via core.js (carregarDadosAdmin recebe slug)
+      if(slug){
+        await carregarDadosAdmin(slug);
+        window.RESTAURANTE_ATIVO_ID = RESTAURANTE.id;
+        window.RESTAURANTE_ATIVO_SLUG = RESTAURANTE.slug || slug;
+      } else {
+        // Sem restaurante vinculado: mostra aviso e não carrega nada
+        mostrarToast("Nenhum restaurante vinculado a esta conta.");
+        return;
+      }
+
       await carregarPratos();
       await carregarPedidos();
       await carregarMesas();
       await carregarCupons();
       preencherFormulario();
       renderVisao();
-    })();
+
+      // Atualiza título da página com o nome do restaurante
+      const tituloEl = document.getElementById("pagina-titulo");
+      if(tituloEl && RESTAURANTE){
+        tituloEl.textContent = RESTAURANTE.nome || "Visão Geral";
+      }
+    }
+
+    inicializarAdmin();
 
     // Força limpeza de Service Workers antigos (v2 servia index.html no fallback)
     // e registra o novo (v3) para o admin não ficar com tela preta.

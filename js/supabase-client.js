@@ -1,10 +1,13 @@
-/* ============ SUPABASE CLIENT — Backend mínimo para persistência na nuvem ============
+/* ============ SUPABASE CLIENT — Backend mínimo para persistência na nuvem (multi-tenant) ============
  *
  * Este módulo integra o cardápio Petry 3D com o Supabase (PostgreSQL + REST API).
  * Funciona em site estático (GitHub Pages) via CDN, sem build step.
  *
  * Estratégia híbrida: grava em localStorage E Supabase. Ao carregar, tenta Supabase
  * primeiro; se falhar (sem rede, sem credenciais), cai no localStorage.
+ *
+ * MULTI-TENANCY: todas as consultas são filtradas por restaurante (slug ou restaurante_id)
+ * para que cada restaurante veja apenas seus próprios dados.
  *
  * Configure SUPABASE_URL e SUPABASE_ANON_KEY abaixo com os valores do seu projeto
  * no painel do Supabase (Project Settings → API).
@@ -42,7 +45,7 @@ function initSupabase(){
 /* ============ HELPERS DE TABELA ============
 
    Mapeamento localStorage → Supabase:
-   petry3d_admin        → tabela "restaurante"  (1 linha com dados + pratos em JSON)
+   petry3d_admin        → tabela "restaurante"  (1 linha por restaurante, pratos em JSON)
    petry3d_pedidos      → tabela "pedidos"
    petry3d_mesas        → tabela "mesas"
    petry3d_cupons       → tabela "cupons"
@@ -50,17 +53,22 @@ function initSupabase(){
    petry3d_avaliacoes   → tabela "avaliacoes"
    petry3d_config       → tabela "configuracao"
 
+   Todas as funções de leitura recebem restauranteId (ou slug) e filtram por ele.
+   Todas as funções de gravação incluem restaurante_id no payload.
+
 */
 
 /* -------- RESTAURANTE / PRATOS -------- */
-async function supabaseCarregarRestaurante(){
+async function supabaseCarregarRestaurante(slug){
   if(!supabaseDisponivel) return null;
   try{
-    const { data, error } = await supabaseInstance
-      .from("restaurante")
-      .select("*")
-      .eq("id", 1)
-      .single();
+    let query = supabaseInstance.from("restaurante").select("*").single();
+    if(slug){
+      query = query.eq("slug", slug);
+    } else {
+      query = query.eq("id", 1);
+    }
+    const { data, error } = await query;
     if(error) throw error;
     return data || null;
   }catch(e){
@@ -73,7 +81,9 @@ async function supabaseSalvarRestaurante(dados){
   if(!supabaseDisponivel) return false;
   try{
     const payload = {
-      id: 1,
+      id: dados.id || 1,
+      slug: dados.slug || "",
+      owner_id: dados.owner_id || null,
       nome: dados.nome || "",
       endereco: dados.endereco || "",
       enderecoMaps: dados.enderecoMaps || "",
@@ -84,7 +94,7 @@ async function supabaseSalvarRestaurante(dados){
       pratos: Array.isArray(dados.pratos) ? dados.pratos : [],
       updated_at: new Date().toISOString()
     };
-    const { error } = await supabase
+    const { error } = await supabaseInstance
       .from("restaurante")
       .upsert(payload, { onConflict: "id" });
     if(error) throw error;
@@ -96,13 +106,17 @@ async function supabaseSalvarRestaurante(dados){
 }
 
 /* -------- PEDIDOS -------- */
-async function supabaseCarregarPedidos(){
+async function supabaseCarregarPedidos(restauranteId){
   if(!supabaseDisponivel) return null;
   try{
-    const { data, error } = await supabase
+    let query = supabaseInstance
       .from("pedidos")
       .select("*")
       .order("created_at", { ascending: false });
+    if(restauranteId){
+      query = query.eq("restaurante_id", restauranteId);
+    }
+    const { data, error } = await query;
     if(error) throw error;
     return Array.isArray(data) ? data : [];
   }catch(e){
@@ -116,6 +130,7 @@ async function supabaseSalvarPedido(pedido){
   try{
     const payload = {
       id: pedido.id || Math.floor(Math.random()*1e9),
+      restaurante_id: pedido.restaurante_id || null,
       mesa: pedido.mesa || "",
       obs: pedido.obs || "",
       subtotal: pedido.subtotal || 0,
@@ -136,13 +151,17 @@ async function supabaseSalvarPedido(pedido){
   }
 }
 
-async function supabaseAtualizarStatusPedido(id, status){
+async function supabaseAtualizarStatusPedido(id, status, restauranteId){
   if(!supabaseDisponivel) return false;
   try{
-    const { error } = await supabase
+    let query = supabaseInstance
       .from("pedidos")
       .update({ status, updated_at: new Date().toISOString() })
       .eq("id", id);
+    if(restauranteId){
+      query = query.eq("restaurante_id", restauranteId);
+    }
+    const { error } = await query;
     if(error) throw error;
     return true;
   }catch(e){
@@ -152,10 +171,14 @@ async function supabaseAtualizarStatusPedido(id, status){
 }
 
 /* -------- MESAS -------- */
-async function supabaseCarregarMesas(){
+async function supabaseCarregarMesas(restauranteId){
   if(!supabaseDisponivel) return null;
   try{
-    const { data, error } = await supabaseInstance.from("mesas").select("*").order("numero");
+    let query = supabaseInstance.from("mesas").select("*").order("numero");
+    if(restauranteId){
+      query = query.eq("restaurante_id", restauranteId);
+    }
+    const { data, error } = await query;
     if(error) throw error;
     return Array.isArray(data) ? data : [];
   }catch(e){
@@ -164,13 +187,22 @@ async function supabaseCarregarMesas(){
   }
 }
 
-async function supabaseSalvarMesas(mesas){
+async function supabaseSalvarMesas(mesas, restauranteId){
   if(!supabaseDisponivel) return false;
   try{
-    // Substitui todas as mesas (delete + insert) — simples e funcional para demo
-    await supabaseInstance.from("mesas").delete().neq("id", 0);
+    let delQuery = supabaseInstance.from("mesas").delete().neq("id", 0);
+    if(restauranteId){
+      delQuery = delQuery.eq("restaurante_id", restauranteId);
+    }
+    await delQuery;
     if(Array.isArray(mesas) && mesas.length){
-      const payload = mesas.map(m=>({ id: m.id || Date.now(), numero: m.numero, ativa: !!m.ativa, updated_at: new Date().toISOString() }));
+      const payload = mesas.map(m=>({
+        id: m.id || Date.now(),
+        restaurante_id: restauranteId || null,
+        numero: m.numero,
+        ativa: !!m.ativa,
+        updated_at: new Date().toISOString()
+      }));
       const { error } = await supabaseInstance.from("mesas").insert(payload);
       if(error) throw error;
     }
@@ -182,10 +214,14 @@ async function supabaseSalvarMesas(mesas){
 }
 
 /* -------- CUPONS -------- */
-async function supabaseCarregarCupons(){
+async function supabaseCarregarCupons(restauranteId){
   if(!supabaseDisponivel) return null;
   try{
-    const { data, error } = await supabaseInstance.from("cupons").select("*");
+    let query = supabaseInstance.from("cupons").select("*");
+    if(restauranteId){
+      query = query.eq("restaurante_id", restauranteId);
+    }
+    const { data, error } = await query;
     if(error) throw error;
     return Array.isArray(data) ? data : [];
   }catch(e){
@@ -194,13 +230,18 @@ async function supabaseCarregarCupons(){
   }
 }
 
-async function supabaseSalvarCupons(cupons){
+async function supabaseSalvarCupons(cupons, restauranteId){
   if(!supabaseDisponivel) return false;
   try{
-    await supabaseInstance.from("cupons").delete().neq("id", 0);
+    let delQuery = supabaseInstance.from("cupons").delete().neq("id", 0);
+    if(restauranteId){
+      delQuery = delQuery.eq("restaurante_id", restauranteId);
+    }
+    await delQuery;
     if(Array.isArray(cupons) && cupons.length){
       const payload = cupons.map(c=>({
         id: c.id || Date.now(),
+        restaurante_id: restauranteId || null,
         codigo: c.codigo,
         tipo: c.tipo,
         valor: c.valor,
@@ -219,10 +260,14 @@ async function supabaseSalvarCupons(cupons){
 }
 
 /* -------- FAVORITOS -------- */
-async function supabaseCarregarFavoritos(){
+async function supabaseCarregarFavoritos(restauranteId){
   if(!supabaseDisponivel) return null;
   try{
-    const { data, error } = await supabaseInstance.from("favoritos").select("prato_id");
+    let query = supabaseInstance.from("favoritos").select("prato_id, restaurante_id");
+    if(restauranteId){
+      query = query.eq("restaurante_id", restauranteId);
+    }
+    const { data, error } = await query;
     if(error) throw error;
     return Array.isArray(data) ? data.map(r=>r.prato_id) : [];
   }catch(e){
@@ -231,13 +276,22 @@ async function supabaseCarregarFavoritos(){
   }
 }
 
-async function supabaseSalvarFavoritos(pratoIds){
+async function supabaseSalvarFavoritos(pratoIds, restauranteId){
   if(!supabaseDisponivel) return false;
   try{
     const ids = Array.isArray(pratoIds) ? pratoIds : [...pratoIds];
-    await supabaseInstance.from("favoritos").delete().neq("id", 0);
+    let delQuery = supabaseInstance.from("favoritos").delete().neq("id", 0);
+    if(restauranteId){
+      delQuery = delQuery.eq("restaurante_id", restauranteId);
+    }
+    await delQuery;
     if(ids.length){
-      const payload = ids.map((id, idx)=>({ id: idx + 1, prato_id: id, updated_at: new Date().toISOString() }));
+      const payload = ids.map((id, idx)=>({
+        id: idx + 1,
+        restaurante_id: restauranteId || null,
+        prato_id: id,
+        updated_at: new Date().toISOString()
+      }));
       const { error } = await supabaseInstance.from("favoritos").insert(payload);
       if(error) throw error;
     }
@@ -249,10 +303,14 @@ async function supabaseSalvarFavoritos(pratoIds){
 }
 
 /* -------- AVALIAÇÕES -------- */
-async function supabaseCarregarAvaliacoes(){
+async function supabaseCarregarAvaliacoes(restauranteId){
   if(!supabaseDisponivel) return null;
   try{
-    const { data, error } = await supabaseInstance.from("avaliacoes").select("*");
+    let query = supabaseInstance.from("avaliacoes").select("*");
+    if(restauranteId){
+      query = query.eq("restaurante_id", restauranteId);
+    }
+    const { data, error } = await query;
     if(error) throw error;
     const resultado = {};
     (Array.isArray(data) ? data : []).forEach(r=>{
@@ -266,11 +324,12 @@ async function supabaseCarregarAvaliacoes(){
   }
 }
 
-async function supabaseSalvarAvaliacao(pratoId, nota){
+async function supabaseSalvarAvaliacao(pratoId, nota, restauranteId){
   if(!supabaseDisponivel) return false;
   try{
     const { error } = await supabaseInstance.from("avaliacoes").insert([{
       prato_id: pratoId,
+      restaurante_id: restauranteId || null,
       nota: Number(nota),
       created_at: new Date().toISOString()
     }]);
@@ -282,11 +341,49 @@ async function supabaseSalvarAvaliacao(pratoId, nota){
   }
 }
 
-/* -------- CONFIGURAÇÃO -------- */
-async function supabaseCarregarConfig(){
+/* -------- SUPER ADMIN: listagem de todos restaurantes -------- */
+async function supabaseListarRestaurantes(){
   if(!supabaseDisponivel) return null;
   try{
-    const { data, error } = await supabaseInstance.from("configuracao").select("*").eq("id", 1).single();
+    const { data, error } = await supabaseInstance
+      .from("restaurante")
+      .select("id, slug, nome, telefone, pix, ativo, created_at, owner_id")
+      .order("created_at", { ascending: false });
+    if(error) throw error;
+    return Array.isArray(data) ? data : [];
+  }catch(e){
+    console.warn("[Supabase] listarRestaurantes falhou:", e.message);
+    return null;
+  }
+}
+
+async function supabaseAlternarStatusRestaurante(id, ativo){
+  if(!supabaseDisponivel) return false;
+  try{
+    const { error } = await supabaseInstance
+      .from("restaurante")
+      .update({ ativo: !!ativo, updated_at: new Date().toISOString() })
+      .eq("id", id);
+    if(error) throw error;
+    return true;
+  }catch(e){
+    console.warn("[Supabase] alternarStatusRestaurante falhou:", e.message);
+    return false;
+  }
+}
+
+/* -------- CONFIGURAÇÃO -------- */
+async function supabaseCarregarConfig(restauranteId){
+  if(!supabaseDisponivel) return null;
+  try{
+    let query = supabaseInstance.from("configuracao").select("*");
+    if(restauranteId){
+      query = query.eq("restaurante_id", restauranteId);
+    } else {
+      query = query.eq("id", 1);
+    }
+    query = query.single();
+    const { data, error } = await query;
     if(error) throw error;
     return data || null;
   }catch(e){
@@ -295,11 +392,12 @@ async function supabaseCarregarConfig(){
   }
 }
 
-async function supabaseSalvarConfig(config){
+async function supabaseSalvarConfig(config, restauranteId){
   if(!supabaseDisponivel) return false;
   try{
     const payload = {
-      id: 1,
+      id: config.id || 1,
+      restaurante_id: restauranteId || null,
       tema: config.tema || "escuro",
       idioma: config.idioma || "pt-BR",
       modo: config.modo || "3d",
@@ -321,7 +419,7 @@ window.supabaseClient = {
   init: initSupabase,
   disponivel: () => supabaseDisponivel,
   cliente: () => supabaseInstance,
-  restaurante: { carregar: supabaseCarregarRestaurante, salvar: supabaseSalvarRestaurante },
+  restaurante: { carregar: supabaseCarregarRestaurante, salvar: supabaseSalvarRestaurante, listar: supabaseListarRestaurantes, alternarStatus: supabaseAlternarStatusRestaurante },
   pedidos: { carregar: supabaseCarregarPedidos, salvar: supabaseSalvarPedido, atualizarStatus: supabaseAtualizarStatusPedido },
   mesas: { carregar: supabaseCarregarMesas, salvar: supabaseSalvarMesas },
   cupons: { carregar: supabaseCarregarCupons, salvar: supabaseSalvarCupons },

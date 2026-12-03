@@ -13,23 +13,25 @@ function carregarHistorico(){
 }
 async function salvarHistorico(){
   try{ localStorage.setItem(CHAVE_PEDIDOS, JSON.stringify(PEDIDOS)); }catch(e){}
+  const restauranteId = (typeof RESTAURANTE !== "undefined" && RESTAURANTE.id) ? RESTAURANTE.id : null;
   if(typeof supabaseClient !== "undefined" && supabaseClient.disponivel()){
     try{
       for(const p of PEDIDOS){
-        await supabaseClient.pedidos.salvar(p);
+        await supabaseClient.pedidos.salvar({...p, restaurante_id: restauranteId});
       }
     }catch(e){ console.warn("[Supabase] salvarHistorico falhou:", e.message); }
   }
 }
 async function adicionarPedido(subtotal,desconto,total,mesa,obs,itens){
-  const pedido={ id:Date.now(), data:new Date().toISOString(), mesa, obs, subtotal, desconto, total, status:"recebido", itens:itens.map(i=>({nome:i.nome,qtd:i.qtd,subtotal:i.precoNumero*i.qtd})) };
+  const restauranteId = (typeof RESTAURANTE !== "undefined" && RESTAURANTE.id) ? RESTAURANTE.id : null;
+  const pedido={ id:Date.now(), data:new Date().toISOString(), mesa, obs, subtotal, desconto, total, status:"recebido", itens:itens.map(i=>({nome:i.nome,qtd:i.qtd,subtotal:i.precoNumero*i.qtd})), restaurante_id: restauranteId };
   PEDIDOS.unshift(pedido);
   if(PEDIDOS.length>50) PEDIDOS.length=50;
   salvarHistorico();
   // Sincroniza com Supabase se disponível
   if(typeof supabaseClient !== "undefined" && supabaseClient.disponivel()){
     try{
-      await supabaseClient.pedidos.salvar(pedido);
+      await supabaseClient.pedidos.salvar({...pedido, restaurante_id: restauranteId});
     }catch(e){ console.warn("[Supabase] adicionarPedido falhou:", e.message); }
   }
 }
