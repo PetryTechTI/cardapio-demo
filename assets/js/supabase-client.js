@@ -9,20 +9,24 @@
  * MULTI-TENANCY: todas as consultas são filtradas por restaurante (slug ou restaurante_id)
  * para que cada restaurante veja apenas seus próprios dados.
  *
- * Configure SUPABASE_URL e SUPABASE_ANON_KEY abaixo com os valores do seu projeto
- * no painel do Supabase (Project Settings → API).
+ * As credenciais NÃO ficam hardcoded aqui. Elas devem ser expostas através de
+ * window.APP_CONFIG, definido em assets/js/config.js (local, ignorado pelo Git)
+ * ou gerado em produção pelo GitHub Actions a partir dos Secrets do repositório.
+ * Copie assets/js/config.example.js para assets/js/config.js e preencha os valores.
  */
 
-// ── Credenciais (substitua pelos seus valores do Supabase) ──────────────────
-const SUPABASE_URL = "https://bcxfqviarwfkylamnsxb.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_JdpQ7OFg3CJTtRrgYQPrWw_F7f9DQ74";
+// ── Credenciais lidas de window.APP_CONFIG (config.js, nunca versionado) ────
+const APP_CONFIG = window.APP_CONFIG || {};
+const SUPABASE_URL = APP_CONFIG.SUPABASE_URL || "";
+const SUPABASE_ANON_KEY = APP_CONFIG.SUPABASE_ANON_KEY || "";
 
 let supabaseInstance = null;
 let supabaseDisponivel = false;
 
 /* ============ INICIALIZAÇÃO ============ */
 function initSupabase(){
-  if(!SUPABASE_URL || !SUPABASE_ANON_KEY){
+  if(!window.APP_CONFIG || !APP_CONFIG.SUPABASE_URL || !APP_CONFIG.SUPABASE_ANON_KEY){
+    console.warn("[Supabase] window.APP_CONFIG não carregado. Inclua <script src=\"assets/js/config.js\"> ANTES de assets/js/supabase-client.js.");
     supabaseDisponivel = false;
     return false;
   }

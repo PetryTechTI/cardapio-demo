@@ -1,3 +1,6 @@
 server.log
 *.log
 *.map
+
+# Configuração local do Supabase (gerada em produção pelo GitHub Actions)
+assets/js/config.js

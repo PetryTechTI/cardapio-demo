@@ -1,7 +1,7 @@
-const CACHE_NAME = "cardapio-petry-v6";
+const CACHE_NAME = "cardapio-petry-v7";
 const ASSETS = [
   "./manifest.json",
-  "./prato.glb"
+  "./assets/models/prato.glb"
 ];
 
 // Força o novo SW a ativar imediatamente e tomar controle das páginas
