@@ -706,6 +706,11 @@ function aplicarConfiguracao(){
   const contatoTopo=document.getElementById("contato-topo"); const linkEndereco=document.getElementById("link-endereco"); const linkLigar=document.getElementById("link-ligar");
   if(nomeEl) nomeEl.textContent=RESTAURANTE.nome;
   if(descEl) descEl.textContent=RESTAURANTE.descricao;
+  const entradaLogoEl=document.getElementById("entrada-logo");
+  if(entradaLogoEl){
+    entradaLogoEl.textContent=RESTAURANTE.nome||"Cardápio 3D";
+    const s=document.createElement("span"); s.textContent="3D"; entradaLogoEl.appendChild(s);
+  }
   if(mesaEl) mesaEl.textContent=RESTAURANTE.mesa;
   if(enderecoEl) enderecoEl.textContent=RESTAURANTE.endereco;
   if(horarioEl) horarioEl.textContent=RESTAURANTE.horario;
