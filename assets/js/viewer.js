@@ -36,7 +36,7 @@ function abrirViewer(p){
   const tViewer=TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"];
   loading.style.display="flex"; arButton.disabled=true; arButton.textContent=tViewer["carregando-3d"];
   viewerNome.textContent=p.nome; viewerPreco.textContent=p.preco;
-  viewer.src=p.glb;
+  viewer.src=p.modelo_url||p.glb||"assets/models/prato.glb";
   const url=new URL(window.location); url.searchParams.set("prato",p.id); window.history.pushState({},"",url);
   document.body.style.overflow="hidden";
 }

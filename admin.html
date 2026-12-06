@@ -422,6 +422,22 @@
     .comprovante-modal-img { max-width:100%; max-height:55vh; border-radius:12px; border:1px solid var(--border); background:#000; display:block; }
     .comprovante-meta { font-size:12px; color:var(--muted); text-align:center; }
     .comprovante-meta b { color:var(--text); }
+
+    /* ============ MODAL DE CONFIRMAÇÃO (backup / limpar) ============ */
+    #modal-confirmar {
+      display:none; position:fixed; inset:0; z-index:700;
+      background:rgba(5,5,5,0.8); backdrop-filter:blur(4px);
+      align-items:center; justify-content:center;
+    }
+    #modal-confirmar.ativo { display:flex; }
+    .modal-confirmar-card {
+      background:var(--surface-2); border:1px solid var(--glass-border);
+      border-radius:20px; width:90%; max-width:460px; padding:24px;
+      display:flex; flex-direction:column; gap:14px;
+    }
+    .modal-confirmar-titulo { font-family:'Playfair Display',serif; font-size:17px; color:var(--gold); font-weight:700; }
+    .modal-confirmar-body { color:var(--text); font-size:14px; line-height:1.5; }
+    .modal-confirmar-actions { display:flex; gap:10px; justify-content:flex-end; margin-top:8px; }
 </style>
 </head>
 <body>
@@ -563,8 +579,12 @@
           <tbody id="tbody-pratos"></tbody>
         </table>
         <div style="margin-top:20px;">
-          <p style="color:var(--muted); font-size:12px; margin-bottom:8px;">Após editar, clique em "Salvar pratos". Os arquivos .glb são embutidos no prato (não precisa enviar para servidor).</p>
-          <input type="file" id="input-upload-glb" accept=".glb" style="display:none;">
+          <p style="color:var(--muted); font-size:12px; margin-bottom:8px;">Após editar, clique em "Salvar pratos". Modelos .glb são enviados para o Supabase Storage e salvos no prato.</p>
+          <div class="form-group" style="margin-bottom:12px;">
+            <label>Upload modelo 3D (.glb, máximo 15 MB)</label>
+            <input type="file" id="input-upload-glb" accept=".glb,model/gltf-binary">
+            <div id="upload-status" style="font-size:11px; color:var(--muted); margin-top:4px;"></div>
+          </div>
           <button class="btn btn-outline" onclick="salvarPratos()">Salvar pratos</button>
           <button class="btn btn-outline" onclick="adicionarPrato()" style="margin-left:8px;">+ Adicionar prato</button>
           <button class="btn btn-outline" onclick="abrirCardapio()" style="margin-left:8px;">Abrir cardápio</button>
@@ -747,15 +767,15 @@
         </div>
         <div style="display:flex; gap:10px; align-items:center; margin-bottom:10px;">
           <button class="btn btn-outline" onclick="exportarBackup()">Exportar backup (JSON)</button>
-          <button class="btn btn-outline" onclick="document.getElementById('file-backup').click()">Importar backup</button>
-          <input type="file" id="file-backup" accept=".json" style="display:none;">
+          <button class="btn btn-outline" onclick="abrirModalConfirmar('Importar backup','Isso substituirá os dados atuais deste restaurante (pratos, mesas, cupons e pedidos) pelos dados do arquivo JSON selecionado. Confirme para continuar.',()=>document.getElementById('file-backup').click())">Importar backup</button>
+          <input type="file" id="file-backup" accept=".json" style="display:none;" onchange="importarBackup()">
         </div>
         <p style="color:var(--muted); font-size:12px; margin-top:10px;">Útil para trocar de computador ou fazer backup antes de mudanças grandes.</p>
 
         <div class="section-limpar" style="margin-top:26px;">
-          <h2>🗑️ Limpar dados salvos</h2>
-          <p style="color:var(--muted); font-size:13px; margin-bottom:10px;">Remove tudo que foi salvo neste navegador (localStorage: restaurante, pratos, pedidos, mesas).</p>
-          <button class="btn btn-danger btn-sm" onclick="limparDados()">Limpar localStorage</button>
+          <h2>🗑️ Limpar dados operacionais</h2>
+          <p style="color:var(--muted); font-size:13px; margin-bottom:10px;">Remove pedidos, mesas, cupons, avaliações e favoritos deste restaurante. Os dados do restaurante (nome, endereço, pratos) e sua sessão são mantidos.</p>
+          <button class="btn btn-danger btn-sm" onclick="abrirModalConfirmar('Limpar dados operacionais','Isso removerá todos os pedidos, mesas, cupons, avaliações e favoritos deste restaurante. Esta ação não pode ser desfeita.',limparDados)">Limpar dados operacionais</button>
         </div>
       </section>
 
@@ -833,6 +853,20 @@
         </div>
       </section>
 
+      <!-- Modal de confirmação (importar backup / limpar dados) -->
+      <div id="modal-confirmar">
+        <div class="modal-confirmar-card">
+          <div class="modal-confirmar-header">
+            <div class="modal-confirmar-titulo" id="modal-confirmar-titulo">Confirmar ação</div>
+          </div>
+          <div class="modal-confirmar-body" id="modal-confirmar-body">Tem certeza?</div>
+          <div class="modal-confirmar-actions">
+            <button class="btn btn-outline" onclick="fecharModalConfirmar()">Cancelar</button>
+            <button class="btn btn-danger" id="modal-confirmar-ok" onclick="executarAcaoConfirmada()">Confirmar</button>
+          </div>
+        </div>
+      </div>
+
     </main>
   </div>
 
@@ -879,14 +913,14 @@
       enderecoMaps: "Cabo Frio, Rua da Abobrinha, 7, RJ", horario: "24h / 7 dias",
       telefone: "5522999999999", mesa: "Sua Mesa", modelo: "prato.glb", pix: "",
       pratos: [
-        { id:1, nome:"Moqueca de Peixe", cat:"destaques", preco:"R$ 48,00", tag:"chef", has3d:true, glb:"prato.glb", descricao:"Peixe fresco com leite de coco, dendê e farofa de banana. Acompanha arroz e pirão.", dimensao:"Prato 27 cm", imagem:"", disponivel:true },
-        { id:2, nome:"Pizza Margherita", cat:"destaques", preco:"R$ 42,00", tag:"novo", has3d:true, glb:"prato.glb", descricao:"Molho de tomate, muçarela de búfala e manjericão fresco. Forno a lenha.", dimensao:"Diâmetro 30 cm", imagem:"", disponivel:true },
-        { id:3, nome:"Feijoada Completa", cat:"pratos", preco:"R$ 52,00", tag:"chef", has3d:true, glb:"prato.glb", descricao:"Feijão preto com carnes suínas, acompanhamentos e farofa.", dimensao:"Prato 27 cm", imagem:"", disponivel:true },
-        { id:4, nome:"Strogonoff de Frango", cat:"pratos", preco:"R$ 38,00", tag:"", has3d:true, glb:"prato.glb", descricao:"Frango ao molho cremoso com batata palha e arroz branco.", dimensao:"Prato 24 cm", imagem:"", disponivel:true },
-        { id:5, nome:"X-Bacon", cat:"lanches", preco:"R$ 26,00", tag:"", has3d:true, glb:"ham__cheese_sandwich.glb", descricao:"Carne 150g, queijo prato, bacon crocante e molho especial.", dimensao:"Lanche 14 cm", imagem:"", disponivel:true },
-        { id:6, nome:"Pizza Calabresa", cat:"pizzas", preco:"R$ 44,00", tag:"", has3d:true, glb:"prato.glb", descricao:"Calabresa, cebola e queijo mussarela. Forno a lenha.", dimensao:"Diâmetro 30 cm", imagem:"", disponivel:true },
-        { id:7, nome:"Pudim de Leite", cat:"sobremesas", preco:"R$ 14,00", tag:"", has3d:true, glb:"extra_chocolate_marshmallow_cupcake.glb", descricao:"Pudim clássico com calda de caramelo.", dimensao:"Porção 100 ml", imagem:"", disponivel:true },
-        { id:8, nome:"Refrigerante Lata", cat:"bebidas", preco:"R$ 6,00", tag:"", has3d:false, glb:"", descricao:"Lata 350 ml gelada.", dimensao:"Lata 350 ml", imagem:"", disponivel:true },
+        { id:1, nome:"Moqueca de Peixe", cat:"destaques", preco:"R$ 48,00", tag:"chef", has3d:true, glb:"prato.glb", modelo_url:"", descricao:"Peixe fresco com leite de coco, dendê e farofa de banana. Acompanha arroz e pirão.", dimensao:"Prato 27 cm", imagem:"", disponivel:true },
+        { id:2, nome:"Pizza Margherita", cat:"destaques", preco:"R$ 42,00", tag:"novo", has3d:true, glb:"prato.glb", modelo_url:"", descricao:"Molho de tomate, muçarela de búfala e manjericão fresco. Forno a lenha.", dimensao:"Diâmetro 30 cm", imagem:"", disponivel:true },
+        { id:3, nome:"Feijoada Completa", cat:"pratos", preco:"R$ 52,00", tag:"chef", has3d:true, glb:"prato.glb", modelo_url:"", descricao:"Feijão preto com carnes suínas, acompanhamentos e farofa.", dimensao:"Prato 27 cm", imagem:"", disponivel:true },
+        { id:4, nome:"Strogonoff de Frango", cat:"pratos", preco:"R$ 38,00", tag:"", has3d:true, glb:"prato.glb", modelo_url:"", descricao:"Frango ao molho cremoso com batata palha e arroz branco.", dimensao:"Prato 24 cm", imagem:"", disponivel:true },
+        { id:5, nome:"X-Bacon", cat:"lanches", preco:"R$ 26,00", tag:"", has3d:true, glb:"ham__cheese_sandwich.glb", modelo_url:"", descricao:"Carne 150g, queijo prato, bacon crocante e molho especial.", dimensao:"Lanche 14 cm", imagem:"", disponivel:true },
+        { id:6, nome:"Pizza Calabresa", cat:"pizzas", preco:"R$ 44,00", tag:"", has3d:true, glb:"prato.glb", modelo_url:"", descricao:"Calabresa, cebola e queijo mussarela. Forno a lenha.", dimensao:"Diâmetro 30 cm", imagem:"", disponivel:true },
+        { id:7, nome:"Pudim de Leite", cat:"sobremesas", preco:"R$ 14,00", tag:"", has3d:true, glb:"extra_chocolate_marshmallow_cupcake.glb", modelo_url:"", descricao:"Pudim clássico com calda de caramelo.", dimensao:"Porção 100 ml", imagem:"", disponivel:true },
+        { id:8, nome:"Refrigerante Lata", cat:"bebidas", preco:"R$ 6,00", tag:"", has3d:false, glb:"", modelo_url:"", descricao:"Lata 350 ml gelada.", dimensao:"Lata 350 ml", imagem:"", disponivel:true },
       ]
     };
 
@@ -1145,7 +1179,7 @@
           <td>${escapeHtml(catLabel(p.cat))}</td>
           <td>${escapeHtml(p.preco)}</td>
           <td>${escapeHtml(p.dimensao||"—")}</td>
-          <td><span class="arquivo-nome" style="font-size:11px;">${escapeHtml(p.glb||"—")}</span></td>
+          <td><span class="arquivo-nome" style="font-size:11px;">${escapeHtml(p.modelo_url ? p.modelo_url.split("/").pop() : p.glb||"—")}</span></td>
           <td><span class="label-chip ${p.has3d?'chip-sim':'chip-nao'}">${p.has3d?'Sim':'Não'}</span></td>
           <td><span class="tag-chip ${String(p.tag||"").replace(/[^a-z0-9-]/gi,"-")}">${escapeHtml(tagLabel(p.tag))}</span></td>
           <td>
@@ -1182,9 +1216,16 @@
       if(tag===null) return;
       const temGlb = confirm("Fazer upload de um novo arquivo .glb para este prato?");
       let glb = p.glb;
+      let modeloUrl = p.modelo_url || "";
       if(temGlb){
         const urlGlb = await uploadArquivoGlb();
-        if(urlGlb !== null) glb = urlGlb;
+        if(urlGlb !== null){
+          // Deleta o arquivo antigo do Storage se for um upload anterior e for diferente
+          if(p.modelo_url && p.modelo_url.includes("supabase.co/storage/v1/object/public/modelos-3d/") && p.modelo_url !== urlGlb){
+            await excluirArquivoGlbStorage(p.modelo_url);
+          }
+          modeloUrl = urlGlb;
+        }
       } else {
         const glbTexto = prompt("Arquivo .glb (nome ou data URL):", p.glb);
         if(glbTexto===null) return;
@@ -1194,7 +1235,7 @@
       if(imagem===null) return;
       const has3d = confirm("Este prato tem modelo 3D/AR?");
       const idx = pratosAdmin.findIndex(x=>x.id===id);
-      pratosAdmin[idx] = { id, nome, preco, cat:cat.trim()||p.cat, tag:tag.trim()||"", has3d, glb:glb||"", descricao:desc||"", dimensao:dim||"", imagem:imagem.trim()||"", disponivel:p.disponivel!==false };
+      pratosAdmin[idx] = { id, nome, preco, cat:cat.trim()||p.cat, tag:tag.trim()||"", has3d, glb:glb||"", modelo_url: modeloUrl||"", descricao:desc||"", dimensao:dim||"", imagem:imagem.trim()||"", disponivel:p.disponivel!==false };
       renderTabelaPratos();
       mostrarToast("Prato editado (salve para persistir)");
     }
@@ -1214,9 +1255,13 @@
       if(tag===null) return;
       const temGlb = confirm("Fazer upload de um arquivo .glb para este prato?");
       let glb = "";
+      let modeloUrl = "";
       if(temGlb){
         const urlGlb = await uploadArquivoGlb();
-        if(urlGlb !== null) glb = urlGlb;
+        if(urlGlb !== null) {
+          glb = "";
+          modeloUrl = urlGlb;
+        }
       }
       const imagem = prompt("URL da foto do prato (deixe vazio para usar placeholder):", "");
       if(imagem===null) return;
@@ -1230,6 +1275,7 @@
         tag: tag.trim()||"",
         has3d,
         glb,
+        modelo_url: modeloUrl,
         descricao: desc.trim()||"",
         dimensao: dim.trim()||"",
         imagem: imagem.trim()||"",
@@ -1239,28 +1285,76 @@
       mostrarToast("Prato adicionado (salve para persistir)");
     }
 
-    function uploadArquivoGlb(){
+    /* ============ SUPABASE STORAGE — MODELOS 3D ============ */
+
+    // Extrai o caminho do arquivo dentro do bucket a partir da URL pública
+    function extrairCaminhoStorage(url){
+      if(!url) return null;
+      const match = url.match(/\/storage\/v1\/object\/public\/modelos-3d\/(.+)$/);
+      return match ? match[1] : null;
+    }
+
+    // Deleta um arquivo antigo do bucket modelos-3d (limpeza de lixo)
+    async function excluirArquivoGlbStorage(url){
+      const caminho = extrairCaminhoStorage(url);
+      if(!caminho) return;
+      try{
+        const sb = supabaseClient.cliente();
+        await sb.storage.from("modelos-3d").remove([caminho]);
+      }catch(e){ console.warn("[Storage] excluir falhou:", e.message); }
+    }
+
+    // Upload direto para o Supabase Storage: {restaurante_id}/{timestamp}-{random}.glb
+    // Valida extensão .glb e limite de 15 MB no front-end antes de enviar.
+    async function uploadArquivoGlb(){
       return new Promise((resolve)=>{
         const input = document.getElementById("input-upload-glb");
+        const status = document.getElementById("upload-status");
         input.value = "";
-        input.onchange = (e)=>{
+        status.textContent = "";
+        input.onchange = async (e)=>{
           const file = e.target.files[0];
           if(!file){ resolve(null); return; }
           if(!file.name.toLowerCase().endsWith(".glb")){
+            status.textContent = "Selecione um arquivo .glb";
+            status.style.color = "var(--error)";
             mostrarToast("Selecione um arquivo .glb");
             resolve(null);
             return;
           }
-          const reader = new FileReader();
-          reader.onload = ()=>{
-            mostrarToast("Arquivo .glb carregado (" + (file.size/1024/1024).toFixed(2) + " MB)");
-            resolve(reader.result);
-          };
-          reader.onerror = ()=>{
-            mostrarToast("Erro ao ler arquivo .glb");
+          if(file.size > 15 * 1024 * 1024){
+            status.textContent = "Arquivo muito grande (máximo 15 MB)";
+            status.style.color = "var(--error)";
+            mostrarToast("Arquivo excede 15 MB");
             resolve(null);
-          };
-          reader.readAsDataURL(file);
+            return;
+          }
+          status.textContent = "Enviando modelo 3D...";
+          status.style.color = "var(--gold)";
+          try{
+            const restauranteId = window.RESTAURANTE_ATIVO_ID;
+            if(!restauranteId){
+              throw new Error("Restaurante não identificado");
+            }
+            const nomeArquivo = `${restauranteId}/${Date.now()}-${Math.random().toString(36).slice(2)}.glb`;
+            const sb = supabaseClient.cliente();
+            const { error } = await sb.storage.from("modelos-3d").upload(nomeArquivo, file, {
+              contentType: "model/gltf-binary",
+              upsert: false
+            });
+            if(error) throw error;
+            const { data: urlData } = sb.storage.from("modelos-3d").getPublicUrl(nomeArquivo);
+            status.textContent = "Modelo enviado com sucesso.";
+            status.style.color = "var(--success)";
+            mostrarToast("Modelo 3D enviado para o Supabase Storage");
+            resolve(urlData.publicUrl);
+          }catch(err){
+            console.error("[Storage] upload falhou:", err);
+            status.textContent = "Erro no upload: " + err.message;
+            status.style.color = "var(--error)";
+            mostrarToast("Erro ao enviar modelo 3D");
+            resolve(null);
+          }
         };
         input.click();
       });
@@ -1268,6 +1362,10 @@
 
     function excluirPrato(id){
       if(!confirm("Excluir este prato do cardápio?")) return;
+      const p = pratosAdmin.find(x=>x.id===id);
+      if(p && p.modelo_url && p.modelo_url.includes("supabase.co/storage/v1/object/public/modelos-3d/")){
+        excluirArquivoGlbStorage(p.modelo_url);
+      }
       pratosAdmin = pratosAdmin.filter(x=>x.id!==id);
       renderTabelaPratos();
       mostrarToast("Prato removido (salve para persistir)");
@@ -1650,33 +1748,85 @@
       mostrarToast("Pratos salvos");
     }
     async function limparDados(){
-      if(!confirm("Tem certeza que deseja limpar todos os dados deste restaurante?")) return;
       const restauranteId = window.RESTAURANTE_ATIVO_ID;
-      localStorage.removeItem(CHAVE);
-      localStorage.removeItem(CHAVE_PEDIDOS);
-      localStorage.removeItem(CHAVE_MESAS);
-      localStorage.removeItem(CHAVE_CUPOMS);
-      localStorage.removeItem("petry3d_login_sessao");
-      if(supabaseClient.disponivel() && restauranteId){
+      if(!restauranteId){ mostrarToast("Nenhum restaurante ativo."); return; }
+      // Limpa apenas dados operacionais (pedidos, mesas, cupons, avaliações, favoritos),
+      // isolados pelo restaurante_id. Mantém restaurante, pratos, configuracao e sessão.
+      try{ localStorage.removeItem(CHAVE_PEDIDOS); }catch(e){}
+      try{ localStorage.removeItem(CHAVE_MESAS); }catch(e){}
+      try{ localStorage.removeItem(CHAVE_CUPOMS); }catch(e){}
+      pedidos = []; mesas = []; cupons = [];
+      if(supabaseClient.disponivel()){
         try{
           await supabaseClient.cliente().from("pedidos").delete().eq("restaurante_id", restauranteId);
           await supabaseClient.cliente().from("mesas").delete().eq("restaurante_id", restauranteId);
           await supabaseClient.cliente().from("cupons").delete().eq("restaurante_id", restauranteId);
           await supabaseClient.cliente().from("avaliacoes").delete().eq("restaurante_id", restauranteId);
+          await supabaseClient.cliente().from("favoritos").delete().eq("restaurante_id", restauranteId);
         }catch(e){ console.warn("[Supabase] limparDados falhou:", e.message); }
       }
-      location.reload();
+      renderPedidos(); renderMesas(); renderCupons(); renderVisao();
+      mostrarToast("Dados operacionais limpos");
     }
-    function exportarBackup(){
-      const dados = { ...carregarDados(), pedidos, mesas, cupons };
-      const blob = new Blob([JSON.stringify(dados, null, 2)], {type: "application/json"});
+    async function exportarBackup(){
+      const slug = window.RESTAURANTE_ATIVO_SLUG || "restaurante";
+      const hoje = new Date().toISOString().slice(0,10); // YYYY-MM-DD
+      const restauranteId = window.RESTAURANTE_ATIVO_ID || null;
+
+      // Configuração do restaurante (tabela configuracao), com fallback a padrões
+      let configuracao = { tema:"escuro", idioma:"pt-BR", modo:"3d", ar:true, quiosque:false };
+      try{
+        if(supabaseClient.disponivel() && restauranteId){
+          const cfg = await supabaseClient.configuracao.carregar(restauranteId);
+          if(cfg){
+            configuracao = {
+              tema: cfg.tema || configuracao.tema,
+              idioma: cfg.idioma || configuracao.idioma,
+              modo: cfg.modo || configuracao.modo,
+              ar: cfg.ar !== false,
+              quiosque: cfg.quiosque === true
+            };
+          }
+        }
+      }catch(e){ console.warn("[Backup] carregar configuracao:", e.message); }
+
+      // Campos editáveis do restaurante (estado carregado ou inputs do formulário)
+      const lerInput = (id)=>{ const el=document.getElementById(id); return el ? el.value.trim() : ""; };
+      const restaurante = {
+        id: (RESTAURANTE && RESTAURANTE.id) || restauranteId || null,
+        slug: (RESTAURANTE && RESTAURANTE.slug) || slug,
+        nome: (RESTAURANTE && RESTAURANTE.nome) || lerInput("input-nome") || PADRAO.nome,
+        descricao: (RESTAURANTE && RESTAURANTE.descricao) || "",
+        endereco: (RESTAURANTE && RESTAURANTE.endereco) || lerInput("input-endereco") || PADRAO.endereco,
+        enderecoMaps: (RESTAURANTE && RESTAURANTE.enderecoMaps) || lerInput("input-endereçomaps") || PADRAO.enderecoMaps,
+        horario: (RESTAURANTE && RESTAURANTE.horario) || lerInput("input-horario") || PADRAO.horario,
+        telefone: (RESTAURANTE && RESTAURANTE.telefone) || lerInput("input-telefone") || PADRAO.telefone,
+        mesa: (RESTAURANTE && RESTAURANTE.mesa) || lerInput("input-mesa") || PADRAO.mesa,
+        pix: (RESTAURANTE && RESTAURANTE.pix) || lerInput("input-pix") || "",
+        ativo: (RESTAURANTE && RESTAURANTE.ativo !== false)
+      };
+
+      const dados = {
+        versao_schema: "1.0.0",
+        data_exportacao: new Date().toISOString(),
+        slug_origem: slug,
+        restaurante_id: restauranteId,
+        restaurante,
+        configuracao,
+        pratos: Array.isArray(pratosAdmin) ? pratosAdmin : [],
+        pedidos: Array.isArray(pedidos) ? pedidos : [],
+        mesas: Array.isArray(mesas) ? mesas : [],
+        cupons: Array.isArray(cupons) ? cupons : []
+      };
+
+      const blob = new Blob([JSON.stringify(dados, null, 2)], {type:"application/json"});
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "backup-cardapio-petry.json";
+      a.download = `backup-${slug}-${hoje}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      mostrarToast("Backup exportado");
+      mostrarToast("Backup exportado: "+a.download);
     }
     async function importarBackup(){
       const f = document.getElementById("file-backup").files[0];
@@ -1686,10 +1836,15 @@
         try{
           const dados = JSON.parse(e.target.result);
           if(!dados || typeof dados !== "object"){ throw new Error("Arquivo inválido"); }
-          if(!dados.nome || !Array.isArray(dados.pratos)){ throw new Error("Arquivo inválido: campos obrigatórios ausentes"); }
-          // Sanitiza pratos antes de aceitar
-          dados.pratos = dados.pratos.filter(p=>p && p.id && p.nome).map(p=>({
-            id: Number(p.id),
+          if(!dados.nome && !dados.restaurante){ throw new Error("Arquivo inválido: dados do restaurante ausentes"); }
+          if(!Array.isArray(dados.pratos)){ throw new Error("Arquivo inválido: lista de pratos ausente"); }
+
+          const restauranteId = window.RESTAURANTE_ATIVO_ID;
+          if(!restauranteId){ throw new Error("Nenhum restaurante ativo. Faça login e selecione um restaurante."); }
+
+          // ---------- Validação de estrutura (antes de qualquer gravação) ----------
+          const pratosValidos = dados.pratos.filter(p=>p && p.nome).map(p=>({
+            id: Number(p.id) || Date.now(),
             nome: String(p.nome).slice(0,100),
             preco: String(p.preco||"").slice(0,30),
             cat: String(p.cat||"destaques").slice(0,30),
@@ -1697,38 +1852,91 @@
             descricao: String(p.descricao||"").slice(0,500),
             dimensao: String(p.dimensao||"").slice(0,30),
             glb: String(p.glb||"").slice(0,100),
+            modelo_url: String(p.modelo_url||"").slice(0,500),
             imagem: String(p.imagem||"").slice(0,200),
             has3d: !!p.has3d,
             disponivel: p.disponivel !== false
           }));
-          dados.id = window.RESTAURANTE_ATIVO_ID;
-          dados.slug = window.RESTAURANTE_ATIVO_SLUG;
-          dados.restaurante_id = window.RESTAURANTE_ATIVO_ID;
-          salvarDadosLocal(dados);
+          if(pratosValidos.length===0){ throw new Error("Nenhum prato válido no arquivo"); }
+
+          // Restaurante: força restaurante_id ao tenant ativo (ignora owner_id do arquivo)
+          const restaurante = dados.restaurante || {};
+          const dadosRestaurante = {
+            id: restauranteId,
+            slug: window.RESTAURANTE_ATIVO_SLUG || restaurante.slug || "",
+            restaurante_id: restauranteId, // isolamento multi-tenant
+            nome: restaurante.nome || dados.nome || "",
+            endereco: restaurante.endereco || "",
+            enderecoMaps: restaurante.enderecoMaps || "",
+            horario: restaurante.horario || "",
+            telefone: restaurante.telefone || "",
+            mesa: restaurante.mesa || "",
+            pix: restaurante.pix || "",
+            pratos: pratosValidos
+          };
+
+          // Mesas/cupons/pedidos: remove ids primários antigos, força restaurante_id do tenant ativo
+          const mesasValidas = (Array.isArray(dados.mesas) ? dados.mesas : []).filter(m=>m && m.numero).map((m,i)=>({
+            id: Date.now() + i,
+            restaurante_id: restauranteId,
+            numero: String(m.numero).slice(0,20),
+            ativa: m.ativa === true,
+            updated_at: new Date().toISOString()
+          }));
+          const cuponsValidos = (Array.isArray(dados.cupons) ? dados.cupons : []).filter(c=>c && c.codigo).map((c,i)=>({
+            id: Date.now() + i + 100000,
+            restaurante_id: restauranteId,
+            codigo: String(c.codigo).slice(0,40),
+            tipo: c.tipo==="fixo"?"fixo":"percentual",
+            valor: Number(c.valor)||0,
+            valido_ate: c.valido_ate || null,
+            ativo: c.ativo !== false,
+            updated_at: new Date().toISOString()
+          }));
+          const pedidosValidos = (Array.isArray(dados.pedidos) ? dados.pedidos : []).map((p,i)=>({
+            ...p,
+            id: Date.now() + i + 200000, // id novo (remove o antigo do arquivo)
+            restaurante_id: restauranteId
+          }));
+
+          // Configuração do restaurante (força restaurante_id)
+          const configuracao = {
+            id: 1,
+            restaurante_id: restauranteId,
+            tema: (dados.configuracao && dados.configuracao.tema) || "escuro",
+            idioma: (dados.configuracao && dados.configuracao.idioma) || "pt-BR",
+            modo: (dados.configuracao && dados.configuracao.modo) || "3d",
+            ar: (dados.configuracao && dados.configuracao.ar !== false),
+            quiosque: (dados.configuracao && dados.configuracao.quiosque === true),
+            updated_at: new Date().toISOString()
+          };
+
+          // ---------- Aplicação (somente após validação) ----------
+          salvarDadosLocal(dadosRestaurante);
+          pratosAdmin = pratosValidos;
+          mesas = mesasValidas;
+          cupons = cuponsValidos;
+          pedidos = pedidosValidos;
+
           if(supabaseClient.disponivel()){
             try{
-              await supabaseClient.restaurante.salvar(dados);
-            }catch(err2){ console.warn("[Supabase] importarBackup restaurante falhou:", err2.message); }
+              await supabaseClient.restaurante.salvar(dadosRestaurante);
+              await supabaseClient.configuracao.salvar(configuracao, restauranteId);
+              await supabaseClient.mesas.salvar(mesasValidas, restauranteId);
+              await supabaseClient.cupons.salvar(cuponsValidos, restauranteId);
+              for(const p of pedidosValidos){
+                await supabaseClient.pedidos.salvar({ ...p, restaurante_id: restauranteId });
+              }
+            }catch(err2){ console.warn("[Supabase] importarBackup gravacao falhou:", err2.message); }
           }
-          carregarPratos();
-          if(Array.isArray(dados.pedidos)){
-            pedidos = dados.pedidos.filter(p=>p && p.id).map(p=>({...p, restaurante_id: window.RESTAURANTE_ATIVO_ID}));
-            await salvarPedidos();
-          }
-          if(Array.isArray(dados.mesas)){
-            mesas = dados.mesas.filter(m=>m && m.id && m.numero).map(m=>({...m, restaurante_id: window.RESTAURANTE_ATIVO_ID}));
-            await salvarMesas();
-          }
-          if(Array.isArray(dados.cupons)){
-            cupons = dados.cupons.filter(c=>c && c.id && c.codigo).map(c=>({...c, restaurante_id: window.RESTAURANTE_ATIVO_ID}));
-            await salvarCupons();
-          }
+
           renderTabelaPratos();
           renderPedidos();
           renderMesas();
           renderCupons();
           renderVisao();
           preencherFormulario();
+          document.getElementById("file-backup").value = "";
           mostrarToast("Backup importado com sucesso");
         }catch(err){
           mostrarToast("Erro ao importar: "+err.message);
@@ -1783,6 +1991,30 @@
       if(arquivoSelecionado) arquivoSelecionado.textContent = "Selecionado: "+f.name+" ("+(f.size/1024/1024).toFixed(2)+" MB)";
       alert("Demo: substitua manualmente o arquivo prato.glb na pasta do cardápio por este arquivo.");
     }
+
+    /* ============ MODAL DE CONFIRMAÇÃO ============ */
+    let acaoConfirmar = null;
+    function abrirModalConfirmar(titulo, corpo, fn){
+      document.getElementById("modal-confirmar-titulo").textContent = titulo;
+      document.getElementById("modal-confirmar-body").textContent = corpo;
+      acaoConfirmar = fn;
+      document.getElementById("modal-confirmar").classList.add("ativo");
+    }
+    function fecharModalConfirmar(){
+      acaoConfirmar = null;
+      document.getElementById("modal-confirmar").classList.remove("ativo");
+    }
+    function executarAcaoConfirmada(){
+      if(acaoConfirmar){
+        const fn = acaoConfirmar;
+        acaoConfirmar = null;
+        fecharModalConfirmar();
+        fn();
+      }
+    }
+    document.getElementById("modal-confirmar")?.addEventListener("click",(e)=>{
+      if(e.target===document.getElementById("modal-confirmar")) fecharModalConfirmar();
+    });
 
     function formatarPreco(n){
       const v = Number(n);
