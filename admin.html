@@ -438,6 +438,16 @@
     .modal-confirmar-titulo { font-family:'Playfair Display',serif; font-size:17px; color:var(--gold); font-weight:700; }
     .modal-confirmar-body { color:var(--text); font-size:14px; line-height:1.5; }
     .modal-confirmar-actions { display:flex; gap:10px; justify-content:flex-end; margin-top:8px; }
+
+    /* Alvos de toque mínimos (44×44px) e campos legíveis no mobile */
+    @media (max-width:768px) {
+      .btn-sm, .btn-icon, .btn-sair { min-height:44px; padding-top:10px; padding-bottom:10px; }
+      .btn-icon { min-width:44px; display:inline-flex; align-items:center; justify-content:center; }
+      input[type="file"], input[type="color"] { min-height:44px; }
+      .form-group input, .form-group textarea, .form-group select { font-size:16px; /* impede zoom no iOS ao focar */ }
+      .tabela th, .tabela td { font-size:12px; padding:12px 10px; }
+      .acao { min-width:44px; min-height:44px; display:inline-flex; align-items:center; justify-content:center; font-size:12px; }
+    }
 </style>
 </head>
 <body>

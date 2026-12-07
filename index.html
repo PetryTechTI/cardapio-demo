@@ -1736,6 +1736,73 @@
     #voltar-topo:hover { background:var(--gold-light); transform:translateY(-4px); box-shadow:0 0 40px rgba(197,160,89,0.55); }
 
     /* ============ RESPONSIVO ============ */
+    /* 768px e abaixo: grade 1–2 colunas, alturas limitadas no model-viewer,
+       alvo de toque ≥44px, carrinho seguro contra teclado. */
+    @media (max-width:768px) {
+      header {
+        flex-wrap:wrap; align-items:center; gap:8px;
+        padding:14px 5% 12px; border-bottom:none; min-height:auto;
+      }
+      .logo { font-size:20px; letter-spacing:5px; margin-bottom:4px; }
+      .logo::after { width:4px; height:4px; }
+      .contato-topo { display:none; }
+      .mesa { font-size:10px; padding:5px 12px; gap:6px; margin-bottom:3px; order:2; }
+      .mesa-icon { font-size:12px; }
+      .btn-reserva { font-size:10px; padding:5px 12px; gap:6px; }
+      .busca { width:100%; max-width:none; flex:1 1 100%; order:3; margin:3px 0 4px; }
+      .busca input { width:100%; padding:9px 16px; font-size:13px; }
+      .carrinho-header {
+        width:auto; padding:5px 12px; font-size:10px; gap:5px;
+        order:4; margin-bottom:3px;
+      }
+      .carrinho-label { display:none; }
+      .carrinho-icone { font-size:13px; }
+      .carrinho-contador { font-size:9px; padding:1px 6px; min-width:auto; }
+      .btn-historico {
+        width:auto; padding:5px 10px; font-size:10px; gap:4px;
+        order:5; margin-bottom:3px;
+      }
+      .historico-label { display:none; }
+      .historico-icone { font-size:13px; }
+      .btn-config {
+        width:40px; height:40px; font-size:18px;
+        order:6; margin-bottom:3px;
+      }
+      .categorias { padding:14px 5%; }
+      .pratos-grid { grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:22px; }
+      .prato-card { min-height:auto; }
+      .prato-img { height:190px; }
+      .prato-info { padding:18px; }
+      .hero { padding:52px 5% 40px; }
+      .hero-banner { max-height:150px; border-radius:16px; }
+      .hero-logo-img { width:115px; }
+      /* model-viewer: altura limitada em telas pequenas + botão fechar acessível */
+      .viewer-wrapper { width:92vw; height:62vh; max-width:100%; }
+      .viewer-close { width:48px; height:48px; font-size:22px; top:-8px; right:-8px; }
+      .viewer-actions { bottom:18px; right:18px; gap:8px; }
+      .btn-ar { padding:10px 16px; font-size:12px; }
+      /* carrinho lateral: 100% largura, altura dinâmica para não cobrir inputs com teclado */
+      #carrinho-lateral { width:100%; right:-100%; height:100vh; height:100dvh; }
+      .carrinho-conteudo { padding:16px; gap:14px; }
+      .carrinho-resumo { padding:16px; }
+      .item-img { width:56px; height:56px; font-size:26px; }
+      .item-nome { font-size:13.5px; }
+      /* Alvos de toque ≥ 44×44px */
+      .btn-qtd { width:44px; height:44px; font-size:17px; }
+      .btn-favorito, .btn-compartilhar { width:44px; height:44px; font-size:17px; }
+      .btn-qtd-rapido { width:44px; height:44px; font-size:17px; }
+      .num-qtd-rapido { min-width:28px; font-size:15px; }
+      .btn-add-rapido { padding:11px 14px; font-size:12px; }
+      .btn-3d, .btn-detalhes { padding:11px 12px; font-size:11.5px; }
+      .btn-finalizar { padding:16px; font-size:15px; margin-top:16px; }
+      .mesa { padding:6px 14px; font-size:11px; }
+      .btn-reserva { padding:6px 14px; font-size:11px; }
+      /* toast acima do carrinho (que ocupa 100% da largura inferior no mobile) */
+      #toast { bottom:90px; padding:12px 20px; font-size:13px; }
+      #toast.mostrar { transform:translateX(-50%) translateY(0); }
+      #voltar-topo { left:15px; bottom:20px; width:44px; height:44px; font-size:18px; }
+      footer { padding:48px 15px 30px; margin-top:50px; }
+    }
     @media (max-width:640px) {
       header {
         flex-wrap:wrap; align-items:center; gap:6px;
@@ -1795,6 +1862,12 @@
       .historico-panel, #historico-panel{ width:94vw; left:50%; transform:translateX(-50%); }
       .pratos-grid{ grid-template-columns:1fr; gap:20px; }
       .carrinho-resumo .btn-outline, .carrinho-resumo .btn-finalizar{ font-size:13px; padding:14px; }
+    }
+
+    /* Alvos de toque mínimos (44×44px) em botões de fechar/ação — críticos no mobile */
+    .modal-close, .btn-fechar-carrinho, .btn-fechar-historico,
+    .btn-fechar-pix, .reserva-fechar, .btn-fechar-comprovante {
+      min-width:44px; min-height:44px; display:inline-flex; align-items:center; justify-content:center;
     }
   </style>
 </head>
