@@ -2023,6 +2023,14 @@
     </div>
   </section>
 
+  <!-- Seção de prova social: Avaliações de Clientes -->
+  <section class="secao secao-avaliacoes" id="secao-avaliacoes-vitrine">
+    <div class="secao-titulo-wrap">
+      <h2 data-i18n="vitrine-titulo">Avaliações de Clientes</h2>
+    </div>
+    <div id="vitrine-avaliacoes" class="vitrine-container"></div>
+  </section>
+
   <footer>
     <span data-i18n="footer-brand">PETRY 3D © 2026 · Cardápio Digital Premium ·</span> <a href="admin.html" target="_blank" style="color:var(--gold);">Painel Admin</a>
   </footer>
@@ -2126,6 +2134,33 @@
     <div class="avaliacao-lista" id="avaliacao-lista"></div>
     <button class="btn-avaliar" id="btn-avaliar" type="button" disabled>Enviar avaliações</button>
     <button class="btn-pular-avaliacao" id="btn-pular-avaliacao" type="button">Pular avaliação</button>
+  </div>
+
+  <!-- Tela de agradecimento pós-venda (NPS + prova social) -->
+  <div id="avaliacao-pos-venda-overlay" onclick="fecharTelaAposVenda()"></div>
+  <div class="avaliacao-pos-venda-card" id="avaliacao-pos-venda-card">
+    <div class="avaliacao-pos-venda-header">
+      <div class="avaliacao-pos-venda-icone">🍽️</div>
+      <h2 id="avaliacao-pos-venda-titulo">Quanto você recomendaria o <span id="avaliacao-pos-venda-nome"></span>?</h2>
+      <p id="avaliacao-pos-venda-sub">Sua nota ajuda outros clientes a conhecer este restaurante.</p>
+    </div>
+    <div class="nps-estrelas-label" id="nps-estrelas-aria">Nota de 1 a 5</div>
+    <div class="nps-estrelas" id="nps-estrelas"></div>
+    <div class="nps-comentario">
+      <label class="nps-comentario-label" id="nps-comentario-label">Comentário (opcional)</label>
+      <textarea id="nps-comentario" placeholder="Deixe um comentário (opcional)" rows="3"></textarea>
+    </div>
+    <div class="nps-acoes">
+      <button class="btn btn-secundario" id="btn-pular-pos-venda" type="button" onclick="fecharTelaAposVenda()">Pular</button>
+      <button class="btn btn-ok" id="btn-enviar-pos-venda" type="button" disabled>Enviar Avaliação</button>
+    </div>
+    <div id="nps-sucesso" class="nps-sucesso" style="display:none;">
+      <div class="sucesso-icone">✓</div>
+      <h3>Obrigado pela sua avaliação!</h3>
+      <p>Ajude outros clientes a nos encontrar:</p>
+      <button class="btn btn-ok" id="btn-compartilhar-whatsapp" type="button">Compartilhar no WhatsApp</button>
+      <button class="btn btn-secundario" id="btn-fechar-sucesso" type="button">Fechar</button>
+    </div>
   </div>
 
   <!-- Carrinho lateral -->
@@ -2349,5 +2384,6 @@
   <script src="assets/js/reservas.js"></script>
   <script src="assets/js/viewer.js"></script>
   <script src="assets/js/ui.js"></script>
+  <script src="assets/js/avaliacoes.js"></script>
 </body>
 </html>

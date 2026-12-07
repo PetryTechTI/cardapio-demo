@@ -42,7 +42,14 @@ let CONFIG = {
   tema: "escuro",      // "escuro" | "claro"
   idioma: "pt-BR",     // "pt-BR" | "en" | "es"
   modo: "3d",          // "3d" | "2d"
-  ar: true             // true | false
+  ar: true,            // true | false
+  // Modalidades de pedido (retrocompatível: ausente = todas habilitadas)
+  aceitaDelivery: true,
+  aceitaRetirada: true,
+  aceitaMesa: true,
+  tempoPreparoEstimado: 30,   // minutos
+  horaAbertura: "",           // "HH:MM"
+  horaFechamento: ""          // "HH:MM"
 };
 
 /* ============ SANITIZAÇÃO (previne XSS) ============ */
@@ -227,7 +234,52 @@ const TRADUCOES = {
     "label-forma-pagamento": "Forma de pagamento",
     "pagamento-pix": "Pix",
     "pagamento-cartao": "Cartão",
-    "pagamento-dinheiro": "Dinheiro"
+    "pagamento-dinheiro": "Dinheiro",
+    // Modalidades
+    "modalidade-delivery": "Delivery",
+    "modalidade-retirada": "Retirada no Balcão",
+    "modalidade-mesa": "Consumo na Mesa",
+    "label-modalidade": "Modalidade",
+    "label-endereco-entrega": "Endereço de entrega",
+    "label-bairro": "Bairro",
+    "label-taxa-entrega": "Taxa de entrega",
+    "label-horario-agendamento": "Horário de agendamento",
+    "label-numero-mesa-salao": "Número da mesa no salão",
+    // Novos status
+    "status-pendente": "Pendente",
+    "status-preparando": "Preparando",
+    "status-pronto": "Pronto",
+    "status-entregue-retirado": "Entregue / Retirado",
+    "status-cancelado": "Cancelado",
+    // Toasts validação checkout
+    "toast-informe-endereco": "Informe o endereço de entrega",
+    "toast-informe-bairro": "Informe o bairro",
+    "toast-informe-horario": "Informe o horário de agendamento",
+    "toast-informe-mesa": "Informe o número da mesa",
+    // Config admin modalidades
+    "config-modalidades": "Modalidades de pedido",
+    "config-aceita-delivery": "Aceitar Delivery",
+    "config-aceita-retirada": "Aceitar Retirada no Balcão",
+    "config-aceita-mesa": "Aceitar Consumo na Mesa",
+    "config-tempo-preparo": "Tempo de preparo estimado (min)",
+    "config-hora-abertura": "Horário de abertura",
+    "config-hora-fechamento": "Horário de fechamento",
+    // Avaliações pós-venda / NPS e prova social
+    "nps-titulo": "Quanto você recomendaria o {nome}?",
+    "nps-sub": "Sua nota ajuda outros clientes a conhecer o {nome}.",
+    "nps-estrelas-label": "Nota de 1 a 5",
+    "nps-comentario-label": "Comentário (opcional)",
+    "btn-enviar-avaliacao": "Enviar Avaliação",
+    "btn-pular-avaliacao": "Pular",
+    "nps-enviando": "Enviando...",
+    "nps-sucesso-titulo": "Obrigado pela sua avaliação!",
+    "nps-sucesso-texto": "Ajude outros clientes a nos encontrar:",
+    "btn-compartilhar-whatsapp": "Compartilhar no WhatsApp",
+    "btn-fechar-sucesso": "Fechar",
+    "vitrine-titulo": "Avaliações de Clientes",
+    "vitrine-media": "Média",
+    "vitrine-avaliacoes": "avaliações",
+    "vitrine-sem-depoimentos": "Ainda não há depoimentos publicados."
   },
   "en": {
     "nome-restaurante": "Petry",
@@ -395,7 +447,48 @@ const TRADUCOES = {
     "toast-comanda-gerada": "Kitchen order generated",
     "toast-comanda-erro": "Error generating kitchen order",
     "toast-ar-requer-https": "AR requires HTTPS. Publish on GitHub Pages/Netlify/Vercel.",
-    "toast-reserva-confirmada": "Reservation confirmed"
+    "toast-reserva-confirmada": "Reservation confirmed",
+    "modalidade-delivery": "Delivery",
+    "modalidade-retirada": "Curbside Pickup",
+    "modalidade-mesa": "Dine-in",
+    "label-modalidade": "Order Type",
+    "label-endereco-entrega": "Delivery Address",
+    "label-bairro": "Neighborhood",
+    "label-taxa-entrega": "Delivery Fee",
+    "label-horario-agendamento": "Scheduled Time",
+    "label-numero-mesa-salao": "Table Number",
+    "status-pendente": "Pending",
+    "status-preparando": "Preparing",
+    "status-pronto": "Ready",
+    "status-entregue-retirado": "Delivered / Picked Up",
+    "status-cancelado": "Cancelled",
+    "toast-informe-endereco": "Enter delivery address",
+    "toast-informe-bairro": "Enter neighborhood",
+    "toast-informe-horario": "Enter scheduled time",
+    "toast-informe-mesa": "Enter table number",
+    "config-modalidades": "Order Modalities",
+    "config-aceita-delivery": "Accept Delivery",
+    "config-aceita-retirada": "Accept Curbside Pickup",
+    "config-aceita-mesa": "Accept Dine-in",
+    "config-tempo-preparo": "Estimated Prep Time (min)",
+    "config-hora-abertura": "Opening Time",
+    "config-hora-fechamento": "Closing Time",
+    // Post-sale reviews / NPS and social proof
+    "nps-titulo": "How likely would you recommend {nome}?",
+    "nps-sub": "Your rating helps other customers discover {nome}.",
+    "nps-estrelas-label": "Rating from 1 to 5",
+    "nps-comentario-label": "Comment (optional)",
+    "btn-enviar-avaliacao": "Send Review",
+    "btn-pular-avaliacao": "Skip",
+    "nps-enviando": "Sending...",
+    "nps-sucesso-titulo": "Thank you for your review!",
+    "nps-sucesso-texto": "Help other customers find us:",
+    "btn-compartilhar-whatsapp": "Share on WhatsApp",
+    "btn-fechar-sucesso": "Close",
+    "vitrine-titulo": "Customer Reviews",
+    "vitrine-media": "Average",
+    "vitrine-avaliacoes": "reviews",
+    "vitrine-sem-depoimentos": "No reviews published yet."
   },
   "es": {
     "nome-restaurante": "Petry",
@@ -563,7 +656,48 @@ const TRADUCOES = {
     "toast-comanda-gerada": "Comanda de cocina generada",
     "toast-comanda-erro": "Error al generar comanda",
     "toast-ar-requer-https": "AR requiere HTTPS. Publique en GitHub Pages/Netlify/Vercel.",
-    "toast-reserva-confirmada": "Reserva confirmada"
+    "toast-reserva-confirmada": "Reserva confirmada",
+    "modalidade-delivery": "Delivery",
+    "modalidade-retirada": "Recogida en Mostrador",
+    "modalidade-mesa": "Consumo en el Local",
+    "label-modalidade": "Tipo de Pedido",
+    "label-endereco-entrega": "Dirección de Entrega",
+    "label-bairro": "Barrio",
+    "label-taxa-entrega": "Tarifa de Envío",
+    "label-horario-agendamento": "Hora Programada",
+    "label-numero-mesa-salao": "Número de Mesa",
+    "status-pendente": "Pendiente",
+    "status-preparando": "Preparando",
+    "status-pronto": "Listo",
+    "status-entregue-retirado": "Entregado / Recogido",
+    "status-cancelado": "Cancelado",
+    "toast-informe-endereco": "Ingrese la dirección de entrega",
+    "toast-informe-bairro": "Ingrese el barrio",
+    "toast-informe-horario": "Ingrese la hora programada",
+    "toast-informe-mesa": "Ingrese el número de mesa",
+    "config-modalidades": "Modalidades de Pedido",
+    "config-aceita-delivery": "Aceptar Delivery",
+    "config-aceita-retirada": "Aceptar Recogida en Mostrador",
+    "config-aceita-mesa": "Aceptar Consumo en el Local",
+    "config-tempo-preparo": "Tiempo de Preparo Estimado (min)",
+    "config-hora-abertura": "Hora de Apertura",
+    "config-hora-fechamento": "Hora de Cierre",
+    // Valoraciones post-venta / NPS y prueba social
+    "nps-titulo": "¿Cuánto recomendarías {nombre}?",
+    "nps-sub": "Tu calificación ayuda a otros clientes a descubrir {nombre}.",
+    "nps-estrelas-label": "Calificación de 1 a 5",
+    "nps-comentario-label": "Comentario (opcional)",
+    "btn-enviar-avaliacao": "Enviar valoración",
+    "btn-pular-avaliacao": "Saltar",
+    "nps-enviando": "Enviando...",
+    "nps-sucesso-titulo": "¡Gracias por tu valoración!",
+    "nps-sucesso-texto": "Ayuda a otros clientes a encontrarnos:",
+    "btn-compartilhar-whatsapp": "Compartir en WhatsApp",
+    "btn-fechar-sucesso": "Cerrar",
+    "vitrine-titulo": "Valoraciones de Clientes",
+    "vitrine-media": "Promedio",
+    "vitrine-avaliacoes": "valoraciones",
+    "vitrine-sem-depoimentos": "Aún no hay valoraciones publicadas."
   }
 };
 
@@ -768,6 +902,15 @@ async function carregarIdentidadeVisual(restauranteId){
   // Cache localStorage por slug (funciona offline e para o demo sem dados)
   if(!cfg){
     try{ cfg = JSON.parse(localStorage.getItem("petry3d_vis_"+slug) || "null"); }catch(e){}
+  }
+  // Aplica configurações de modalidade ao CONFIG (usa defaults quando ausentes)
+  if(cfg){
+    CONFIG.aceitaDelivery = cfg.aceita_delivery !== false;
+    CONFIG.aceitaRetirada = cfg.aceita_retirada !== false;
+    CONFIG.aceitaMesa = cfg.aceita_mesa !== false;
+    if(cfg.tempo_preparo_estimado != null) CONFIG.tempoPreparoEstimado = Number(cfg.tempo_preparo_estimado) || 30;
+    if(cfg.hora_abertura != null) CONFIG.horaAbertura = String(cfg.hora_abertura);
+    if(cfg.hora_fechamento != null) CONFIG.horaFechamento = String(cfg.hora_fechamento);
   }
   return cfg||null;
 }

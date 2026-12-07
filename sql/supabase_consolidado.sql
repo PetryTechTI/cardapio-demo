@@ -34,18 +34,22 @@ create table if not exists public.restaurante (
 );
 
 create table if not exists public.pedidos (
-  id          bigint primary key generated always as identity,
-  mesa        text default '',
-  obs         text default '',
-  subtotal    numeric default 0,
-  desconto    numeric default 0,
-  total       numeric default 0,
-  status      text default 'recebido',
-  data        timestamptz default now(),
-  itens       jsonb default '[]'::jsonb,
-  comprovante text default null,
-  created_at  timestamptz default now(),
-  updated_at  timestamptz default now()
+  id                bigint primary key generated always as identity,
+  mesa              text default '',
+  obs               text default '',
+  subtotal          numeric default 0,
+  desconto          numeric default 0,
+  total             numeric default 0,
+  status            text default 'recebido',
+  status_pedido     text default 'pendente', -- pendente | preparando | pronto | entregue_retirado | cancelado
+  modalidade        text,                    -- delivery | retirada | mesa (null = retrocompatível)
+  horario_agendamento text,                  -- texto/timestamp nullable
+  numero_mesa       text,                    -- número da mesa para consumo no salão
+  data              timestamptz default now(),
+  itens             jsonb default '[]'::jsonb,
+  comprovante       text default null,
+  created_at        timestamptz default now(),
+  updated_at        timestamptz default now()
 );
 
 create index if not exists idx_pedidos_created_at on public.pedidos(created_at desc);
@@ -164,6 +168,22 @@ alter table public.restaurante
 
 alter table public.pedidos
   add column if not exists restaurante_id bigint references public.restaurante(id);
+
+-- Novas colunas de modalidade de pedido (retrocompatível: nulláveis)
+alter table public.pedidos
+  add column if not exists status_pedido text,
+  add column if not exists modalidade text,
+  add column if not exists horario_agendamento text,
+  add column if not exists numero_mesa text;
+
+-- Configurações de modalidade por restaurante
+alter table public.configuracao
+  add column if not exists aceita_delivery boolean default true,
+  add column if not exists aceita_retirada boolean default true,
+  add column if not exists aceita_mesa boolean default true,
+  add column if not exists tempo_preparo_estimado integer default 30,
+  add column if not exists hora_abertura text,
+  add column if not exists hora_fechamento text;
 
 alter table public.mesas
   add column if not exists restaurante_id bigint references public.restaurante(id);

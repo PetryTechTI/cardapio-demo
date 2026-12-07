@@ -22,6 +22,28 @@ alter table public.restaurante
 alter table public.pedidos
   add column if not exists restaurante_id bigint references public.restaurante(id);
 
+-- ------------------------------------------------------------
+-- 2b. Novas colunas de modalidade de pedido (retrocompatível: nulláveis)
+--     Pedidos antigos continuam funcionando (colunas novas = null).
+--     RLS existente (pedidos_select_owner etc.) já isola por restaurante_id.
+-- ------------------------------------------------------------
+alter table public.pedidos
+  add column if not exists status_pedido text,
+  add column if not exists modalidade text,
+  add column if not exists horario_agendamento text,
+  add column if not exists numero_mesa text;
+
+-- ------------------------------------------------------------
+-- 2c. Configurações de modalidade por restaurante (configuracao)
+-- ------------------------------------------------------------
+alter table public.configuracao
+  add column if not exists aceita_delivery boolean default true,
+  add column if not exists aceita_retirada boolean default true,
+  add column if not exists aceita_mesa boolean default true,
+  add column if not exists tempo_preparo_estimado integer default 30,
+  add column if not exists hora_abertura text,
+  add column if not exists hora_fechamento text;
+
 alter table public.mesas
   add column if not exists restaurante_id bigint references public.restaurante(id);
 

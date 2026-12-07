@@ -24,18 +24,22 @@ create table if not exists public.restaurante (
 -- 2. pedidos — histórico de pedidos
 -- ------------------------------------------------------------
 create table if not exists public.pedidos (
-  id          bigint primary key generated always as identity,
-  mesa        text default '',
-  obs         text default '',
-  subtotal    numeric default 0,
-  desconto    numeric default 0,
-  total       numeric default 0,
-  status      text default 'recebido',
-  data        timestamptz default now(),
-  itens       jsonb default '[]'::jsonb,
-  comprovante text default null,
-  created_at  timestamptz default now(),
-  updated_at  timestamptz default now()
+  id                bigint primary key generated always as identity,
+  mesa              text default '',
+  obs               text default '',
+  subtotal          numeric default 0,
+  desconto          numeric default 0,
+  total             numeric default 0,
+  status            text default 'recebido',
+  status_pedido     text default 'pendente', -- pendente | preparando | pronto | entregue_retirado | cancelado
+  modalidade        text,                    -- delivery | retirada | mesa (null = retrocompatível)
+  horario_agendamento text,                  -- texto/timestamp nullable
+  numero_mesa       text,                    -- número da mesa para consumo no salão
+  data              timestamptz default now(),
+  itens             jsonb default '[]'::jsonb,
+  comprovante       text default null,
+  created_at        timestamptz default now(),
+  updated_at        timestamptz default now()
 );
 
 create index if not exists idx_pedidos_created_at on public.pedidos(created_at desc);
@@ -96,13 +100,20 @@ create index if not exists idx_avaliacoes_restaurante_id on public.avaliacoes(re
 -- 7. configuracao — configurações do cardápio (tema, idioma, modo, etc.)
 -- ------------------------------------------------------------
 create table if not exists public.configuracao (
-  id          integer primary key default 1,
-  tema        text default 'escuro',
-  idioma      text default 'pt-BR',
-  modo        text default '3d',
-  ar          boolean default true,
-  quiosque    boolean default false,
-  updated_at  timestamptz default now()
+  id                   integer primary key default 1,
+  restaurante_id       integer references public.restaurante(id),
+  tema                 text default 'escuro',
+  idioma               text default 'pt-BR',
+  modo                 text default '3d',
+  ar                   boolean default true,
+  quiosque             boolean default false,
+  aceita_delivery      boolean default true,
+  aceita_retirada      boolean default true,
+  aceita_mesa          boolean default true,
+  tempo_preparo_estimado integer default 30,
+  hora_abertura        text,
+  hora_fechamento      text,
+  updated_at           timestamptz default now()
 );
 
 -- ============================================================================

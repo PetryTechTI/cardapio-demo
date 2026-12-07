@@ -146,19 +146,6 @@ btnCarrinho.addEventListener("click",abrirCarrinho);
 btnFecharCarrinho.addEventListener("click",fecharCarrinho);
 function fecharCarrinho(){ carrinhoLateral.classList.remove("aberto"); carrinhoOverlay.classList.remove("aberto"); document.body.style.overflow=""; }
 inputMesa.addEventListener("input",()=>{ mesaSelecionada=inputMesa.value.trim(); try{ localStorage.setItem("petry3d_mesa",mesaSelecionada);}catch(e){}; atualizarCarrinho(); sincronizarMesaHeader(); atualizarEstadoFinalizar(); });
-if(btnModalidadeMesa) btnModalidadeMesa.addEventListener("click",()=>selecionarModalidade("mesa"));
-if(btnModalidadeDelivery) btnModalidadeDelivery.addEventListener("click",()=>selecionarModalidade("delivery"));
-if(btnModalidadeRetirada) btnModalidadeRetirada.addEventListener("click",()=>selecionarModalidade("retirada"));
-if(inputEndereco) inputEndereco.addEventListener("input",()=>{ enderecoEntrega=inputEndereco.value.trim(); atualizarEstadoFinalizar(); });
-if(inputBairro) inputBairro.addEventListener("input",()=>{ bairroEntrega=inputBairro.value.trim(); atualizarEstadoFinalizar(); });
-if(inputHorario) inputHorario.addEventListener("input",()=>{ horarioAgendamento=inputHorario.value.trim(); atualizarEstadoFinalizar(); });
-// Inicializa modalidade conforme config do restaurante (respeita aceitaDelivery/Retirada/Mesa)
-function initModalidade(){
-  const ordem=["mesa","retirada","delivery"];
-  const m=ordem.find(x=>ehModalidadeAceita(x))||"mesa";
-  selecionarModalidade(m);
-}
-initModalidade();
 
 /* ============ MESA NO HEADER ============ */
 const mesaTexto=document.getElementById("mesa-texto");
@@ -270,7 +257,14 @@ function fecharProposta(){
 document.getElementById("btn-ok-confirmacao").addEventListener("click",()=>{
   document.getElementById("confirmacao-overlay").style.display="none";
   fecharCarrinho();
-  if(carrinho.length>0) mostrarModalAvaliacao(carrinho);
+  if(carrinho.length>0){
+    const restauranteId = (typeof RESTAURANTE !== "undefined" && RESTAURANTE.id) ? RESTAURANTE.id : null;
+    if(typeof window.abrirTelaAposVenda === "function"){
+      window.abrirTelaAposVenda(restauranteId, null, "");
+    } else {
+      mostrarModalAvaliacao(carrinho);
+    }
+  }
 });
 /* ============ MODALIDADE DE PEDIDO ============ */
 let modalidadeSelecionada = "mesa";   // "delivery" | "retirada" | "mesa"
@@ -328,6 +322,15 @@ function atualizarEstadoFinalizar(){
   else if(modalidadeSelecionada==="retirada") valido=!!horarioAgendamento&&horarioAgendamento.trim()!=="";
   btnFinalizar.disabled=!valido;
 }
+// Listeners e inicialização da modalidade (elementos e funções declarados acima)
+if(btnModalidadeMesa) btnModalidadeMesa.addEventListener("click",()=>selecionarModalidade("mesa"));
+if(btnModalidadeDelivery) btnModalidadeDelivery.addEventListener("click",()=>selecionarModalidade("delivery"));
+if(btnModalidadeRetirada) btnModalidadeRetirada.addEventListener("click",()=>selecionarModalidade("retirada"));
+if(inputEndereco) inputEndereco.addEventListener("input",()=>{ enderecoEntrega=inputEndereco.value.trim(); atualizarEstadoFinalizar(); });
+if(inputBairro) inputBairro.addEventListener("input",()=>{ bairroEntrega=inputBairro.value.trim(); atualizarEstadoFinalizar(); });
+if(inputHorario) inputHorario.addEventListener("input",()=>{ horarioAgendamento=inputHorario.value.trim(); atualizarEstadoFinalizar(); });
+function initModalidade(){ selecionarModalidade(modalidadeSelecionada); }
+initModalidade();
 const btnAddCarrinho=document.getElementById("btn-add-carrinho");
 btnAddCarrinho.addEventListener("click",()=>{ if(!pratoSelecionado) return; const qtd=parseInt(document.getElementById("modal-qtd").value,10)||1; adicionarAoCarrinho(pratoSelecionado,qtd); });
 document.getElementById("btn-limpar-carrinho").addEventListener("click",()=>{
