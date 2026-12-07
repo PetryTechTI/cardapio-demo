@@ -74,6 +74,8 @@ function atualizarCarrinho(){
           <span class="item-subtotal">${formatarPreco(item.precoNumero*item.qtd)}</span>
         </div>
         <div class="item-qtd"><span data-i18n="label-quantidade">Qtd:</span> ${item.qtd}</div>
+        ${(item.opcionais||[]).length?`<div class="item-opcionais">${(item.opcionais||[]).map(o=>`<span class="pedido-opcional" title="${escapeHtml(o.nome)} + ${formatarPreco(o.preco)}">${escapeHtml(o.nome)}</span>`).join("")}</div>`:""}
+        ${item.observacao?`<div class="item-obs"><span data-i18n="label-observacao">Obs:</span> ${escapeHtml(item.observacao)}</div>`:""}
       </div>
       <div class="item-acoes">
         <button class="btn-qtd" onclick="alterarQtd(${idx},-1)" data-i18n="qtd-menos">−</button>
@@ -102,10 +104,10 @@ function atualizarCarrinho(){
 }
 window.alterarQtd=function(idx,delta){ carrinho[idx].qtd+=delta; if(carrinho[idx].qtd<=0) carrinho.splice(idx,1); atualizarCarrinho(); mostrarToast((TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"])["toast-carrinho-atualizado"]); };
 window.removerItem=function(idx){ const r=carrinho.splice(idx,1)[0]; atualizarCarrinho(); mostrarToast(r.nome+" removido"); };
-function adicionarAoCarrinho(p,qtd){
+function adicionarAoCarrinho(p,qtd,opcionais,obs){
   const precoNumero=parseFloat(p.preco.replace("R$","").replace(".","").replace(",","."));
   const ex=carrinho.find(i=>i.id===p.id);
-  if(ex) ex.qtd+=qtd; else carrinho.push({id:p.id,nome:p.nome,precoNumero,qtd});
+  if(ex){ ex.qtd+=qtd; } else carrinho.push({id:p.id,nome:p.nome,precoNumero,qtd,opcionais:opcionais||[],observacao:obs||""});
   atualizarCarrinho(); mostrarToast(p.nome+" adicionado ao carrinho"); fecharDetalhes();
   // feedback visual no botão do carrinho
   const bc=document.getElementById("carrinho-header");
@@ -368,7 +370,12 @@ function montarMensagemWhatsApp(){
   const obs=document.getElementById("carrinho-obs").value.trim();
   const formaEl=document.getElementById("forma-pagamento");
   const forma = formaEl ? (formaEl.value==="pix"?"Pix":formaEl.value==="cartao"?"Cartão":"Dinheiro") : "Pix";
-  const itens=carrinho.map(i=>`• ${i.nome} x${i.qtd} – ${formatarPreco(i.precoNumero*i.qtd)}`).join("\n");
+  const itens=carrinho.map(i=>{
+    let linha=`• ${i.nome} x${i.qtd} – ${formatarPreco(i.precoNumero*i.qtd)}`;
+    if((i.opcionais||[]).length) linha+=" · "+(i.opcionais||[]).map(o=>`${escapeHtml(o.nome)}+${formatarPreco(o.preco)}`).join(", ");
+    if(i.observacao) linha+=" (obs: "+escapeHtml(i.observacao)+")";
+    return linha;
+  }).join("\n");
   let detalhesModalidade=`*Mesa:* ${mesa}\n`;
   if(modalidadeSelecionada==="delivery") detalhesModalidade=`*Endereço:* ${enderecoEntrega||"—"}\n*Bairro:* ${bairroEntrega||"—"}\n`;
   else if(modalidadeSelecionada==="retirada") detalhesModalidade=`*Horário:* ${horarioAgendamento||"—"}\n`;
@@ -452,7 +459,7 @@ function gerarPDFPedido(){
           ${carrinho.map((item,i)=>{
             const sub=item.precoNumero*item.qtd;
             return `<tr style="border-bottom:1px solid #1f1f1f;">
-              <td style="font-size:13px; color:#f5f5f0; padding:8px 0;">${item.nome}</td>
+              <td style="font-size:13px; color:#f5f5f0; padding:8px 0;">${item.nome}${(item.opcionais||[]).length?`<br><span style="font-size:11px; color:#c5a059;">+ ${(item.opcionais||[]).map(o=>escapeHtml(o.nome)+" "+formatarPreco(o.preco)).join(", ")}</span>`:""}${item.observacao?`<br><span style="font-size:11px; color:#aaa;">Obs: ${escapeHtml(item.observacao)}</span>`:""}</td>
               <td style="font-size:13px; color:#f5f5f0; text-align:right; padding:8px 0;">${item.qtd}</td>
               <td style="font-size:13px; color:#f5f5f0; text-align:right; padding:8px 0;">${formatarPreco(sub)}</td>
             </tr>`;
@@ -508,7 +515,7 @@ function gerarPDFComanda(){
         <tbody>
           ${carrinho.map((item,i)=>{
             return `<tr style="border-bottom:1px solid #1f1f1f;">
-              <td style="font-size:13px; color:#f5f5f0; padding:7px 0;">${escapeHtml(item.nome)}</td>
+              <td style="font-size:13px; color:#f5f5f0; padding:7px 0;">${escapeHtml(item.nome)}${(item.opcionais||[]).length?`<br><span style="font-size:11px; color:#c5a059;">+ ${(item.opcionais||[]).map(o=>escapeHtml(o.nome)+" "+formatarPreco(o.preco)).join(", ")}</span>`:""}${item.observacao?`<br><span style="font-size:11px; color:#aaa;">Obs: ${escapeHtml(item.observacao)}</span>`:""}</td>
               <td style="font-size:13px; color:#c5a059; font-weight:800; text-align:right; padding:7px 0;">x${escapeHtml(item.qtd)}</td>
             </tr>`;
           }).join("")}

@@ -98,7 +98,7 @@ function criarCard(p){
           <span class="num-qtd-rapido" id="qtd-rapido-${p.id}">1</span>
           <button class="btn-qtd-rapido" type="button" onclick="addQtdRapido(${p.id},1)" data-i18n="qtd-mais">+</button>
         </div>
-        <button class="btn-add-rapido${indisponivel?' desativado':''}" type="button" ${indisponivel?'disabled':''} onclick="adicionarRapido(${p.id})" data-i18n="${indisponivel?'indisponivel':'adicionar'}">${indisponivel?'Indisponível':'Adicionar'}</button>
+        <button class="btn-add-rapido${indisponivel?' desativado':''}" type="button" ${indisponivel?'disabled':''} onclick="${indisponivel?'':`abrirPersonalizacao(${p.id})`}" data-i18n="${indisponivel?'indisponivel':'adicionar'}">${indisponivel?'Indisponível':'Adicionar'}</button>
       </div>
     </div>`;
   const pratoImg=card.querySelector(".prato-img");
@@ -118,6 +118,21 @@ function criarCard(p){
 
 function renderizar(categoria="todos",busca=""){
   buscaAtual=busca;
+  // Se estiver mostrando esqueletos, desfaz com fade antes de renderizar os dados reais
+  if(esqueletosAtivos){
+    esqueletosAtivos=false;
+    document.querySelectorAll(".pratos-grid.carregando").forEach(g=>{
+      g.style.opacity="0"; g.style.transition="opacity 0.28s ease";
+    });
+    setTimeout(()=>{
+      renderizarExec(categoria,busca);
+      document.querySelectorAll(".pratos-grid").forEach(g=>{ g.style.opacity=""; g.style.transition=""; g.classList.remove("carregando"); });
+    },280);
+    return;
+  }
+  renderizarExec(categoria,busca);
+}
+function renderizarExec(categoria="todos",busca=""){
   ["destaques","pratos","lanches","pizzas","sobremesas","bebidas"].forEach(id=>{
     const el=document.getElementById("grid-"+id); if(el) el.innerHTML="";
     const s=document.getElementById("secao-"+id); if(s) s.style.display="none";
@@ -142,6 +157,100 @@ function renderizar(categoria="todos",busca=""){
     }
   }
   aplicarIdioma(CONFIG.idioma);
+}
+
+/* ============ ESTADO DA PERSONALIZAÇÃO ============ */
+let pratoPers = null;
+let qtdPers = 1;
+
+/* ============ MODAL DE PERSONALIZAÇÃO DE PRATO ============ */
+function abrirPersonalizacao(id){
+  pratoPers = PRATOS.find(x=>x.id==id);
+  if(!pratoPers){ mostrarToast((TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"])["toast-prato-nao-encontrado"]); return; }
+  const overlay=document.getElementById("personalizacao-overlay"); const panel=document.getElementById("modal-personalizacao");
+  if(!overlay||!panel) return;
+  const imgEl=document.getElementById("pers-imagem"); const ph=document.getElementById("pers-placeholder");
+  const imgSegura = pratoPers.imagem && (String(pratoPers.imagem).startsWith("http")||String(pratoPers.imagem).startsWith("/")||String(pratoPers.imagem).startsWith(".")) ? pratoPers.imagem : "";
+  if(imgSegura){ imgEl.src=imgSegura; imgEl.style.display="block"; ph.style.display="none"; }
+  else { imgEl.style.display="none"; ph.style.display="block"; }
+  document.getElementById("pers-nome").textContent=escapeHtml(pratoPers.nome);
+  document.getElementById("pers-preco-base").textContent=pratoPers.preco;
+  document.getElementById("pers-desc").textContent=escapeHtml(pratoPers.descricao||"");
+  const gruposEl=document.getElementById("pers-grupos"); gruposEl.innerHTML="";
+  const opcionais = Array.isArray(pratoPers.opcionais)?pratoPers.opcionais:[];
+  if(opcionais.length){
+    opcionais.forEach(g=>{
+      const box=document.createElement("div"); box.className="pers-grupo";
+      const label=document.createElement("span"); label.className="pers-grupo-label"; label.textContent=escapeHtml(g.grupo||"Opções"); box.appendChild(label);
+      const tipo = g.tipo==="checkbox"?"checkbox":"radio";
+      const name = "pers_"+pratoPers.id+"_"+String(g.grupo||"").replace(/\s+/g,"_");
+      g.itens.forEach(o=>{
+        const item=document.createElement("label"); item.className="pers-opcao";
+        const input=document.createElement("input"); input.type=tipo; input.name=name; input.value=o.id;
+        input.dataset.preco=o.preco||0; input.dataset.nome=escapeHtml(o.nome);
+        item.appendChild(input);
+        const nm=document.createElement("span"); nm.className="pers-opcao-nome"; nm.textContent=escapeHtml(o.nome); item.appendChild(nm);
+        const pr=document.createElement("span"); pr.className="pers-opcao-preco";
+        const precoO=parseFloat(o.preco||0);
+        pr.textContent = precoO>0 ? "+ "+formatarPreco(precoO) : "incluído";
+        item.appendChild(pr);
+        input.addEventListener("change",()=>{ atualizarSelecaoPers(); calcularPrecoPers(); });
+        box.appendChild(item);
+      });
+      gruposEl.appendChild(box);
+    });
+  } else {
+    gruposEl.innerHTML="<p style='font-size:0.85rem;color:var(--muted);'>Sem opções de personalização para este prato.</p>";
+  }
+  document.getElementById("pers-obs").value="";
+  qtdPers=1; document.getElementById("pers-qtd").textContent="1";
+  calcularPrecoPers();
+  overlay.classList.add("shown"); panel.classList.add("ativo"); document.body.style.overflow="hidden";
+}
+function atualizarSelecaoPers(){
+  document.querySelectorAll("#pers-grupos .pers-opcao").forEach(item=>{
+    const input=item.querySelector("input");
+    item.classList.toggle("selected", input.checked);
+  });
+}
+function obterSelecaoPers(){
+  const sel=[];
+  document.querySelectorAll("#pers-grupos .pers-opcao input:checked").forEach(input=>{
+    sel.push({ id: input.value, nome: input.dataset.nome, preco: parseFloat(input.dataset.preco||0) });
+  });
+  return sel;
+}
+function calcularPrecoPers(){
+  if(!pratoPers) return;
+  const base=parseFloat(pratoPers.preco.replace("R$","").replace(".","").replace(",","."));
+  const adicionais=obterSelecaoPers().reduce((s,o)=>s+o.preco,0);
+  const total=(base+adicionais)*qtdPers;
+  const el=document.querySelector(".pers-preco-total .valor"); if(el) el.textContent="R$ "+total.toFixed(2).replace(".",",");
+  const vb=document.getElementById("pers-valor-btn"); if(vb) vb.textContent=total.toFixed(2).replace(".",",");
+}
+function alterarQtdPers(delta){
+  qtdPers=Math.max(1,qtdPers+delta); document.getElementById("pers-qtd").textContent=qtdPers; calcularPrecoPers();
+}
+function fecharPersonalizacao(){
+  const overlay=document.getElementById("personalizacao-overlay"); const panel=document.getElementById("modal-personalizacao");
+  if(overlay) overlay.classList.remove("shown");
+  if(panel) panel.classList.remove("ativo");
+  document.body.style.overflow="";
+  pratoPers=null; qtdPers=1;
+}
+function confirmarPersonalizacao(){
+  if(!pratoPers) return;
+  const opcionais=obterSelecaoPers();
+  const obs=document.getElementById("pers-obs").value.trim();
+  adicionarAoCarrinho(pratoPers, qtdPers, opcionais, obs);
+  fecharPersonalizacao();
+  const ta=TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"];
+  mostrarToast(pratoPers.nome+" adicionado ao carrinho");
+  const btnAdd=document.querySelector(`button.btn-add-rapido[onclick="abrirPersonalizacao(${pratoPers.id})"]`);
+  if(btnAdd){
+    btnAdd.classList.add("adicionado"); btnAdd.textContent="✓";
+    setTimeout(()=>{ btnAdd.classList.remove("adicionado"); btnAdd.textContent=ta["adicionar"]; },900);
+  }
 }
 
 /* ============ COMPARTILHAMENTO DE PRATO ============ */
@@ -247,6 +356,19 @@ if(selDieta){
   });
 }
 
+/* ============ MODAL DE PERSONALIZAÇÃO (listeners) ============ */
+const personalizacaoOverlay=document.getElementById("personalizacao-overlay");
+const btnFecharPers=document.getElementById("btn-fechar-personalizacao");
+const btnFecharPersTexto=document.getElementById("btn-fechar-personalizacao-texto");
+const btnConfirmarPers=document.getElementById("btn-confirmar-personalizacao");
+if(btnFecharPers) btnFecharPers.addEventListener("click",fecharPersonalizacao);
+if(btnFecharPersTexto) btnFecharPersTexto.addEventListener("click",fecharPersonalizacao);
+if(btnConfirmarPers) btnConfirmarPers.addEventListener("click",confirmarPersonalizacao);
+if(personalizacaoOverlay) personalizacaoOverlay.addEventListener("click",fecharPersonalizacao);
+document.addEventListener("keydown",(e)=>{
+  if(e.key==="Escape" && personalizacaoOverlay && personalizacaoOverlay.classList.contains("shown")) fecharPersonalizacao();
+});
+
 /* ============ CONFIG EVENTS ============ */
 if(btnConfig&&configOverlay&&configPanel&&btnFecharConfig){
   btnConfig.addEventListener("click",()=>{
@@ -343,7 +465,8 @@ if(entrada){
 const modaisParaFechar = [
   configOverlay, configPanel, pixOverlay, pixPanel,
   propostaOverlay, propostaPanel, historicoOverlay, historicoPanel,
-  reservaOverlay, reservaCard, modal, viewerOverlay
+  reservaOverlay, reservaCard, modal, viewerOverlay,
+  personalizacaoOverlay, document.getElementById("modal-personalizacao")
 ];
 modaisParaFechar.forEach(el=>{ if(el){ el.classList.remove("shown","ativo"); el.style.display=""; } });
 document.body.style.overflow="";

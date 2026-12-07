@@ -499,6 +499,42 @@
   <!-- Toast -->
   <div id="toast"><span id="toast-icone">✓</span><span id="toast-texto">Item adicionado</span></div>
 
+  <!-- Modal de Personalização de Prato -->
+  <div id="personalizacao-overlay" class="modal-overlay" onclick="fecharPersonalizacao()"></div>
+  <div id="modal-personalizacao" class="modal-panel">
+    <button class="modal-close" id="btn-fechar-personalizacao">✕</button>
+    <div class="pers-header">
+      <img id="pers-imagem" class="pers-imagem" src="" alt="">
+      <div id="pers-placeholder" class="pers-placeholder">🍽️</div>
+      <div class="pers-titulo">
+        <h2 id="pers-nome">Nome do prato</h2>
+        <p class="pers-preco-base" id="pers-preco-base">R$ 0,00</p>
+      </div>
+    </div>
+    <p class="pers-desc" id="pers-desc">Descrição do prato.</p>
+    <div class="pers-grupos" id="pers-grupos"></div>
+    <div class="pers-obs">
+      <label id="pers-label-obs" data-i18n="label-observacoes">Observações (opcional)</label>
+      <textarea id="pers-obs" rows="2" placeholder="Ex: sem cebola, ponto ao molho…" data-i18n-placeholder="placeholder-obs"></textarea>
+    </div>
+    <div class="pers-quantidade">
+      <label data-i18n="label-quantidade">Quantidade</label>
+      <div class="qtd-control">
+        <button type="button" onclick="alterarQtdPers(-1)" data-i18n="qtd-menos">−</button>
+        <span class="qtd-num" id="pers-qtd">1</span>
+        <button type="button" onclick="alterarQtdPers(1)" data-i18n="qtd-mais">+</button>
+      </div>
+    </div>
+    <div class="pers-preco-total">
+      <span id="pers-label-total" data-i18n="resumo-total-label">Total:</span>
+      <span class="valor" id="pers-preco-total">R$ 0,00</span>
+    </div>
+    <div class="pers-acoes">
+      <button type="button" class="btn-cancelar" id="btn-fechar-personalizacao-texto" data-i18n="fechar">Cancelar</button>
+      <button type="button" class="btn-confirmar" id="btn-confirmar-personalizacao">Adicionar ao Carrinho • R$ <span id="pers-valor-btn">0,00</span></button>
+    </div>
+  </div>
+
   <!-- Pagamento Pix -->
   <div id="pix-overlay" onclick="fecharPix()"></div>
   <div id="pix-panel">
