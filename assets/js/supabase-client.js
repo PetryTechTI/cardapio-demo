@@ -522,7 +522,7 @@ async function supabaseListarRestaurantes(){
   try{
     const { data, error } = await supabaseInstance
       .from("restaurante")
-      .select("id, slug, nome, telefone, pix, ativo, created_at, owner_id")
+      .select("id, slug, nome, telefone, pix, ativo, owner_id, created_at, dominio_customizado, status_assinatura, data_vencimento, tema_arquivo, tema_config, valor_mensalidade")
       .order("created_at", { ascending: false });
     if(error) throw error;
     return Array.isArray(data) ? data : [];
