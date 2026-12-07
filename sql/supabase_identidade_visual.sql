@@ -20,7 +20,7 @@ alter table public.configuracao
 alter table public.configuracao
   add column if not exists tema_padrao text default 'escuro';        -- 'escuro' | 'claro'
 alter table public.configuracao
-  add column if not exists permitir_troca_tema boolean default true; // cliente pode trocar tema
+  add column if not exists permitir_troca_tema boolean default true; -- cliente pode trocar tema
 alter table public.configuracao
   add column if not exists fonte_principal text default 'Inter';     -- Inter | Poppins | Montserrat | Playfair Display
 alter table public.configuracao
@@ -85,22 +85,26 @@ create policy "identidade_visual_delete_owner" on storage.objects
 -- 4. RLS da tabela configuracao por restaurante
 -- ------------------------------------------------------------
 -- Leitura pública: o cardápio do cliente precisa ler a identidade visual
+drop policy if exists "configuracao_select_public" on public.configuracao;
 create policy "configuracao_select_public" on public.configuracao
   for select using (true);
 
 -- Gravação: apenas autenticados que são donos do restaurante (ou linha default id=1 sem restaurante_id)
+drop policy if exists "configuracao_insert_owner" on public.configuracao;
 create policy "configuracao_insert_owner" on public.configuracao
   for insert with check (
     restaurante_id is null
     or restaurante_id in (select id from public.restaurante where owner_id = auth.uid())
   );
 
+drop policy if exists "configuracao_update_owner" on public.configuracao;
 create policy "configuracao_update_owner" on public.configuracao
   for update using (
     restaurante_id is null
     or restaurante_id in (select id from public.restaurante where owner_id = auth.uid())
   );
 
+drop policy if exists "configuracao_delete_owner" on public.configuracao;
 create policy "configuracao_delete_owner" on public.configuracao
   for delete using (
     restaurante_id is null
