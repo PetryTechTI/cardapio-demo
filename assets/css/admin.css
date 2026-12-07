@@ -530,3 +530,169 @@ input[type="file"], input[type="color"] { min-height: 44px; }
 #sec-avaliacoes .stat-head {
   display: flex; align-items: center; gap: 8px; margin-bottom: 6px;
 }
+
+/* ============================================================================
+   REFINIMENTOS PREMIUM — ADMIN (enriquecimento por camadas)
+   Mantém todas as classes existentes; apenas acrescenta e refina.
+   ============================================================================ */
+
+/* ── Sidebar: estados hover/ativo refinados ────────────────────────────────── */
+aside {
+  background: linear-gradient(180deg, rgba(5, 5, 5, 0.94), rgba(5, 5, 5, 0.78)) !important;
+  box-shadow: 24px 0 60px rgba(0, 0, 0, 0.6);
+}
+.logo {
+  filter: drop-shadow(0 0 24px rgba(212, 175, 55, 0.45)) !important;
+  transition: var(--transition-fast-admin);
+}
+.logo:hover {
+  filter: drop-shadow(0 0 36px rgba(212, 175, 55, 0.7)) !important;
+  letter-spacing: 8px;
+}
+nav a {
+  border-radius: 16px !important;
+  margin: 6px 12px !important;
+  border: 1px solid transparent !important;
+  position: relative;
+}
+nav a::before {
+  content: ""; position: absolute; inset: 0; border-radius: 16px;
+  background: linear-gradient(135deg, var(--gold-admin), transparent);
+  opacity: 0; transition: opacity 0.3s ease; pointer-events: none;
+}
+nav a:hover::before { opacity: 0.5; }
+nav a.ativa {
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.22), rgba(212, 175, 55, 0.1)) !important;
+  border-left: 4px solid var(--gold-admin) !important;
+  box-shadow: var(--glow-admin);
+  animation: premium-pulse-admin 3s ease-in-out infinite;
+}
+
+/* ── Header admin com glassmorphism ────────────────────────────────────────── */
+header {
+  background: linear-gradient(180deg, rgba(5, 5, 5, 0.9), rgba(5, 5, 5, 0.5)) !important;
+  backdrop-filter: blur(32px) saturate(210%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(210%) !important;
+  border-bottom: 1px solid var(--glass-border-admin) !important;
+  box-shadow: 0 4px 40px rgba(0, 0, 0, 0.7);
+}
+header.scrolled {
+  border-bottom-color: var(--border-gold-admin) !important;
+  box-shadow: var(--shadow-admin);
+}
+
+/* ── KPI cards — padding 24px, borda superior colorida, números tabulares ─── */
+.card-stat, .card {
+  padding: 24px 22px !important;
+  border-top: 3px solid var(--gold-admin) !important;
+  border-top-color: var(--gold-admin);
+}
+.card-stat .stat-icone {
+  width: 40px; height: 40px; border-radius: 14px;
+  background: rgba(212, 175, 55, 0.12);
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  display: inline-flex; align-items: center; justify-content: center;
+  filter: drop-shadow(0 0 12px rgba(212, 175, 55, 0.45));
+}
+.card-stat .valor {
+  font-variant-numeric: tabular-nums !important;
+  letter-spacing: 0.5px;
+}
+
+/* ── Tabelas modernas — cabeçalhos espaçados, linhas hover, chips de status ── */
+.tabela th {
+  font-family: var(--font-family-base) !important;
+  letter-spacing: 1px !important;
+  color: var(--muted-admin) !important;
+  border-bottom: 2px solid var(--border-admin) !important;
+}
+.tabela td {
+  font-variant-numeric: tabular-nums;
+  border-bottom-color: rgba(42, 38, 32, 0.5) !important;
+}
+.tabela tr:hover {
+  background: linear-gradient(90deg, rgba(212, 175, 55, 0.08), rgba(212, 175, 55, 0.02)) !important;
+}
+
+/* Chips de status: pendente / preparando / pronto / cancelado */
+.chip-pendente {
+  background: rgba(244, 162, 97, 0.14) !important;
+  color: #f4a261 !important;
+  border: 1px solid rgba(244, 162, 97, 0.35) !important;
+  box-shadow: 0 0 14px rgba(244, 162, 97, 0.2);
+}
+.chip-preparando {
+  background: rgba(99, 102, 241, 0.14) !important;
+  color: #818cf8 !important;
+  border: 1px solid rgba(99, 102, 241, 0.35) !important;
+  box-shadow: 0 0 14px rgba(99, 102, 241, 0.2);
+}
+.chip-pronto {
+  background: rgba(74, 222, 128, 0.14) !important;
+  color: #4ade80 !important;
+  border: 1px solid rgba(74, 222, 128, 0.35) !important;
+  box-shadow: 0 0 14px rgba(74, 222, 128, 0.2);
+}
+.chip-cancelado {
+  background: rgba(255, 107, 107, 0.14) !important;
+  color: #ff6b6b !important;
+  border: 1px solid rgba(255, 107, 107, 0.35) !important;
+  box-shadow: 0 0 14px rgba(255, 107, 107, 0.2);
+}
+
+/* ── Modais centralizados com backdrop blur + modalUp ─────────────────────── */
+#modal-comprovante, #modal-confirmar {
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+}
+.comprovante-modal-card, .modal-confirmar-card {
+  border: 1px solid var(--glass-border-admin) !important;
+  box-shadow: var(--shadow-admin);
+}
+.comprovante-modal-header,
+.modal-confirmar-card {
+  border-bottom: 1px solid var(--glass-border-admin) !important;
+}
+
+/* ── Toasts flutuantes superior-direito com ícones e fechamento automático ── */
+#toast-admin {
+  top: 24px !important;
+  right: 24px !important;
+  gap: 12px !important;
+}
+.toast-admin {
+  border-radius: 16px !important;
+  padding: 14px 22px !important;
+  border: 1px solid var(--glass-border-admin) !important;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.8), var(--glow-admin);
+  animation: toastAdminSlide 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards,
+             toastAdminFade 3.2s ease forwards 3.2s;
+}
+.toast-admin.mostrar {
+  animation: toastAdminSlide 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+.toast-admin.sucesso { border-color: var(--success-admin) !important; box-shadow: 0 0 30px rgba(74, 222, 128, 0.4); }
+.toast-admin.erro { border-color: var(--error-admin) !important; box-shadow: 0 0 30px rgba(255, 107, 107, 0.4); }
+.toast-admin.info { border-color: var(--gold-admin) !important; box-shadow: 0 0 30px rgba(212, 175, 55, 0.4); }
+.toast-admin .icone {
+  width: 26px; height: 26px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 16px; filter: drop-shadow(0 0 8px currentColor);
+}
+@keyframes toastAdminFade {
+  to { opacity: 0; transform: translateX(0) translateY(-6px); pointer-events: none; }
+}
+
+/* ── Títulos de seção com acento dourado ───────────────────────────────────── */
+.section h2 {
+  letter-spacing: 1px !important;
+}
+.section h2::before {
+  height: 28px !important;
+}
+
+/* ── Micro-interações admin ───────────────────────────────────────────────── */
+@keyframes premium-pulse-admin {
+  0%, 100% { opacity: 1; box-shadow: var(--glow-admin); }
+  50% { opacity: 0.95; box-shadow: 0 0 55px rgba(212, 175, 55, 0.7); }
+}

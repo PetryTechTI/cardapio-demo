@@ -1,7 +1,185 @@
 /* ============================================================================
-   CARDÁPIO PETRY 3D — COMPONENTES PRINCIPAIS
-   Migrado do <style> inline do index.html e reestilizado (SaaS nível profissional).
-   Todas as classes são mantidas para não quebrar o JavaScript existente.
+   CARDÁPIO PETRY 3D — DESIGN SYSTEM PREMIUM (camada de enriquecimento)
+   Tokens de elevação, glassmorphism, micro-interações e utilitários premium.
+   Não remove nem renomeia classes existentes; apenas acrescenta e refina.
+   ============================================================================ */
+
+/* ── Tokens de elevação e profundidade ─────────────────────────────────────── */
+:root {
+  --elev-1: 0 4px 14px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.22);
+  --elev-2: 0 12px 30px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.3);
+  --elev-3: 0 28px 64px rgba(0, 0, 0, 0.6), 0 6px 16px rgba(0, 0, 0, 0.4);
+  --elev-glow: 0 0 45px rgba(212, 175, 55, 0.4);
+  --glass-bg: rgba(10, 10, 8, 0.78);
+  --glass-border: rgba(212, 175, 55, 0.16);
+  --glass-hover: rgba(212, 175, 55, 0.28);
+  --radius-lg: 28px;
+  --radius-xl: 40px;
+  --radius-pill: 999px;
+  --premium-transition: all 0.55s cubic-bezier(0.23, 1, 0.32, 1);
+  --premium-transition-fast: all 0.28s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* ── Utilitários de glassmorphism ──────────────────────────────────────────── */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(22px) saturate(190%);
+  -webkit-backdrop-filter: blur(22px) saturate(190%);
+  border: 1px solid var(--glass-border);
+}
+.glass-strong {
+  background: rgba(5, 5, 4, 0.86);
+  backdrop-filter: blur(32px) saturate(230%);
+  -webkit-backdrop-filter: blur(32px) saturate(230%);
+  border: 1px solid var(--border-gold);
+}
+
+/* ── Cartão de superfície premium ──────────────────────────────────────────── */
+.card-premium {
+  background: linear-gradient(180deg, var(--surface), var(--surface-2));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--elev-1);
+  transition: var(--premium-transition);
+  position: relative;
+  overflow: hidden;
+}
+.card-premium::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
+  padding: 1px;
+  background: linear-gradient(135deg, var(--gold-dim), transparent, var(--gold-dim));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  pointer-events: none;
+}
+.card-premium:hover {
+  transform: translateY(-8px) scale(1.015);
+  border-color: var(--border-gold);
+  box-shadow: var(--elev-3), var(--elev-glow);
+}
+.card-premium:hover::after {
+  opacity: 1;
+}
+
+/* ── Micro-interações premium ──────────────────────────────────────────────── */
+@keyframes premium-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.45); transform: scale(1); }
+  50% { box-shadow: 0 0 0 10px rgba(212, 175, 55, 0.18); transform: scale(1.03); }
+}
+@keyframes premium-float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  33% { transform: translateY(-10px) rotate(2deg); }
+  66% { transform: translateY(-5px) rotate(-1deg); }
+}
+@keyframes premium-scale-in {
+  from { opacity: 0; transform: scale(0.9) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes premium-slide-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes premium-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.premium-scale-in { animation: premium-scale-in 0.5s cubic-bezier(0.23, 1, 0.32, 1) both; }
+.premium-float { animation: premium-float 6s ease-in-out infinite; }
+.btn-premium {
+  position: relative;
+  overflow: hidden;
+  transition: var(--premium-transition-fast);
+}
+.btn-premium::before {
+  content: "";
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 0; height: 0;
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: width 0.6s ease, height 0.6s ease;
+}
+.btn-premium:active::before {
+  width: 200%; height: 200%;
+}
+
+/* ── Barra de categorias em pílula deslizável ──────────────────────────────── */
+.filtro-bar {
+  position: sticky;
+  top: 0;
+  z-index: 150;
+  background: var(--glass-bg) !important;
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid var(--glass-border);
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+.filtro-select-wrap {
+  position: relative;
+  display: inline-block;
+}
+.filtro-select {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.01));
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: var(--radius-pill);
+  padding: 10px 52px 10px 18px;
+  font-weight: 700;
+  min-width: 150px;
+  transition: var(--premium-transition-fast);
+  appearance: none;
+  cursor: pointer;
+}
+.filtro-select:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.18);
+  background: linear-gradient(180deg, rgba(212, 175, 55, 0.12), rgba(212, 175, 55, 0.04));
+}
+
+/* ── Loading 3D premium ────────────────────────────────────────────────────── */
+.loading-3d {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.loading-3d .loader-ring {
+  width: 44px;
+  height: 44px;
+  border: 3px solid rgba(212, 175, 55, 0.12);
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  animation: premium-spin 1.1s linear infinite;
+}
+@keyframes premium-spin { to { transform: rotate(360deg); } }
+.loading-3d .loader-ring::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border: 3px solid transparent;
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  filter: blur(4px);
+  opacity: 0.6;
+  animation: premium-spin 1.5s linear infinite reverse;
+}
+
+/* ============================================================================
+   COMPONENTES PRINCIPAIS (conteúdo existente mantido abaixo)
    ============================================================================ */
 
 /* ── LOADING / ENTRADA ───────────────────────────────────────────────────── */
@@ -1755,4 +1933,342 @@ body.modo-2d #viewer-overlay .viewer-close { top: -10px; right: -10px; }
 .modal-close, .btn-fechar-carrinho, .btn-fechar-historico,
 .btn-fechar-pix, .reserva-fechar, .btn-fechar-comprovante {
   min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center;
+}
+
+/* ============================================================================
+   REFINIMENTOS PREMIUM — componentes existentes (enriquecimento por camadas)
+   Não altera HTML nem JS; apenas acrescenta e refina classes já existentes.
+   ============================================================================ */
+
+/* ── Header glassmorphism reforçado ────────────────────────────────────────── */
+header {
+  background: var(--glass-bg) !important;
+  backdrop-filter: blur(24px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(200%) !important;
+  border-bottom: 1px solid var(--glass-border) !important;
+  box-shadow: var(--elev-1);
+  transition: var(--premium-transition);
+}
+header.scrolled {
+  background: rgba(5, 5, 4, 0.92) !important;
+  border-bottom-color: var(--border-gold) !important;
+  box-shadow: var(--elev-2);
+}
+.logo {
+  filter: drop-shadow(0 0 24px rgba(212, 175, 55, 0.45)) !important;
+  transition: var(--premium-transition-fast);
+}
+.logo:hover {
+  filter: drop-shadow(0 0 36px rgba(212, 175, 55, 0.7)) !important;
+  letter-spacing: 10px;
+}
+
+/* ── Mesa — toque premium ───────────────────────────────────────────────────── */
+.mesa {
+  background: linear-gradient(135deg, var(--glass-bg), rgba(197, 160, 89, 0.08)) !important;
+  border: 1px solid var(--border-gold) !important;
+  box-shadow: var(--elev-1);
+  transition: var(--premium-transition-fast);
+}
+.mesa:hover {
+  background: linear-gradient(135deg, var(--gold), var(--gold-dim)) !important;
+  color: #040404 !important;
+  border-color: var(--gold) !important;
+  transform: translateY(-2px);
+  box-shadow: var(--elev-glow);
+}
+.mesa.ativa {
+  background: linear-gradient(135deg, var(--gold), var(--gold-dim)) !important;
+  color: #040404 !important;
+  border-color: var(--gold) !important;
+  box-shadow: var(--elev-glow);
+  animation: premium-pulse 3s ease-in-out infinite;
+}
+
+/* ── Busca — campo premium ─────────────────────────────────────────────────── */
+.busca input {
+  background: var(--glass-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  color: var(--text) !important;
+  border-radius: var(--radius-pill) !important;
+  padding: 12px 20px !important;
+  transition: var(--premium-transition-fast);
+}
+.busca input:focus {
+  border-color: var(--gold) !important;
+  box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.18) !important;
+  background: rgba(10, 10, 8, 0.9) !important;
+}
+
+/* ── Cards de prato — superfície em camadas + elevação ─────────────────────── */
+.prato-card {
+  background: linear-gradient(180deg, var(--surface), var(--surface-2)) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--elev-1);
+  transition: var(--premium-transition);
+}
+.prato-card:hover {
+  transform: translateY(-10px) scale(1.02) !important;
+  border-color: var(--border-gold) !important;
+  box-shadow: var(--elev-3), var(--elev-glow) !important;
+}
+.prato-img {
+  background: #030302 !important;
+  border-bottom: 1px solid var(--border) !important;
+}
+.prato-img .placeholder-3d {
+  box-shadow: 0 0 40px rgba(212, 175, 55, 0.45), inset 0 0 24px rgba(255, 255, 255, 0.25);
+  border: 2px solid var(--gold-dim);
+  animation: premium-float 7s ease-in-out infinite;
+}
+.prato-img:hover .placeholder-3d {
+  transform: scale(1.16) rotateY(18deg);
+  box-shadow: 0 0 60px rgba(212, 175, 55, 0.75), inset 0 0 32px rgba(255, 255, 255, 0.4);
+  border-color: var(--gold);
+}
+.prato-nome {
+  font-family: var(--font-family-display) !important;
+  color: var(--text) !important;
+}
+.prato-preco {
+  font-family: var(--font-family-display) !important;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold) !important;
+  font-weight: 800;
+}
+
+/* ── Badge 3D/AR flutuante premium ─────────────────────────────────────────── */
+.badge-3d {
+  background: linear-gradient(135deg, var(--gold), var(--gold-dim)) !important;
+  color: #030302 !important;
+  box-shadow: var(--elev-glow);
+  animation: premium-float 5s ease-in-out infinite;
+  border: none;
+}
+.badge-3d::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--gold), transparent);
+  filter: blur(8px);
+  opacity: 0.5;
+  z-index: -1;
+  animation: premium-pulse 2.5s ease-in-out infinite;
+}
+
+/* ── Botão + Adicionar — escala ao toque ───────────────────────────────────── */
+.btn-add-rapido {
+  background: linear-gradient(135deg, var(--gold), var(--gold-dim)) !important;
+  color: #040404 !important;
+  box-shadow: var(--glow-weak);
+  transition: var(--premium-transition-fast);
+  border-radius: 12px;
+}
+.btn-add-rapido:hover {
+  box-shadow: var(--elev-glow);
+  transform: translateY(-3px) scale(1.03);
+}
+.btn-add-rapido:active {
+  transform: scale(0.96);
+}
+.btn-add-rapido.adicionado {
+  background: linear-gradient(135deg, var(--success), #2e9e5b) !important;
+  box-shadow: 0 0 30px rgba(74, 222, 128, 0.6);
+  animation: premium-scale-in 0.3s ease both;
+}
+
+/* ── Viewer 3D — container imersivo ────────────────────────────────────────── */
+#viewer-overlay {
+  background: radial-gradient(circle at 50% 50%, #0a0a08 0%, #030302 70%, #020201 100%) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.viewer-wrapper {
+  background: #000;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--elev-3);
+  overflow: hidden;
+  position: relative;
+}
+.viewer-wrapper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-xl);
+  padding: 1px;
+  background: linear-gradient(135deg, var(--gold), transparent, var(--gold));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0.6;
+}
+.viewer-close {
+  background: var(--glass-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  color: #040404 !important;
+  box-shadow: var(--elev-1);
+  backdrop-filter: blur(12px);
+}
+.viewer-close:hover {
+  background: var(--gold) !important;
+  transform: rotate(15deg) scale(1.05);
+}
+.viewer-header {
+  background: linear-gradient(to top, rgba(5, 5, 4, 0.9), transparent) !important;
+}
+.viewer-actions .btn-ar {
+  background: linear-gradient(135deg, var(--gold), var(--gold-dim)) !important;
+  color: #040404 !important;
+  box-shadow: var(--elev-glow);
+  border-radius: 14px;
+  transition: var(--premium-transition-fast);
+}
+.viewer-actions .btn-ar:hover {
+  transform: translateY(-4px) scale(1.04);
+  box-shadow: 0 0 50px rgba(197, 160, 89, 0.6);
+}
+#viewer-loading {
+  background: rgba(5, 5, 4, 0.92) !important;
+  backdrop-filter: blur(12px);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--glass-border);
+}
+
+/* ── Carrinho lateral (drawer premium) ─────────────────────────────────────── */
+#carrinho-lateral {
+  background: linear-gradient(180deg, var(--surface-2), var(--surface)) !important;
+  border-left: 1px solid var(--glass-border) !important;
+  box-shadow: -20px 0 60px rgba(0, 0, 0, 0.75);
+  transition: right 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.carrinho-header-panel {
+  background: rgba(0, 0, 0, 0.35) !important;
+  border-bottom: 1px solid var(--glass-border) !important;
+  backdrop-filter: blur(16px);
+}
+.carrinho-conteudo {
+  gap: 18px;
+}
+.item-carrinho {
+  background: linear-gradient(180deg, var(--surface-2), var(--surface)) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 16px;
+  box-shadow: var(--elev-1);
+  transition: var(--premium-transition);
+}
+.item-carrinho:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-gold);
+  box-shadow: var(--elev-2), var(--elev-glow);
+}
+.item-img {
+  background: #000;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.6);
+}
+.btn-qtd, .btn-qtd-rapido {
+  border: 1px solid var(--border);
+  background: #000;
+  color: var(--text);
+  transition: var(--premium-transition-fast);
+}
+.btn-qtd:hover, .btn-qtd-rapido:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+  transform: translateY(-1px);
+  box-shadow: var(--elev-glow);
+}
+.carrinho-resumo {
+  background: linear-gradient(to top, rgba(17, 17, 17, 0.95), transparent) !important;
+  border-top: 1px solid var(--glass-border) !important;
+  backdrop-filter: blur(20px);
+}
+.btn-finalizar {
+  background: linear-gradient(135deg, var(--gold), var(--gold-dim)) !important;
+  color: #040404 !important;
+  box-shadow: var(--elev-glow);
+  border-radius: 14px;
+  transition: var(--premium-transition-fast);
+}
+.btn-finalizar:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 0 55px rgba(197, 160, 89, 0.65);
+}
+.btn-finalizar:active { transform: scale(0.97); }
+.btn-outline {
+  border: 1px solid var(--border);
+  background: rgba(10, 10, 8, 0.6);
+  color: var(--text);
+  transition: var(--premium-transition-fast);
+}
+.btn-outline:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+  box-shadow: var(--elev-glow);
+}
+
+/* ── Hero — profundidade radial ────────────────────────────────────────────── */
+.hero {
+  background: radial-gradient(circle at 50% 0%, #0a0a08 0%, #030302 60%) !important;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  opacity: 0.55;
+}
+.hero h1 {
+  background: linear-gradient(135deg, #fff 25%, var(--gold-light) 55%, #fff 100%) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  background-clip: text !important;
+  background-size: 200% auto;
+  animation: premium-shimmer 4s linear infinite;
+}
+
+/* ── Toast premium ─────────────────────────────────────────────────────────── */
+#toast {
+  background: linear-gradient(135deg, var(--surface), var(--surface-2)) !important;
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: var(--elev-3), var(--elev-glow);
+  backdrop-filter: blur(16px);
+  transition: var(--premium-transition);
+}
+#toast.mostrar {
+  transform: translateX(-50%) translateY(0) scale(1.03);
+}
+
+/* ── Voltar ao topo ────────────────────────────────────────────────────────── */
+#voltar-topo {
+  background: var(--glass-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  color: var(--gold) !important;
+  box-shadow: var(--elev-1);
+  backdrop-filter: blur(12px);
+}
+#voltar-topo:hover {
+  background: var(--gold) !important;
+  color: #040404 !important;
+  transform: translateY(-5px) scale(1.05);
+  box-shadow: var(--elev-glow);
+}
+
+/* ── Micro-interações (keyframes adicionais) ───────────────────────────────── */
+@keyframes premium-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+@keyframes premium-pulse {
+  0%, 100% { opacity: 0.85; box-shadow: 0 0 30px rgba(212, 175, 55, 0.4); }
+  50% { opacity: 1; box-shadow: 0 0 50px rgba(212, 175, 55, 0.8); }
+}
+@keyframes premium-scale-in {
+  0% { transform: scale(0.9); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes premium-shimmer {
+  0% { background-position: 200% center; }
+  100% { background-position: -200% center; }
 }
