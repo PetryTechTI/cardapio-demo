@@ -449,6 +449,7 @@
       .acao { min-width:44px; min-height:44px; display:inline-flex; align-items:center; justify-content:center; font-size:12px; }
     }
 </style>
+  <link rel="stylesheet" href="assets/css/admin.css">
 </head>
 <body>
 
@@ -2311,23 +2312,18 @@
       return "R$ "+v.toFixed(2).replace(".",",");
     }
 
-    function mostrarToast(texto){
-      let t = document.getElementById("toast-admin");
-      if(!t){
-        t = document.createElement("div");
-        t.id = "toast-admin";
-        Object.assign(t.style, {
-          position:"fixed", bottom:"24px", left:"50%", transform:"translateX(-50%) translateY(140px)",
-          background:"linear-gradient(135deg, #0a0a0a, #111111)", border:"1px solid rgba(255,255,255,0.08)",
-          color:"#f5f5f0", padding:"10px 20px", borderRadius:"12px", fontSize:"13px", zIndex:"900",
-          boxShadow:"0 14px 30px rgba(0,0,0,0.7)", opacity:"0", transition:"all .4s",
-          display:"flex", alignItems:"center", gap:"10px"
-        });
-        document.body.appendChild(t);
-      }
-      t.textContent = texto;
-      t.style.opacity = "1"; t.style.transform = "translateX(-50%) translateY(0)";
-      setTimeout(()=>{ t.style.opacity="0"; t.style.transform="translateX(-50%) translateY(140px)"; }, 2500);
+    function mostrarToast(texto, tipo = "info"){
+      const container = document.getElementById("toast-admin");
+      if(!container) return;
+      const t = document.createElement("div");
+      t.className = "toast-admin " + tipo;
+      t.innerHTML = `<span class="icone">${tipo==="sucesso"?"✓":tipo==="erro"?"✕":"ℹ"}</span><span class="msg">${escapeHtml(texto)}</span>`;
+      container.appendChild(t);
+      t.classList.add("mostrar");
+      setTimeout(()=>{
+        t.classList.remove("mostrar");
+        setTimeout(()=>t.remove(), 450);
+      }, 3000);
     }
 
     /* ============ NOTIFICAÇÃO DE NOVO PEDIDO (tempo real) ============ */
