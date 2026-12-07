@@ -71,10 +71,12 @@ create table if not exists public.cupons (
 create table if not exists public.favoritos (
   id          bigint primary key generated always as identity,
   prato_id    integer not null,
+  restaurante_id integer references public.restaurante(id),
   updated_at  timestamptz default now()
 );
 
 create index if not exists idx_favoritos_prato_id on public.favoritos(prato_id);
+create index if not exists idx_favoritos_restaurante_id on public.favoritos(restaurante_id);
 
 -- ------------------------------------------------------------
 -- 6. avaliacoes — notas de 1 a 5 por prato
@@ -82,11 +84,13 @@ create index if not exists idx_favoritos_prato_id on public.favoritos(prato_id);
 create table if not exists public.avaliacoes (
   id          bigint primary key generated always as identity,
   prato_id    integer not null,
+  restaurante_id integer references public.restaurante(id),
   nota        integer check (nota >= 1 and nota <= 5),
   created_at  timestamptz default now()
 );
 
 create index if not exists idx_avaliacoes_prato_id on public.avaliacoes(prato_id);
+create index if not exists idx_avaliacoes_restaurante_id on public.avaliacoes(restaurante_id);
 
 -- ------------------------------------------------------------
 -- 7. configuracao — configurações do cardápio (tema, idioma, modo, etc.)

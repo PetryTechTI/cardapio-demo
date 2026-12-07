@@ -407,6 +407,17 @@ async function supabaseSalvarConfig(config, restauranteId){
       modo: config.modo || "3d",
       ar: config.ar !== false,
       quiosque: config.quiosque === true,
+      // Identidade visual (white-label)
+      cor_primaria: config.cor_primaria || "#d4af37",
+      cor_secundaria: config.cor_secundaria || "#e8dcc8",
+      cor_fundo_custom: config.cor_fundo_custom || "#030302",
+      tema_padrao: config.tema_padrao || "escuro",
+      permitir_troca_tema: config.permitir_troca_tema !== false,
+      fonte_principal: config.fonte_principal || "Inter",
+      estilo_borda: config.estilo_borda || "arredondado",
+      layout_cardapio: config.layout_cardapio || "grade",
+      logo_url: config.logo_url || null,
+      banner_url: config.banner_url || null,
       updated_at: new Date().toISOString()
     };
     const { error } = await supabaseInstance.from("configuracao").upsert(payload, { onConflict: "id" });

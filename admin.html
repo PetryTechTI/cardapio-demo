@@ -454,6 +454,7 @@
         <a href="#" data-sec="mesas"><span class="icone">🪑</span>Mesas</a>
         <a href="#" data-sec="cupons"><span class="icone">🏷️</span>Cupons</a>
         <a href="#" data-sec="dados"><span class="icone">🏢</span>Dados</a>
+        <a href="#" data-sec="identidade-visual"><span class="icone">🎨</span>Identidade Visual</a>
         <a href="#" data-sec="qr"><span class="icone">📱</span>QR Code</a>
         <a href="#" data-sec="backup"><span class="icone">💾</span>Backup</a>
         <a href="#" data-sec="relatorios"><span class="icone">📊</span>Relatórios</a>
@@ -737,6 +738,140 @@
           </div>
         </div>
         <button class="btn" onclick="salvarDados()">Salvar dados do restaurante</button>
+      </section>
+
+      <!-- Identidade Visual / White-Label -->
+      <section id="sec-identidade-visual" class="section">
+        <div class="page-head">
+          <div class="page-title">Identidade Visual</div>
+          <div class="page-sub">Cores, tipografia, bordas, layout e marcas (logo/banner) que aparecem no cardápio do cliente.</div>
+        </div>
+
+        <div class="alert" id="alert-identidade" style="margin-bottom:0;">Alterações salvas com sucesso.</div>
+
+        <!-- Cores -->
+        <div class="section" style="margin-top:0;">
+          <h2><span class="icone" style="font-size:18px;">🎨</span>Cores da marca</h2>
+          <div class="row" style="margin-bottom:10px;">
+            <div class="form-group" style="min-width:260px;">
+              <label>Cor primária</label>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <input type="color" id="input-cor-primaria" value="#d4af37">
+                <input type="text" id="input-cor-primaria-hex" value="#d4af37" maxlength="7" style="width:110px; font-family:monospace; font-size:13px;">
+              </div>
+              <div id="swatch-primaria" style="margin-top:6px; height:36px; border-radius:8px; border:1px solid var(--border); display:inline-block; width:60px;"></div>
+            </div>
+            <div class="form-group" style="min-width:260px;">
+              <label>Cor secundária</label>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <input type="color" id="input-cor-secundaria" value="#e8dcc8">
+                <input type="text" id="input-cor-secundaria-hex" value="#e8dcc8" maxlength="7" style="width:110px; font-family:monospace; font-size:13px;">
+              </div>
+              <div id="swatch-secundaria" style="margin-top:6px; height:36px; border-radius:8px; border:1px solid var(--border); display:inline-block; width:60px;"></div>
+            </div>
+            <div class="form-group" style="min-width:260px;">
+              <label>Cor de fundo customizada</label>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <input type="color" id="input-cor-fundo" value="#030302">
+                <input type="text" id="input-cor-fundo-hex" value="#030302" maxlength="7" style="width:110px; font-family:monospace; font-size:13px;">
+              </div>
+              <div id="swatch-fundo" style="margin-top:6px; height:36px; border-radius:8px; border:1px solid var(--border); display:inline-block; width:60px;"></div>
+            </div>
+          </div>
+          <div style="display:flex; gap:14px; align-items:center; margin-top:10px;">
+            <button class="btn-outline btn-sm" onclick="restaurarCoresPadrao()">Restaurar cores padrão</button>
+            <span style="font-size:12px; color:var(--muted);">Aplica --brand-primary, --brand-secondary e --bg-custom no cardápio.</span>
+          </div>
+        </div>
+
+        <!-- Aparência -->
+        <div class="section" style="margin-top:26px;">
+          <h2><span class="icone" style="font-size:18px;">🔠</span>Aparência e layout</h2>
+          <div class="row" style="margin-bottom:10px;">
+            <div class="form-group" style="min-width:260px;">
+              <label>Tema padrão</label>
+              <select id="select-tema-padrao" style="width:100%; padding:11px 14px; border-radius:12px; border:1px solid var(--border); background:#000; color:var(--text); font-size:13px;">
+                <option value="escuro">Escuro</option>
+                <option value="claro">Claro</option>
+              </select>
+            </div>
+            <div class="form-group" style="min-width:260px;">
+              <label>Tipografia (fonte principal)</label>
+              <select id="select-fonte-principal" style="width:100%; padding:11px 14px; border-radius:12px; border:1px solid var(--border); background:#000; color:var(--text); font-size:13px;">
+                <option value="Inter">Inter</option>
+                <option value="Poppins">Poppins</option>
+                <option value="Montserrat">Montserrat</option>
+                <option value="Playfair Display">Playfair Display</option>
+              </select>
+            </div>
+            <div class="form-group" style="min-width:260px;">
+              <label>Estilo de borda</label>
+              <select id="select-estilo-borda" style="width:100%; padding:11px 14px; border-radius:12px; border:1px solid var(--border); background:#000; color:var(--text); font-size:13px;">
+                <option value="reto">Reto (2px)</option>
+                <option value="medio">Médio (8px)</option>
+                <option value="arredondado">Arredondado (16px)</option>
+              </select>
+            </div>
+            <div class="form-group" style="min-width:260px;">
+              <label>Layout do cardápio</label>
+              <select id="select-layout-cardapio" style="width:100%; padding:11px 14px; border-radius:12px; border:1px solid var(--border); background:#000; color:var(--text); font-size:13px;">
+                <option value="grade">Grade</option>
+                <option value="lista">Lista</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:8px;">
+            <label style="display:flex; align-items:center; gap:8px;">
+              <div class="toggle" id="toggle-permitir-troca-tema"></div>
+              <span>Permitir o cliente trocar de tema (claro/escuro)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Logo / Banner -->
+        <div class="section" style="margin-top:26px;">
+          <h2><span class="icone" style="font-size:18px;">🖼️</span>Logo e banner</h2>
+          <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Formatos aceitos: .png, .jpg, .webp (até 5 MB). A imagem antiga é substituída ao enviar uma nova.</p>
+          <div class="row" style="margin-bottom:10px;">
+            <div class="form-group" style="min-width:300px; display:flex; flex-direction:column; gap:8px;">
+              <label>Logo do restaurante</label>
+              <input type="file" id="input-logo" accept="image/png,image/jpeg,image/webp">
+              <div style="display:flex; gap:8px; align-items:center;">
+                <img id="preview-logo" src="" alt="Logo" style="width:110px; height:auto; border-radius:10px; border:1px solid var(--border); background:#000; display:none;">
+                <div id="preview-logo-texto" style="font-size:12px; color:var(--muted);">Sem logo</div>
+              </div>
+              <div id="info-logo" style="font-size:11px; color:var(--muted); margin-top:2px;"></div>
+            </div>
+            <div class="form-group" style="min-width:300px; display:flex; flex-direction:column; gap:8px;">
+              <label>Banner do cardápio</label>
+              <input type="file" id="input-banner" accept="image/png,image/jpeg,image/webp">
+              <div style="display:flex; gap:8px; align-items:center;">
+                <img id="preview-banner" src="" alt="Banner" style="width:260px; height:80px; object-fit:cover; border-radius:10px; border:1px solid var(--border); background:#000; display:none;">
+                <div id="preview-banner-texto" style="font-size:12px; color:var(--muted);">Sem banner</div>
+              </div>
+              <div id="info-banner" style="font-size:11px; color:var(--muted); margin-top:2px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Preview ao vivo -->
+        <div class="section" style="margin-top:26px;">
+          <h2><span class="icone" style="font-size:18px;">👁️</span>Pré-visualização ao vivo</h2>
+          <div id="preview-card" style="max-width:320px; padding:20px; border-radius:16px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); display:flex; flex-direction:column; gap:12px; font-family:Inter,sans-serif;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <img id="prev-logo" src="" alt="logo" style="width:36px; height:auto; border-radius:8px; display:none;">
+              <div id="prev-nome" style="font-weight:800; font-family:Playfair Display,serif; font-size:18px;">Petry</div>
+            </div>
+            <div id="prev-desc" style="font-size:12px; color:var(--muted); line-height:1.4;">Experiência gastronômica premium.</div>
+            <div id="prev-amostra" style="display:flex; gap:10px; align-items:center; margin-top:6px;">
+              <button class="btn-prev" style="background:var(--gold); color:#040404; border-radius:8px; padding:8px 14px; font-weight:800; font-size:12px;">Botão</button>
+              <div class="tag-prev" style="border:1px solid var(--gold); color:var(--gold); border-radius:10px; padding:2px 10px; font-size:11px; font-weight:800;">Destaque</div>
+            </div>
+          </div>
+          <div style="margin-top:10px; font-size:12px; color:var(--muted);">O painel acima reflete as cores, fonte, bordas, logo e layout escolhidos.</div>
+        </div>
+
+        <button class="btn" onclick="salvarIdentidadeVisual()" style="margin-top:18px;">Salvar identidade visual</button>
       </section>
 
       <!-- QR Code -->
@@ -1096,7 +1231,7 @@
       const ativo = document.querySelector(`nav a[data-sec="${sec}"]`);
       if(ativo) ativo.classList.add("ativa");
       document.getElementById("pagina-titulo").textContent =
-        {"visao":"Visão Geral","cardapio":"Cardápio","pedidos":"Pedidos","mesas":"Mesas","cupons":"Cupons","dados":"Dados","qr":"QR Code","backup":"Backup","relatorios":"Relatórios"}[sec]||sec;
+        {"visao":"Visão Geral","cardapio":"Cardápio","pedidos":"Pedidos","mesas":"Mesas","cupons":"Cupons","dados":"Dados","identidade-visual":"Identidade Visual","qr":"QR Code","backup":"Backup","relatorios":"Relatórios"}[sec]||sec;
 
       if(sec==="visao") renderVisao();
       if(sec==="cardapio") renderTabelaPratos();
@@ -1747,6 +1882,150 @@
       setTimeout(()=>{ alert.textContent = "Alterações salvas com sucesso."; alert.classList.remove("show"); }, 2500);
       mostrarToast("Pratos salvos");
     }
+
+    /* ============ IDENTIDADE VISUAL (white-label) ============ */
+    let visLogoUrlAtual = null;
+    let visBannerUrlAtual = null;
+
+    function setCor(pickerId, hexId, swatchId, valor){
+      const picker=document.getElementById(pickerId); const hex=document.getElementById(hexId); const swatch=document.getElementById(swatchId);
+      const v = valor || "#d4af37";
+      if(picker) picker.value = v;
+      if(hex) hex.value = v;
+      if(swatch) swatch.style.backgroundColor = v;
+    }
+    function sincCor(pickerId, hexId, swatchId){
+      const picker=document.getElementById(pickerId); const hex=document.getElementById(hexId); const swatch=document.getElementById(swatchId);
+      if(!picker||!hex) return;
+      picker.addEventListener("input",()=>{
+        hex.value=picker.value; if(swatch) swatch.style.backgroundColor=picker.value; atualizarPreviewIdentidade();
+      });
+      hex.addEventListener("input",()=>{
+        let v=hex.value.trim(); if(!v.startsWith("#")) v="#"+v;
+        if(/^#[0-9A-Fa-f]{6}$/.test(v)){ picker.value=v; if(swatch) swatch.style.backgroundColor=v; }
+        atualizarPreviewIdentidade();
+      });
+    }
+    function validarImagemArquivo(file){
+      if(!file) return {ok:true};
+      const ext=file.name.split(".").pop().toLowerCase();
+      if(!["png","jpg","jpeg","webp"].includes(ext)) return {ok:false, msg:"Use apenas .png, .jpg ou .webp."};
+      if(file.size>5*1024*1024) return {ok:false, msg:"A imagem deve ter no máximo 5 MB."};
+      return {ok:true};
+    }
+    function urlPublicoStorage(bucket, caminho){
+      if(!supabaseClient.disponivel()) return null;
+      try{ const { data } = supabaseClient.cliente().storage.from(bucket).getPublicUrl(caminho); return data && data.publicUrl ? data.publicUrl : null; }catch(e){ return null; }
+    }
+    function caminhoDaUrlPublica(url, bucket){
+      if(!url) return null;
+      const marker=`/object/public/${bucket}/`; const i=url.indexOf(marker);
+      if(i<0) return null; return url.slice(i+marker.length);
+    }
+    async function removerArquivoIdentidade(urlAntiga, bucket){
+      if(!urlAntiga) return;
+      const caminho=caminhoDaUrlPublica(urlAntiga, bucket); if(!caminho) return;
+      try{ if(supabaseClient.disponivel()){ await supabaseClient.cliente().storage.from(bucket).remove([caminho]); } }catch(e){ console.warn("[Identidade] remoção antiga falhou:", e.message); }
+    }
+    async function uploadIdentidade(file, tipo, restauranteId){
+      if(!file) return null;
+      const val=validarImagemArquivo(file); if(!val.ok){ mostrarToast(val.msg); return null; }
+      if(!restauranteId){ mostrarToast("Nenhum restaurante ativo."); return null; }
+      const ext=file.name.split(".").pop().toLowerCase();
+      const caminho=`${restauranteId}/${tipo}-${Date.now()}-${Math.floor(Math.random()*10000)}.${ext}`;
+      try{
+        if(!supabaseClient.disponivel()){ mostrarToast("Supabase não configurado."); return null; }
+        const { error } = await supabaseClient.cliente().storage.from("identidade-visual").upload(caminho, file, { upsert:false, contentType:file.type });
+        if(error) throw error;
+        return urlPublicoStorage("identidade-visual", caminho);
+      }catch(e){ mostrarToast("Falha ao enviar "+tipo+": "+e.message); return null; }
+    }
+    function mostrarPreviewLogo(url){
+      const img=document.getElementById("preview-logo"); const txt=document.getElementById("preview-logo-texto");
+      if(img){ img.src=url; img.style.display="block"; }
+      if(txt) txt.style.display="none";
+    }
+    function mostrarPreviewBanner(url){
+      const img=document.getElementById("preview-banner"); const txt=document.getElementById("preview-banner-texto");
+      if(img){ img.src=url; img.style.display="block"; }
+      if(txt) txt.style.display="none";
+    }
+    function raioBorda(estilo){ return estilo==="reto"?"2px": estilo==="medio"?"8px":"16px"; }
+    function atualizarPreviewIdentidade(){
+      const corP=document.getElementById("input-cor-primaria").value||"#d4af37";
+      const corS=document.getElementById("input-cor-secundaria").value||"#e8dcc8";
+      const corF=document.getElementById("input-cor-fundo").value||"#030302";
+      const fonte=document.getElementById("select-fonte-principal").value||"Inter";
+      const borda=document.getElementById("select-estilo-borda").value||"arredondado";
+      const layout=document.getElementById("select-layout-cardapio").value||"grade";
+      const logo=document.getElementById("preview-logo").src || "";
+      const card=document.getElementById("preview-card"); const prevNome=document.getElementById("prev-nome");
+      const prevDesc=document.getElementById("prev-desc"); const prevBtn=document.querySelector("#preview-card .btn-prev");
+      const prevTag=document.querySelector("#preview-card .tag-prev"); const prevLogo=document.getElementById("prev-logo");
+      if(card){
+        card.style.background=corF; card.style.borderRadius=raioBorda(borda);
+        card.style.borderColor="rgba(255,255,255,0.08)";
+      }
+      if(prevNome){ prevNome.style.color=corP; prevNome.style.fontFamily=(fonte==="Playfair Display"?"'Playfair Display', serif":fonte+", sans-serif"); }
+      if(prevDesc){ prevDesc.style.color="#8a8a82"; }
+      if(prevBtn){ prevBtn.style.background=corP; prevBtn.style.color="#040404"; prevBtn.style.borderRadius=raioBorda(borda); }
+      if(prevTag){ prevTag.style.borderColor=corS; prevTag.style.color=corS; prevTag.style.borderRadius=raioBorda(borda); }
+      if(prevLogo){ prevLogo.src = logo || ""; prevLogo.style.display = logo ? "block" : "none"; }
+      // Ajusta grade/lista apenas visualmente no preview (não altera estrutura)
+      card.style.display = layout==="lista"?"block":"block";
+    }
+    function restaurarCoresPadrao(){
+      setCor("input-cor-primaria","input-cor-primaria-hex","swatch-primaria","#d4af37");
+      setCor("input-cor-secundaria","input-cor-secundaria-hex","swatch-secundaria","#e8dcc8");
+      setCor("input-cor-fundo","input-cor-fundo-hex","swatch-fundo","#030302");
+      atualizarPreviewIdentidade();
+      mostrarToast("Cores restauradas ao padrão");
+    }
+    async function carregarIdentidadeVisual(){
+      const restauranteId = window.RESTAURANTE_ATIVO_ID; if(!restauranteId) return;
+      let cfg = null;
+      try{ if(supabaseClient.disponivel()){ cfg = await supabaseClient.configuracao.carregar(restauranteId); } }catch(e){ console.warn("[Identidade] carregar falhou:", e.message); }
+      if(!cfg) cfg = {};
+      setCor("input-cor-primaria","input-cor-primaria-hex","swatch-primaria", cfg.cor_primaria || "#d4af37");
+      setCor("input-cor-secundaria","input-cor-secundaria-hex","swatch-secundaria", cfg.cor_secundaria || "#e8dcc8");
+      setCor("input-cor-fundo","input-cor-fundo-hex","swatch-fundo", cfg.cor_fundo_custom || "#030302");
+      const selTema=document.getElementById("select-tema-padrao"); if(selTema) selTema.value=cfg.tema_padrao||"escuro";
+      const selFonte=document.getElementById("select-fonte-principal"); if(selFonte) selFonte.value=cfg.fonte_principal||"Inter";
+      const selBorda=document.getElementById("select-estilo-borda"); if(selBorda) selBorda.value=cfg.estilo_borda||"arredondado";
+      const selLayout=document.getElementById("select-layout-cardapio"); if(selLayout) selLayout.value=cfg.layout_cardapio||"grade";
+      const toggleTroca=document.getElementById("toggle-permitir-troca-tema"); if(toggleTroca) toggleTroca.classList.toggle("ativo", cfg.permitir_troca_tema!==false);
+      visLogoUrlAtual = cfg.logo_url || null; visBannerUrlAtual = cfg.banner_url || null;
+      if(visLogoUrlAtual) mostrarPreviewLogo(visLogoUrlAtual);
+      if(visBannerUrlAtual) mostrarPreviewBanner(visBannerUrlAtual);
+      atualizarPreviewIdentidade();
+    }
+    async function salvarIdentidadeVisual(){
+      const restauranteId = window.RESTAURANTE_ATIVO_ID; if(!restauranteId){ mostrarToast("Nenhum restaurante ativo."); return; }
+      const selTema=document.getElementById("select-tema-padrao"); const selFonte=document.getElementById("select-fonte-principal");
+      const selBorda=document.getElementById("select-estilo-borda"); const selLayout=document.getElementById("select-layout-cardapio");
+      const toggleTroca=document.getElementById("toggle-permitir-troca-tema");
+      const temaVal = selTema ? selTema.value : "escuro";
+      const cfg = {
+        id: 1, restaurante_id: restauranteId, tema: temaVal, idioma:"pt-BR", modo:"3d", ar:true, quiosque:false,
+        cor_primaria: document.getElementById("input-cor-primaria").value||"#d4af37",
+        cor_secundaria: document.getElementById("input-cor-secundaria").value||"#e8dcc8",
+        cor_fundo_custom: document.getElementById("input-cor-fundo").value||"#030302",
+        tema_padrao: temaVal,
+        permitir_troca_tema: toggleTroca ? toggleTroca.classList.contains("ativo") : true,
+        fonte_principal: selFonte ? selFonte.value : "Inter",
+        estilo_borda: selBorda ? selBorda.value : "arredondado",
+        layout_cardapio: selLayout ? selLayout.value : "grade",
+        logo_url: visLogoUrlAtual, banner_url: visBannerUrlAtual
+      };
+      try{ localStorage.setItem("petry3d_vis_"+(window.RESTAURANTE_ATIVO_SLUG||"demo"), JSON.stringify(cfg)); }catch(e){}
+      if(supabaseClient.disponivel()){
+        try{ await supabaseClient.configuracao.salvar(cfg, restauranteId); }
+        catch(e){ console.warn("[Identidade] salvar supabase falhou:", e.message); mostrarToast("Falha ao salvar no Supabase (veja o console)."); return; }
+      }
+      const alert=document.getElementById("alert-identidade"); if(alert){ alert.classList.add("show"); setTimeout(()=>alert.classList.remove("show"),2500); }
+      mostrarToast("Identidade visual salva");
+    }
+
     async function limparDados(){
       const restauranteId = window.RESTAURANTE_ATIVO_ID;
       if(!restauranteId){ mostrarToast("Nenhum restaurante ativo."); return; }
@@ -2100,6 +2379,7 @@
       await carregarPedidos();
       await carregarMesas();
       await carregarCupons();
+      await carregarIdentidadeVisual();
       preencherFormulario();
       renderVisao();
 
@@ -2111,6 +2391,32 @@
     }
 
     inicializarAdmin();
+
+    // Sincronia cor picker <-> input hex
+    sincCor("input-cor-primaria","input-cor-primaria-hex","swatch-primaria");
+    sincCor("input-cor-secundaria","input-cor-secundaria-hex","swatch-secundaria");
+    sincCor("input-cor-fundo","input-cor-fundo-hex","swatch-fundo");
+
+    // Toggle: permitir o cliente trocar de tema
+    const toggleTrocaEl=document.getElementById("toggle-permitir-troca-tema");
+    if(toggleTrocaEl){ toggleTrocaEl.addEventListener("click",()=>{ toggleTrocaEl.classList.toggle("ativo"); atualizarPreviewIdentidade(); }); }
+
+    // Uploads de logo e banner (substitui o arquivo anterior no Storage)
+    async function handleUploadImagem(input, tipo){
+      input.addEventListener("change", async(e)=>{
+        const file=e.target.files[0]; if(!file) return;
+        const url = await uploadIdentidade(file, tipo, window.RESTAURANTE_ATIVO_ID);
+        if(!url) return;
+        const anterior = tipo==="logo" ? visLogoUrlAtual : visBannerUrlAtual;
+        if(anterior && anterior!==url) await removerArquivoIdentidade(anterior, "identidade-visual");
+        if(tipo==="logo"){ visLogoUrlAtual=url; mostrarPreviewLogo(url); document.getElementById("info-logo").textContent="Enviado: "+file.name; }
+        else { visBannerUrlAtual=url; mostrarPreviewBanner(url); document.getElementById("info-banner").textContent="Enviado: "+file.name; }
+        atualizarPreviewIdentidade();
+      });
+    }
+    const inputLogo=document.getElementById("input-logo"); const inputBanner=document.getElementById("input-banner");
+    if(inputLogo) handleUploadImagem(inputLogo, "logo");
+    if(inputBanner) handleUploadImagem(inputBanner, "banner");
 
     // Força limpeza de Service Workers antigos (v2 servia index.html no fallback)
     // e registra o novo (v3) para o admin não ficar com tela preta.

@@ -53,6 +53,12 @@
       --gold-glow:0 0 30px rgba(212,175,55,0.5);
       --transition:all .4s cubic-bezier(.2,0,0,1);
       --border-gold:1px solid rgba(212,175,55,0.35);
+      /* Identidade visual (white-label) — sobrescrita via JS a partir da config do restaurante */
+      --brand-primary:var(--gold);
+      --brand-secondary:var(--gold-light);
+      --bg-custom:var(--bg);
+      --font-family-base:'Inter', sans-serif;
+      --card-radius:var(--radius);
     }
 
     /* Tema claro — premium (cream quente + dourado nobre) */
@@ -162,9 +168,9 @@
     body.modo-quiosque .placeholder-2d { font-size:48px; }
     html { scroll-behavior: smooth; }
     body {
-      background:var(--bg);
+      background:var(--bg-custom);
       color:var(--text);
-      font-family:'Inter', sans-serif;
+      font-family:var(--font-family-base);
       min-height:100vh;
       line-height:1.6;
       overflow-x:hidden;
@@ -562,6 +568,30 @@
     }
     .hero > * { position:relative; z-index:1; }
 
+    /* Banner e logo da identidade visual */
+    .hero-banner{
+      width:100%; max-height:220px; object-fit:cover; border-radius:var(--card-radius);
+      border:1px solid var(--border); background:var(--surface);
+      display:block; margin:0 auto 22px;
+    }
+    .hero-logo{
+      display:none; align-items:center; justify-content:center; gap:10px;
+      margin:0 auto 10px;
+    }
+    .hero-logo-img{
+      width:150px; height:auto; border-radius:var(--card-radius);
+      border:1px solid var(--border); background:var(--surface);
+      box-shadow:var(--shadow);
+    }
+
+    /* Layout do cardápio: grade (padrão) ou lista */
+    .pratos-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:30px; }
+    .pratos-grid.layout-lista{ grid-template-columns:1fr; }
+    .pratos-grid.layout-lista .prato-card{
+      display:flex; flex-direction:row; align-items:center; gap:16px; min-height:150px;
+    }
+    .pratos-grid.layout-lista .prato-card .prato-img{ width:160px; height:160px; min-height:auto; flex-shrink:0; }
+
     /* ============ CONTEÚDO ============ */
     main { max-width:1150px; margin:0 auto; padding:0 6% 90px; }
     .secao {
@@ -585,7 +615,7 @@
     }
     .prato-card {
       background:linear-gradient(180deg, var(--surface), var(--surface-2));
-      border:var(--border-gold); border-radius:var(--radius);
+      border:var(--border-gold); border-radius:var(--card-radius);
       overflow:hidden; display:flex; flex-direction:column;
       transition:all .45s cubic-bezier(.2,0,0,1);
       opacity:0; transform:translateY(26px);
@@ -594,7 +624,7 @@
       z-index:1;
     }
     .prato-card::before {
-      content:''; position:absolute; inset:0; border-radius:var(--radius);
+      content:''; position:absolute; inset:0; border-radius:var(--card-radius);
       padding:1px; background:linear-gradient(135deg, var(--gold-dim), transparent, var(--gold-dim));
       -webkit-mask:linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
       -webkit-mask-composite:destination-out;
@@ -1839,6 +1869,10 @@
   </div>
 
   <section class="hero">
+    <img id="hero-banner" class="hero-banner" src="" alt="Banner do restaurante" style="display:none;">
+    <div id="hero-logo" class="hero-logo">
+      <img id="hero-logo-img" class="hero-logo-img" src="" alt="Logo do restaurante" style="display:none;">
+    </div>
     <span class="tag-premium" data-i18n="tag-premium">Cardápio Digital 3D</span>
     <h1 id="nome-restaurante">Petry</h1>
     <p id="desc-restaurante">Experiência gastronômica premium. Veja cada prato em três dimensões na sua mesa, com realidade aumentada — sem instalar nada.</p>

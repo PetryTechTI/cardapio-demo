@@ -104,89 +104,99 @@ create policy restaurante_update_all on public.restaurante
 create policy restaurante_delete_all on public.restaurante
   for delete using (auth.uid() = owner_id);
 
--- pedidos: leitura/gravação pública filtrada por restaurante_id
+-- pedidos: leitura restrita ao dono; inserção pública (cliente faz pedido);
+-- atualização/exclusão restritas ao dono, filtrado por restaurante_id
 drop policy if exists pedidos_select_all on public.pedidos;
 drop policy if exists pedidos_insert_all on public.pedidos;
 drop policy if exists pedidos_update_all on public.pedidos;
 drop policy if exists pedidos_delete_all on public.pedidos;
-create policy pedidos_select_all on public.pedidos
-  for select using (true);
-create policy pedidos_insert_all on public.pedidos
+create policy pedidos_select_owner on public.pedidos
+  for select using (restaurante_id in (select id from public.restaurante where owner_id = auth.uid()));
+create policy pedidos_insert_public on public.pedidos
   for insert with check (true);
-create policy pedidos_update_all on public.pedidos
-  for update using (true);
-create policy pedidos_delete_all on public.pedidos
-  for delete using (true);
+create policy pedidos_update_owner on public.pedidos
+  for update using (restaurante_id in (select id from public.restaurante where owner_id = auth.uid()));
+create policy pedidos_delete_owner on public.pedidos
+  for delete using (restaurante_id in (select id from public.restaurante where owner_id = auth.uid()));
 
--- mesas: leitura/gravação pública filtrada por restaurante_id
+-- mesas: leitura pública (cliente vê mesas disponíveis), escrita restrita ao dono
 drop policy if exists mesas_select_all on public.mesas;
 drop policy if exists mesas_insert_all on public.mesas;
 drop policy if exists mesas_update_all on public.mesas;
 drop policy if exists mesas_delete_all on public.mesas;
-create policy mesas_select_all on public.mesas
+create policy mesas_select_public on public.mesas
   for select using (true);
-create policy mesas_insert_all on public.mesas
-  for insert with check (true);
-create policy mesas_update_all on public.mesas
-  for update using (true);
-create policy mesas_delete_all on public.mesas
-  for delete using (true);
+create policy mesas_insert_owner on public.mesas
+  for insert with check (auth.uid() = (select owner_id from public.restaurante where id = restaurante_id limit 1));
+create policy mesas_update_owner on public.mesas
+  for update using (restaurante_id in (select id from public.restaurante where owner_id = auth.uid()));
+create policy mesas_delete_owner on public.mesas
+  for delete using (restaurante_id in (select id from public.restaurante where owner_id = auth.uid()));
 
--- cupons: leitura/gravação pública filtrada por restaurante_id
+-- cupons: leitura pública (cliente valida cupom), escrita restrita ao dono
 drop policy if exists cupons_select_all on public.cupons;
 drop policy if exists cupons_insert_all on public.cupons;
 drop policy if exists cupons_update_all on public.cupons;
 drop policy if exists cupons_delete_all on public.cupons;
-create policy cupons_select_all on public.cupons
+create policy cupons_select_public on public.cupons
   for select using (true);
-create policy cupons_insert_all on public.cupons
-  for insert with check (true);
-create policy cupons_update_all on public.cupons
-  for update using (true);
-create policy cupons_delete_all on public.cupons
-  for delete using (true);
+create policy cupons_insert_owner on public.cupons
+  for insert with check (auth.uid() = (select owner_id from public.restaurante where id = restaurante_id limit 1));
+create policy cupons_update_owner on public.cupons
+  for update using (restaurante_id in (select id from public.restaurante where owner_id = auth.uid()));
+create policy cupons_delete_owner on public.cupons
+  for delete using (restaurante_id in (select id from public.restaurante where owner_id = auth.uid()));
 
--- favoritos: leitura/gravação pública
+-- favoritos: leitura pública (app filtra por restaurante_id), escrita restrita ao dono
 drop policy if exists favoritos_select_all on public.favoritos;
 drop policy if exists favoritos_insert_all on public.favoritos;
 drop policy if exists favoritos_update_all on public.favoritos;
 drop policy if exists favoritos_delete_all on public.favoritos;
-create policy favoritos_select_all on public.favoritos
+create policy favoritos_select_public on public.favoritos
   for select using (true);
-create policy favoritos_insert_all on public.favoritos
-  for insert with check (true);
-create policy favoritos_update_all on public.favoritos
-  for update using (true);
-create policy favoritos_delete_all on public.favoritos
-  for delete using (true);
+create policy favoritos_insert_owner on public.favoritos
+  for insert with check (restaurante_id in (select id from public.restaurante where owner_id = auth.uid()));
+create policy favoritos_update_owner on public.favoritos
+  for update using (restaurante_id in (select id from public.restaurante where owner_id = auth.uid()));
+create policy favoritos_delete_owner on public.favoritos
+  for delete using (restaurante_id in (select id from public.restaurante where owner_id = auth.uid()));
 
--- avaliacoes: leitura/gravação pública
+-- avaliacoes: leitura pública (app filtra por restaurante_id), escrita restrita ao dono
 drop policy if exists avaliacoes_select_all on public.avaliacoes;
 drop policy if exists avaliacoes_insert_all on public.avaliacoes;
 drop policy if exists avaliacoes_update_all on public.avaliacoes;
 drop policy if exists avaliacoes_delete_all on public.avaliacoes;
-create policy avaliacoes_select_all on public.avaliacoes
+create policy avaliacoes_select_public on public.avaliacoes
   for select using (true);
-create policy avaliacoes_insert_all on public.avaliacoes
-  for insert with check (true);
-create policy avaliacoes_update_all on public.avaliacoes
-  for update using (true);
-create policy avaliacoes_delete_all on public.avaliacoes
-  for delete using (true);
+create policy avaliacoes_insert_owner on public.avaliacoes
+  for insert with check (restaurante_id in (select id from public.restaurante where owner_id = auth.uid()));
+create policy avaliacoes_update_owner on public.avaliacoes
+  for update using (restaurante_id in (select id from public.restaurante where owner_id = auth.uid()));
+create policy avaliacoes_delete_owner on public.avaliacoes
+  for delete using (restaurante_id in (select id from public.restaurante where owner_id = auth.uid()));
 
--- configuracao: leitura pública, escrita restrita ao dono do restaurante
+-- configuracao: leitura pública (cardápio lê identidade visual), escrita restrita ao dono
 drop policy if exists configuracao_select_all on public.configuracao;
 drop policy if exists configuracao_insert_all on public.configuracao;
 drop policy if exists configuracao_update_all on public.configuracao;
 drop policy if exists configuracao_delete_all on public.configuracao;
-create policy configuracao_select_all on public.configuracao
+create policy configuracao_select_public on public.configuracao
   for select using (true);
-create policy configuracao_insert_all on public.configuracao
-  for insert with check (true);
-create policy configuracao_update_all on public.configuracao
-  for update using (true);
-create policy configuracao_delete_all on public.configuracao
-  for delete using (true);
+create policy configuracao_insert_owner on public.configuracao
+  for insert with check (
+    restaurante_id is null
+    or restaurante_id in (select id from public.restaurante where owner_id = auth.uid())
+  );
+create policy configuracao_update_owner on public.configuracao
+  for update using (
+    restaurante_id is null
+    or restaurante_id in (select id from public.restaurante where owner_id = auth.uid())
+  );
+create policy configuracao_delete_owner on public.configuracao
+  for delete using (
+    restaurante_id is null
+    or restaurante_id in (select id from public.restaurante where owner_id = auth.uid())
+  );
 
 -- ============================================================================
 -- Fim da migração multi-tenant

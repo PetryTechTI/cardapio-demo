@@ -730,4 +730,64 @@ function aplicarConfiguracao(){
   }
   if(linkEndereco) linkEndereco.href=`https://maps.google.com/?q=${encodeURIComponent(RESTAURANTE.enderecoMaps)}`;
   if(linkLigar) linkLigar.href=`tel:${RESTAURANTE.telefone}`;
+
+  // Aplica identidade visual (cores, fontes, logo/banner, layout) do restaurante
+  try{ aplicarIdentidadeVisual(RESTAURANTE.id); }catch(e){ console.warn("[Identidade] aplicarIdentidadeVisual falhou:", e.message); }
+}
+
+/* ============ IDENTIDADE VISUAL / WHITE-LABEL (cliente) ============ */
+function raioBordaIdentidade(estilo){ return estilo==="reto"?"2px": estilo==="medio"?"8px": estilo==="arredondado"?"16px": "24px"; }
+function importarFonteGoogle(nome){
+  const map = { Poppins:'Poppins', Montserrat:'Montserrat', 'Playfair Display':'Playfair Display' };
+  const fam = map[nome]; if(!fam) return;
+  if(document.getElementById("fonte-google-"+nome)) return;
+  const link=document.createElement("link");
+  link.id="fonte-google-"+nome; link.rel="stylesheet";
+  link.href="https://fonts.googleapis.com/css2?family="+encodeURIComponent(fam)+":ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,600&display=swap";
+  document.head.appendChild(link);
+}
+function aplicarLogoBanner(logoUrl, bannerUrl){
+  const bannerEl=document.getElementById("hero-banner");
+  const logoWrap=document.getElementById("hero-logo"); const logoImg=document.getElementById("hero-logo-img");
+  if(bannerEl){ bannerEl.style.display = bannerUrl ? "block" : "none"; if(bannerUrl) bannerEl.src=bannerUrl; }
+  if(logoWrap&&logoImg){ logoWrap.style.display = logoUrl ? "block" : "none"; if(logoUrl) logoImg.src=logoUrl; }
+}
+function aplicarLayoutCardapio(layout){
+  document.querySelectorAll(".pratos-grid").forEach(g=>{
+    g.classList.remove("layout-grade","layout-lista");
+    g.classList.add(layout==="lista"?"layout-lista":"layout-grade");
+  });
+}
+async function carregarIdentidadeVisual(restauranteId){
+  const slug = RESTAURANTE.slug || "demo";
+  let cfg=null;
+  // Supabase primeiro, apenas quando há um restaurante_id válido
+  if(restauranteId && supabaseDisponivel && window.supabaseClient){
+    try{ cfg = await window.supabaseClient.configuracao.carregar(restauranteId); }catch(e){ console.warn("[Identidade] carregar Supabase falhou:", e.message); }
+  }
+  // Cache localStorage por slug (funciona offline e para o demo sem dados)
+  if(!cfg){
+    try{ cfg = JSON.parse(localStorage.getItem("petry3d_vis_"+slug) || "null"); }catch(e){}
+  }
+  return cfg||null;
+}
+async function aplicarIdentidadeVisual(restauranteId){
+  const cfg = await carregarIdentidadeVisual(restauranteId);
+  if(!cfg) return;
+  // Cache por slug (funciona offline/reabertura)
+  try{ localStorage.setItem("petry3d_vis_"+(RESTAURANTE.slug||"demo"), JSON.stringify(cfg)); }catch(e){}
+  const root=document.documentElement.style;
+  root.setProperty("--brand-primary", cfg.cor_primaria||"#d4af37");
+  root.setProperty("--brand-secondary", cfg.cor_secundaria||"#e8dcc8");
+  root.setProperty("--bg-custom", cfg.cor_fundo_custom||"#030302");
+  root.setProperty("--card-radius", raioBordaIdentidade(cfg.estilo_borda));
+  root.setProperty("--font-family-base", (cfg.fonte_principal||"Inter")+", sans-serif");
+  if(cfg.fonte_principal && cfg.fonte_principal!=="Inter") importarFonteGoogle(cfg.fonte_principal);
+  // Tema padrão do restaurante (respeita preferência já salva do cliente)
+  if(cfg.tema_padrao && CONFIG.tema==="escuro" && !localStorage.getItem(CHAVE_CONFIG)){
+    CONFIG.tema = cfg.tema_padrao;
+    document.body.classList.toggle("tema-claro", cfg.tema_padrao==="claro");
+  }
+  aplicarLogoBanner(cfg.logo_url||null, cfg.banner_url||null);
+  aplicarLayoutCardapio(cfg.layout_cardapio||"grade");
 }
