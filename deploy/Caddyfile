@@ -1,0 +1,107 @@
+# ============================================================================
+# Caddyfile — Cardápio Petry 3D (SaaS multi-tenant / white-label)
+#
+# Uso:
+#   caddy run        (primeiro uso, com o Caddyfile nesta pasta)
+#   caddy reload     (após alterar este arquivo)
+#
+# Domínios:
+#   - app.seudominio.com.br   -> domínio principal da SaaS
+#   - *.clientes.seudominio.com.br -> curinga para domínios whitelabel
+#   - cardapio.restaurante.com.br  -> domínio customizado de um restaurante
+#
+# Substitua os placeholders (<...>) pelos seus valores reais antes de rodar.
+# ============================================================================
+
+{
+  email seu@email.com                      # e-mail para Let's Encrypt (urgente/renovação)
+  admin off                                # desabilita a interface administrativa local do Caddy
+  # production                             # descomente em produção (desativa logs de debug)
+}
+
+# ------------------------------------------------------------
+# Domínio principal da SaaS (cardápio público + admin)
+# ------------------------------------------------------------
+app.seudominio.com.br {
+
+  redir https://app.seudominio.com.br{uri} if {scheme} != "https"
+
+  root * /var/www/cardapio-petry
+  file_server
+
+  # Páginas estáticas (SPA-like) — fallback para index.html em rotas não encontradas
+  try_files {path} /index.html
+
+  # Headers de segurança
+  header {
+    X-Content-Type-Options "nosniff"
+    X-Frame-Options "DENY"
+    Referrer-Policy "strict-origin-when-cross-origin"
+    Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self';"
+  }
+
+  # Cache agressivo para assets
+  @assets {
+    path /assets/* /manifest.json
+  }
+  header /assets/* Cache-Control "public, max-age=31536000, immutable"
+
+  log {
+    output stdout
+    format console
+  }
+}
+
+# ------------------------------------------------------------
+# Domínios customizados (white-label) — um bloco por cliente
+# Exemplo: cardapio.petry.com.br aponta para o mesmo diretório
+# e o core.js injeta o tema com base no tema_arquivo do restaurante.
+# ------------------------------------------------------------
+cardapio.petry.com.br {
+  redir https://cardapio.petry.com.br{uri} if {scheme} != "https"
+
+  root * /var/www/cardapio-petry
+  file_server
+  try_files {path} /index.html
+
+  header {
+    X-Content-Type-Options "nosniff"
+    X-Frame-Options "DENY"
+    Referrer-Policy "strict-origin-when-cross-origin"
+  }
+
+  @assets {
+    path /assets/* /manifest.json
+  }
+  header /assets/* Cache-Control "public, max-age=31536000, immutable"
+
+  log {
+    output stdout
+    format console
+  }
+}
+
+# ------------------------------------------------------------
+# Curinga para múltiplos domínios clientes (opcional)
+# Descomente e adapte se quiser atender muitos domínios
+# com um único bloco (Caddy faz match dinamicamente).
+# ------------------------------------------------------------
+# *.clientes.seudominio.com.br {
+#   redir https://{host}{uri} if {scheme} != "https"
+#
+#   root * /var/www/cardapio-petry
+#   file_server
+#   try_files {path} /index.html
+#
+#   header {
+#     X-Content-Type-Options "nosniff"
+#     X-Frame-Options "DENY"
+#   }
+# }
+
+# ------------------------------------------------------------
+# Redirecionamento da raiz (sem www) para o domínio principal
+# ------------------------------------------------------------
+seudominio.com.br {
+  redir https://app.seudominio.com.br{uri}
+}

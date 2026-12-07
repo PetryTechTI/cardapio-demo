@@ -1,0 +1,72 @@
+name: Deploy para VPS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Build e deploy para VPS
+    runs-on: ubuntu-latest
+    environment:
+      name: producao
+      url: https://app.seudominio.com.br
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      # Gera assets/js/config.js (gitignorado localmente) a partir dos Secrets do repositório.
+      # Nunca commita credenciais: são injetadas apenas no build de produção.
+      - name: Gerar config.js do Supabase a partir dos Secrets
+        run: |
+          mkdir -p assets/js
+          cat > assets/js/config.js <<EOF
+          window.APP_CONFIG = {
+            SUPABASE_URL: "${{ secrets.SUPABASE_URL }}",
+            SUPABASE_ANON_KEY: "${{ secrets.SUPABASE_ANON_KEY }}"
+          };
+          EOF
+
+      # Instala rsync e ssh-agent (já vêm no runner, mas garante)
+      - name: Instalar dependências de deploy
+        run: |
+          sudo apt-get update -y && sudo apt-get install -y rsync openssh-client
+
+      # Conecta ao VPS via SSH e sincroniza os arquivos
+      - name: Deploy via SSH para o VPS
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_DEPLOY_DIR: ${{ secrets.VPS_DEPLOY_DIR || '/var/www/cardapio-petry' }}
+        run: |
+          # Configura a chave SSH
+          mkdir -p ~/.ssh
+          echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan -H "$VPS_HOST" >> ~/.ssh/known_hosts
+
+          # Cria o diretório remoto se não existir
+          ssh "$VPS_USER@$VPS_HOST" "mkdir -p $VPS_DEPLOY_DIR"
+
+          # Sincroniza os arquivos (exclui .git, node_modules, etc.)
+          rsync -avz --delete \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude='deploy/' \
+            --exclude='sql/' \
+            --exclude='config.js' \
+            --exclude='*.md' \
+            ./ "$VPS_USER@$VPS_HOST:$VPS_DEPLOY_DIR/"
+
+          # Recarrega o servidor web (Caddy ou Nginx)
+          ssh "$VPS_USER@$VPS_HOST" "sudo systemctl reload caddy 2>/dev/null || sudo systemctl reload nginx 2>/dev/null || true"
+
+      - name: Notificar conclusão
+        if: always()
+        run: |
+          echo "Deploy para $VPS_HOST concluído em $(date)."
