@@ -396,4 +396,5 @@ if("serviceWorker" in navigator){
   carregarConfig();
   carregarCategoria();
   processarURLInicial();
+  await initComanda();
 })();

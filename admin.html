@@ -34,6 +34,9 @@
   <script src="assets/js/config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="assets/js/supabase-client.js"></script>
+  <!-- Gráficos do painel de estatísticas (Chart.js leve via CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="assets/js/analytics.js"></script>
   <script>
     // Proteção de sessão via Supabase Auth: se não houver sessão, redireciona ao login.
     // Executado APÓS assets/js/supabase-client.js, para que supabaseClient esteja definido.
@@ -268,6 +271,12 @@
     .chip-preparando { background:rgba(244,162,97,0.12); color:#f4a261; border:1px solid rgba(244,162,97,0.3); }
     .chip-pronto { background:rgba(74,222,128,0.12); color:#6ee7b7; border:1px solid rgba(110,231,183,0.3); }
     .chip-entregue { background:rgba(168,85,247,0.12); color:#c084fc; border:1px solid rgba(168,85,247,0.3); }
+    .chip-entregue-retirado { background:rgba(168,85,247,0.12); color:#c084fc; border:1px solid rgba(168,85,247,0.3); }
+    .chip-cancelado { background:rgba(128,128,128,0.12); color:#9ca3af; border:1px solid rgba(128,128,128,0.3); }
+    .badge-modalidade { display:inline-flex; align-items:center; gap:6px; font-size:10px; font-weight:800; border-radius:10px; padding:3px 10px; border:1px solid; text-transform:uppercase; letter-spacing:0.4px; }
+    .badge-modalidade-delivery { background:rgba(99,102,241,0.12); color:#818cf8; border-color:rgba(99,102,241,0.35); }
+    .badge-modalidade-retirada { background:rgba(244,162,97,0.12); color:#f4a261; border-color:rgba(244,162,97,0.35); }
+    .badge-modalidade-mesa { background:rgba(168,85,247,0.12); color:#c084fc; border-color:rgba(168,85,247,0.35); }
     .acao { font-size:12px; color:var(--gold); margin-right:14px; font-weight:700; }
     .acao:hover { text-decoration:underline; opacity:.9; }
 
@@ -448,6 +457,37 @@
       .tabela th, .tabela td { font-size:12px; padding:12px 10px; }
       .acao { min-width:44px; min-height:44px; display:inline-flex; align-items:center; justify-content:center; font-size:12px; }
     }
+
+    /* ============ ESTATÍSTICAS / ANALYTICS ============ */
+    .analytics-esqueleto { display:none; gap:16px; animation:none; }
+    .skel {
+      background:linear-gradient(90deg, var(--surface-2) 25%, rgba(197,160,89,0.07) 50%, var(--surface-2) 75%);
+      background-size:200% 100%;
+      animation: pulso-analitica 1.4s infinite ease;
+      border-radius:12px;
+    }
+    .skel-h{ height:48px; }
+    .skel-t{ height:13px; }
+    .skel-chart{ height:300px; border:1px dashed var(--border); border-radius:16px; }
+    @keyframes pulso-analitica { 0%{ background-position:200% 0; } 100%{ background-position:-200% 0; } }
+
+    .vazio-analitica { opacity:0.9; animation:fadeIn .4s ease; }
+    .chart-card {
+      background:linear-gradient(180deg, var(--surface), var(--surface-2));
+      border:1px solid var(--glass-border); border-radius:var(--radius);
+      padding:16px 14px 14px; display:flex; flex-direction:column; gap:10px; min-height:330px;
+    }
+    canvas.grafico { width:100%; height:270px; display:block; background:#000; border-radius:12px; border:1px solid var(--border); }
+    .graficos-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; }
+    .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:16px; margin-bottom:24px; }
+    .analitica-toolbar .btn { margin-top:0; }
+
+    @media (max-width:600px){
+      .graficos-grid{ grid-template-columns:1fr; }
+      .kpi-grid{ grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
+      .chart-card{ min-height:300px; padding:14px 12px 12px; }
+      canvas.grafico{ height:220px; }
+    }
 </style>
   <link rel="stylesheet" href="assets/css/admin.css">
 </head>
@@ -469,6 +509,7 @@
         <a href="#" data-sec="qr"><span class="icone">📱</span>QR Code</a>
         <a href="#" data-sec="backup"><span class="icone">💾</span>Backup</a>
         <a href="#" data-sec="relatorios"><span class="icone">📊</span>Relatórios</a>
+        <a href="#" data-sec="estatisticas"><span class="icone">📈</span>Estatísticas</a>
       </nav>
       <div class="aside-bottom">
         <button class="btn-sair" onclick="fazerLogout()">→ Sair do painel</button>
@@ -618,8 +659,11 @@
             <label>Filtrar por status</label>
             <select id="filtro-status" onchange="renderPedidos()" style="min-width:240px;">
               <option value="todos">Todos os pedidos</option>
-              <option value="recebido">Recebido</option>
-              <option value="entregue">Entregue</option>
+              <option value="pendente">Pendente</option>
+              <option value="preparando">Preparando</option>
+              <option value="pronto">Pronto</option>
+              <option value="entregue_retirado">Entregue / Retirado</option>
+              <option value="cancelado">Cancelado</option>
             </select>
           </div>
           <button class="btn btn-outline btn-sm" onclick="limparPedidos()" style="margin-top:24px;">Limpar todos os pedidos</button>
@@ -882,6 +926,44 @@
           <div style="margin-top:10px; font-size:12px; color:var(--muted);">O painel acima reflete as cores, fonte, bordas, logo e layout escolhidos.</div>
         </div>
 
+        <!-- Modalidades de pedido -->
+        <div class="section" style="margin-top:26px;">
+          <h2><span class="icone" style="font-size:18px;">🍽️</span>Modalidades de pedido</h2>
+          <p style="font-size:12px; color:var(--muted); margin-bottom:14px;">Habilite as modalidades que o restaurante aceita e defina horário de funcionamento e tempo de preparo.</p>
+          <div class="form-group" style="margin-bottom:8px;">
+            <label style="display:flex; align-items:center; gap:8px;">
+              <div class="toggle" id="toggle-aceita-delivery"></div>
+              <span>Aceitar Delivery</span>
+            </label>
+          </div>
+          <div class="form-group" style="margin-bottom:8px;">
+            <label style="display:flex; align-items:center; gap:8px;">
+              <div class="toggle" id="toggle-aceita-retirada"></div>
+              <span>Aceitar Retirada no Balcão</span>
+            </label>
+          </div>
+          <div class="form-group" style="margin-bottom:8px;">
+            <label style="display:flex; align-items:center; gap:8px;">
+              <div class="toggle" id="toggle-aceita-mesa"></div>
+              <span>Aceitar Consumo na Mesa</span>
+            </label>
+          </div>
+          <div class="row" style="margin-bottom:10px;">
+            <div class="form-group" style="min-width:220px;">
+              <label>Tempo de preparo estimado (min)</label>
+              <input type="number" id="input-tempo-preparo" min="0" step="5" value="30" style="width:100%; padding:11px 14px; border-radius:12px; border:1px solid var(--border); background:#000; color:var(--text); font-size:13px;">
+            </div>
+            <div class="form-group" style="min-width:220px;">
+              <label>Horário de abertura</label>
+              <input type="time" id="input-hora-abertura" style="width:100%; padding:11px 14px; border-radius:12px; border:1px solid var(--border); background:#000; color:var(--text); font-size:13px;">
+            </div>
+            <div class="form-group" style="min-width:220px;">
+              <label>Horário de fechamento</label>
+              <input type="time" id="input-hora-fechamento" style="width:100%; padding:11px 14px; border-radius:12px; border:1px solid var(--border); background:#000; color:var(--text); font-size:13px;">
+            </div>
+          </div>
+        </div>
+
         <button class="btn" onclick="salvarIdentidadeVisual()" style="margin-top:18px;">Salvar identidade visual</button>
       </section>
 
@@ -996,6 +1078,103 @@
         <div class="vazio" id="vazio-relatorios" style="display:none; text-align:center; padding:40px;">
           <div style="font-size:48px; margin-bottom:12px;">📭</div>
           <p>Nenhuma venda registrada no período selecionado.</p>
+        </div>
+      </section>
+
+      <!-- Estatísticas e Métricas (Analytics do Restaurante) -->
+      <section id="sec-estatisticas" class="section">
+        <div class="page-head">
+          <div class="page-title">Estatísticas e Métricas</div>
+          <div class="page-sub">Faturamento, pedidos, ticket médio, pratos campeões e horários de pico do seu restaurante</div>
+        </div>
+
+        <div class="row analitica-toolbar" style="margin-bottom:18px; display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap;">
+          <div class="form-group" style="min-width:210px;">
+            <label>Período</label>
+            <select id="filtro-analitica-periodo" onchange="renderEstatisticas()" style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--border); background:#000; color:var(--text); font-size:13px;">
+              <option value="30_dias">Últimos 30 dias</option>
+              <option value="7_dias">Últimos 7 dias</option>
+              <option value="mes_atual">Mês atual</option>
+              <option value="hoje">Hoje</option>
+            </select>
+          </div>
+          <span id="analytics-intervalo" style="font-size:12px; color:var(--muted); margin-bottom:8px; display:inline-block; min-width:160px;"></span>
+          <button class="btn" onclick="renderEstatisticas()">🔄 Atualizar dados</button>
+        </div>
+
+        <!-- Esqueleto (carregando) -->
+        <div id="analytics-esqueleto" class="analytics-esqueleto" style="display:none;">
+          <div class="grid kpi-grid" style="margin-bottom:22px;">
+            <div class="card"><div class="skel skel-h"></div><div class="skel skel-t" style="width:60%;margin-top:10px;"></div><div class="skel skel-t" style="width:40%;margin-top:6px;"></div></div>
+            <div class="card"><div class="skel skel-h"></div><div class="skel skel-t" style="width:60%;margin-top:10px;"></div><div class="skel skel-t" style="width:40%;margin-top:6px;"></div></div>
+            <div class="card"><div class="skel skel-h"></div><div class="skel skel-t" style="width:60%;margin-top:10px;"></div><div class="skel skel-t" style="width:40%;margin-top:6px;"></div></div>
+            <div class="card"><div class="skel skel-h"></div><div class="skel skel-t" style="width:60%;margin-top:10px;"></div><div class="skel skel-t" style="width:40%;margin-top:6px;"></div></div>
+          </div>
+          <div class="graficos-grid">
+            <div class="chart-card"><div class="skel skel-chart"></div></div>
+            <div class="chart-card"><div class="skel skel-chart"></div></div>
+            <div class="chart-card"><div class="skel skel-chart"></div></div>
+            <div class="chart-card"><div class="skel skel-chart"></div></div>
+          </div>
+        </div>
+
+        <!-- Estado vazio -->
+        <div id="analytics-vazio" class="vazio vazio-analitica" style="display:none;">
+          <div style="font-size:46px; margin-bottom:10px; opacity:0.6;">📊</div>
+          <p style="font-size:15px; font-weight:700; margin-bottom:6px;" id="analytics-vazio-trecho">Nenhum pedido registrado neste período.</p>
+          <p style="font-size:12px; color:var(--muted); max-width:420px; margin:0 auto;">Os pedidos concluídos pelos clientes pelo cardápio 3D aparecem aqui, isolados pelo seu restaurante.</p>
+        </div>
+
+        <!-- Conteúdo -->
+        <div id="analytics-conteudo" style="display:none;">
+          <div class="grid kpi-grid" style="margin-bottom:24px;">
+            <div class="card card-stat" style="border-top:4px solid var(--gold);">
+              <div class="stat-head"><div class="stat-icone">💰</div><div class="stat-label">Faturamento total</div></div>
+              <div class="valor" id="kpi-faturamento">R$ 0,00</div>
+              <p style="font-size:11px;" id="kpi-var-faturamento"></p>
+              <p style="font-size:12px;">Período selecionado · inclui pedidos concluídos/validados</p>
+            </div>
+            <div class="card card-stat" style="border-top:4px solid var(--success);">
+              <div class="stat-head"><div class="stat-icone">🧾</div><div class="stat-label">Total de pedidos</div></div>
+              <div class="valor" id="kpi-pedidos">0</div>
+              <p style="font-size:11px;" id="kpi-var-pedidos"></p>
+              <p style="font-size:12px;">Concluídos no período</p>
+            </div>
+            <div class="card card-stat" style="border-top:4px solid #6366f1;">
+              <div class="stat-head"><div class="stat-icone">🎯</div><div class="stat-label">Ticket médio</div></div>
+              <div class="valor" id="kpi-ticket">R$ 0,00</div>
+              <p style="font-size:11px;" id="kpi-var-ticket"></p>
+              <p style="font-size:12px;">Faturamento ÷ total de pedidos</p>
+            </div>
+            <div class="card card-stat" style="border-top:4px solid #f43f5e;">
+              <div class="stat-head"><div class="stat-icone">🏆</div><div class="stat-label">Prato campeão</div></div>
+              <div style="display:flex; flex-direction:column; gap:4px;">
+                <div class="valor" id="kpi-campeao-nome" style="font-size:17px; line-height:1.25;">—</div>
+                <div id="kpi-campeao-qtd" style="font-size:13px; color:var(--gold); font-weight:800;">0 vendidas</div>
+              </div>
+              <p style="font-size:11px; margin-top:6px;" id="kpi-campeao-receita">Receita: R$ 0,00</p>
+            </div>
+          </div>
+
+          <div class="graficos-grid" style="margin-bottom:24px;">
+            <div class="chart-card">
+              <h3 style="margin:0 0 10px; font-size:15px; color:var(--text);">📈 Faturamento por dia</h3>
+              <canvas id="grafico-faturamento-diario" class="grafico"></canvas>
+            </div>
+            <div class="chart-card">
+              <h3 style="margin:0 0 10px; font-size:15px; color:var(--text);">🕐 Horários de pico</h3>
+              <canvas id="grafico-horarios-pico" class="grafico"></canvas>
+            </div>
+            <div class="chart-card">
+              <h3 style="margin:0 0 10px; font-size:15px; color:var(--text);">🏆 Top 5 pratos mais vendidos</h3>
+              <canvas id="grafico-top-pratos" class="grafico"></canvas>
+            </div>
+            <div class="chart-card">
+              <h3 style="margin:0 0 10px; font-size:15px; color:var(--text);">🛒 Pedidos por canal</h3>
+              <canvas id="grafico-canais" class="grafico"></canvas>
+              <p id="canais-vazio" style="color:var(--muted); font-size:12px; text-align:center; margin-top:110px; display:none;">Sem dados de canal neste período.</p>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -1242,7 +1421,7 @@
       const ativo = document.querySelector(`nav a[data-sec="${sec}"]`);
       if(ativo) ativo.classList.add("ativa");
       document.getElementById("pagina-titulo").textContent =
-        {"visao":"Visão Geral","cardapio":"Cardápio","pedidos":"Pedidos","mesas":"Mesas","cupons":"Cupons","dados":"Dados","identidade-visual":"Identidade Visual","qr":"QR Code","backup":"Backup","relatorios":"Relatórios"}[sec]||sec;
+        {"visao":"Visão Geral","cardapio":"Cardápio","pedidos":"Pedidos","mesas":"Mesas","cupons":"Cupons","dados":"Dados","identidade-visual":"Identidade Visual","qr":"QR Code","backup":"Backup","relatorios":"Relatórios","estatisticas":"Estatísticas e Métricas"}[sec]||sec;
 
       if(sec==="visao") renderVisao();
       if(sec==="cardapio") renderTabelaPratos();
@@ -1252,6 +1431,7 @@
       if(sec==="dados") preencherFormulario();
       if(sec==="qr") atualizarLink();
       if(sec==="relatorios") renderRelatorios();
+      if(sec==="estatisticas") renderEstatisticas();
     }
     function abrirCardapio(){ location.href="index.html"; }
 
@@ -1549,24 +1729,40 @@
       if(!tbody) return;
       if(lista.length===0){ tbody.innerHTML=""; vazio.style.display="block"; return; }
       vazio.style.display="none";
+      function chipClasse(s){ return { pendente:"chip-pendente", preparando:"chip-preparando", pronto:"chip-pronto", "entregue_retirado":"chip-entregue-retirado", cancelado:"chip-cancelado", recebido:"chip-pendente" }[s]||"chip-pendente"; }
+      function labelStatus(s){ return { pendente:"Pendente", preparando:"Preparando", pronto:"Pronto", "entregue_retirado":"Entregue / Retirado", cancelado:"Cancelado", recebido:"Pendente" }[s]||s; }
+      function badgeModalidade(p){
+        const m=p.modalidade||null;
+        const lbl = m==="delivery"?"🛵 Delivery": m==="retirada"?"🛍️ Retirada": m==="mesa"?("🪑 Mesa "+(p.numero_mesa||p.mesa||"")):"";
+        return m?`<span class="badge-modalidade badge-modalidade-${m}">${escapeHtml(lbl)}</span>`:"<span class=\"badge-modalidade\" style=\"opacity:.45;\">—</span>";
+      }
+      function botoesStatus(s,id){
+        const classes="btn btn-sm";
+        const cancelar=`<button class="${classes} btn-outline" onclick="toggleStatusPedido(${id},'cancelado')" style="color:var(--error);border-color:var(--error);" title="Cancelar">Cancelar</button>`;
+        if(s==="pendente") return `<button class="${classes}" style="background:var(--gold);color:#040404;" onclick="toggleStatusPedido(${id},'preparando')" title="Aceitar / Preparar">Aceitar</button> ${cancelar}`;
+        if(s==="preparando") return `<button class="${classes}" style="background:var(--gold);color:#040404;" onclick="toggleStatusPedido(${id},'pronto')" title="Marcar como Pronto">Pronto</button> ${cancelar}`;
+        if(s==="pronto") return `<button class="${classes}" style="background:var(--success);color:#040404;" onclick="toggleStatusPedido(${id},'entregue_retirado')" title="Finalizar">Finalizar</button> ${cancelar}`;
+        if(s==="cancelado") return `<button class="${classes}" style="background:var(--gold);color:#040404;" onclick="toggleStatusPedido(${id},'pendente')" title="Reabrir">Reabrir</button>`;
+        return `<span style="color:var(--muted);font-size:11px;">Finalizado</span> ${cancelar}`;
+      }
       tbody.innerHTML = lista.map(p=>{
         const itens = (p.itens||[]).map(i=>escapeHtml(i.nome)+" x"+escapeHtml(i.qtd)).join(" · ");
-        const status = p.status||"recebido";
-        const statusEntregue = status === "entregue" || status === "concluido";
+        const status = p.status_pedido||p.status||"pendente";
         const obs = p.obs?`<span title="${escapeHtml(p.obs)}">${escapeHtml(p.obs)}</span>`:"—";
         const comp = p.comprovante && ehDataUrlImagem(p.comprovante.dataUrl)
           ? `<img src="${escapeHtml(p.comprovante.dataUrl)}" class="comprovante-thumb" alt="Comprovante" onclick="abrirComprovante(${p.id})" title="Ver comprovante"><span style="color:var(--gold);font-weight:700;font-size:11px;display:block;margin-top:4px;">Enviado</span>`
           : `<span class="comprovante-vazio">—</span>`;
-        const statusLabel = statusEntregue ? "Entregue" : "Recebido";
         return `<tr>
           <td style="font-family:'monospace';">${formatarHoraBrasilia(p.data)}</td>
           <td>${escapeHtml(p.mesa||"—")}</td>
+          <td>${badgeModalidade(p)}</td>
           <td style="font-size:12px; color:var(--muted);">${itens||"—"}</td>
           <td>${formatarPreco(p.subtotal||0)}</td>
           <td>${p.desconto?`- ${formatarPreco(p.desconto)}`:"—"}</td>
           <td style="font-weight:700; color:var(--text);">${formatarPreco(p.total||0)}</td>
           <td style="font-size:12px; color:var(--muted);">${obs}</td>
-          <td><span class="label-chip" style="cursor:default;" onclick="toggleStatusPedido(${p.id})">${statusLabel}</span></td>
+          <td><span class="label-chip ${chipClasse(status)}" style="cursor:default;" onclick="toggleStatusPedido(${p.id})">${labelStatus(status)}</span></td>
+          <td style="font-size:12px;">${botoesStatus(status,p.id)}</td>
           <td class="comprovante-cell">${comp}</td>
           <td>
             <a href="#" class="acao" style="color:var(--error);" onclick="excluirPedido(${p.id})">Excluir</a>
@@ -1643,6 +1839,24 @@
       else { vazio.style.display="none"; }
     }
 
+    /* ============ ESTATÍSTICAS E MÉTRICA (Analytics do Restaurante) ============ */
+    async function renderEstatisticas(){
+      const select = document.getElementById("filtro-analitica-periodo");
+      const periodo = select ? select.value : "30_dias";
+      const restauranteId = window.RESTAURANTE_ATIVO_ID || null;
+      const esqueleto = document.getElementById("analytics-esqueleto");
+      const conteudo = document.getElementById("analytics-conteudo");
+      const vazio = document.getElementById("analytics-vazio");
+      if(!restauranteId){
+        if(esqueleto) esqueleto.style.display="none";
+        if(conteudo) conteudo.style.display="none";
+        if(vazio){ vazio.style.display="block"; document.getElementById("analytics-vazio-trecho").textContent = "Nenhum restaurante vinculado à sua conta."; }
+        return;
+      }
+      await carregarPedidos();
+      await Analytics.montar(restauranteId, periodo, pedidos);
+    }
+
     function exportarPDPDia(){
       carregarPedidos();
       const agora = new Date();
@@ -1701,14 +1915,20 @@
       mostrarToast("PDF do dia exportado com sucesso.");
     }
 
-    async function toggleStatusPedido(id){
+    async function toggleStatusPedido(id, novoStatus){
       const p = pedidos.find(x=>x.id===id);
       if(!p) return;
-      p.status = p.status === "entregue" ? "recebido" : "entregue";
+      const fluxo = { pendente:"preparando", preparando:"pronto", pronto:"entregue_retirado", "entregue_retirado":"entregue_retirado", cancelado:"cancelado", recebido:"pendente" };
+      const atual = p.status_pedido||p.status||"pendente";
+      const alvo = novoStatus || fluxo[atual]||"pendente";
+      p.status_pedido = alvo;
+      // Mantém o campo legado "status" sincronizado (recebido/entregue) para compatibilidade
+      p.status = alvo==="entregue_retirado" ? "entregue" : alvo==="cancelado" ? "recebido" : alvo;
       await salvarPedidos();
       renderPedidos();
       renderVisao();
-      mostrarToast(p.status === "entregue" ? "Pedido entregue" : "Pedido recebido");
+      const rotulos = { pendente:"Pendente", preparando:"Preparando", pronto:"Pronto", "entregue_retirado":"Entregue / Retirado", cancelado:"Cancelado" };
+      mostrarToast("Pedido: "+(rotulos[alvo]||alvo));
     }
 
     async function excluirPedido(id){
@@ -1742,29 +1962,158 @@
       mostrarToast("Pedidos limpos");
     }
 
-    /* ============ MESAS ============ */
+    /* ============ MESAS E COMANDAS ============ */
+    let comandasAdmin = [];
+
+    async function carregarComandasAdmin(){
+      const restauranteId = window.RESTAURANTE_ATIVO_ID;
+      if(!restauranteId) return;
+      if(typeof supabaseClient !== "undefined" && supabaseClient.disponivel()){
+        try{
+          comandasAdmin = await supabaseClient.comandas.carregar(restauranteId) || [];
+        }catch(e){ console.warn("[Admin] carregarComandasAdmin falhou:", e.message); comandasAdmin = []; }
+      } else {
+        try{
+          const s = localStorage.getItem("petry3d_comandas");
+          const slug = window.RESTAURANTE_ATIVO_SLUG || "demo";
+          const todas = s ? JSON.parse(s) : [];
+          comandasAdmin = todas.filter(c=>c.restaurante_id==restauranteId || c.slug===slug);
+        }catch(e){ comandasAdmin = []; }
+      }
+    }
+    function persistirComandaAdmin(comanda){
+      try{
+        const s = localStorage.getItem("petry3d_comandas");
+        const lista = s ? JSON.parse(s) : [];
+        const idx = lista.findIndex(c=>c.codigo_comanda===comanda.codigo_comanda);
+        if(idx>=0) lista[idx]={...lista[idx], ...comanda, updated_at:new Date().toISOString()};
+        else lista.push({...comanda, created_at:comanda.created_at||new Date().toISOString(), updated_at:new Date().toISOString()});
+        localStorage.setItem("petry3d_comandas", JSON.stringify(lista));
+      }catch(e){}
+      if(typeof supabaseClient !== "undefined" && supabaseClient.disponivel()){
+        try{ supabaseClient.comandas.salvar({...comanda, restaurante_id: window.RESTAURANTE_ATIVO_ID||null}); }
+        catch(e){ console.warn("[Admin] salvar comanda Supabase falhou:", e.message); }
+      }
+    }
+    function comandaDaMesa(numeroMesa){
+      return comandasAdmin.find(c=>String(c.mesa)===String(numeroMesa) && (c.status==="aberta"||c.status==="fechamento_solicitado"));
+    }
+    function abrirComandaMesa(numero){
+      const nome=prompt("Nome do cliente que abre a comanda da Mesa "+numero+":");
+      if(!nome) return;
+      const pin=prompt("PIN de 4 dígitos para a comanda:");
+      if(!/^\d{4}$/.test(pin||"")){ mostrarToast("PIN deve ter 4 dígitos"); return; }
+      const slug=window.RESTAURANTE_ATIVO_SLUG||"demo";
+      const codigo=`COM-${String(slug).toUpperCase()}-${String(numero).toUpperCase()}-${Math.random().toString(36).slice(2,6).toUpperCase()}`;
+      const comanda={ codigo_comanda:codigo, mesa:String(numero), nome_cliente:nome, pin:pin, status:"aberta", consumo_total:0, fechamento_solicitado:false, restaurante_id:window.RESTAURANTE_ATIVO_ID||null, slug, created_at:new Date().toISOString() };
+      comandasAdmin.push(comanda);
+      persistirComandaAdmin(comanda);
+      const m=mesas.find(x=>String(x.numero)===String(numero));
+      if(m){ m.ativa=true; salvarMesas(); }
+      renderMesas(); renderVisao();
+      mostrarToast("Comanda aberta na Mesa "+numero);
+    }
+    async function verComandaMesa(numero){
+      const c=comandaDaMesa(numero);
+      if(!c){ mostrarToast("Comanda não encontrada"); return; }
+      const acao=prompt(`Comanda Mesa ${numero}\nCliente: ${c.nome_cliente||"—"}\nConsumo: ${formatarPreco(Number(c.consumo_total||0))}\nStatus: ${c.status}\n\nDigite: item (adicionar item manual) | imprimir | encerrar | cancelar`);
+      if(!acao) return;
+      const op=String(acao).trim().toLowerCase();
+      if(op==="item"){ adicionarItemComandaMesa(numero); return; }
+      if(op==="imprimir"){ imprimirResumoComanda(numero); return; }
+      if(op==="encerrar"){ encerrarComandaMesa(numero); return; }
+      mostrarToast("Ação cancelada");
+    }
+    async function adicionarItemComandaMesa(numero){
+      const c=comandaDaMesa(numero);
+      if(!c){ mostrarToast("Comanda não encontrada"); return; }
+      const nome=prompt("Nome do item:");
+      if(!nome) return;
+      const preco=parseFloat(prompt("Preço do item (ex: 48.00):")||"0");
+      if(!preco||preco<=0){ mostrarToast("Preço inválido"); return; }
+      const qtd=parseInt(prompt("Quantidade:")||"1",10)||1;
+      const sub=preco*qtd;
+      c.consumo_total=Number(c.consumo_total||0)+sub;
+      const itens=c.itens||[];
+      itens.push({nome, qtd, preco, subtotal:sub});
+      c.itens=itens;
+      c.updated_at=new Date().toISOString();
+      persistirComandaAdmin(c);
+      renderMesas();
+      mostrarToast(`Item adicionado à Mesa ${numero} (+${formatarPreco(sub)})`);
+    }
+    async function encerrarComandaMesa(numero){
+      const c=comandaDaMesa(numero);
+      if(!c){ mostrarToast("Comanda não encontrada"); return; }
+      if(!confirm(`Encerrar a Mesa ${numero} (consumo ${formatarPreco(Number(c.consumo_total||0))})?`)) return;
+      c.status="encerrada"; c.fechamento_solicitado=false; c.fechado_em=new Date().toISOString(); c.updated_at=new Date().toISOString();
+      persistirComandaAdmin(c);
+      const m=mesas.find(x=>String(x.numero)===String(numero));
+      if(m){ m.ativa=false; salvarMesas(); }
+      renderMesas(); renderVisao();
+      mostrarToast("Mesa "+numero+" encerrada e liberada");
+    }
+    function imprimirResumoComanda(numero){
+      const c=comandaDaMesa(numero);
+      if(!c){ mostrarToast("Comanda não encontrada"); return; }
+      const itens=c.itens||[];
+      const itensHtml=itens.map(i=>`<tr><td style="padding:6px 10px;border-bottom:1px solid #ddd;">${escapeHtml(i.nome)}</td><td style="padding:6px 10px;border-bottom:1px solid #ddd;text-align:right;">x${i.qtd}</td><td style="padding:6px 10px;border-bottom:1px solid #ddd;text-align:right;">${formatarPreco((i.preco||0)*(i.qtd||1))}</td></tr>`).join("");
+      const total=Number(c.consumo_total||0);
+      const win=window.open("","_blank");
+      win.document.write(`<html><head><style>body{font-family:Inter,sans-serif;background:#030302;color:#f7f3ea;padding:20px;}table{width:100%;border-collapse:collapse;}th{text-align:left;color:#8a9e8c;font-size:11px;text-transform:uppercase;padding:8px 10px;}td{padding:8px 10px;}h2{color:#d4af37;font-family:Playfair Display,serif;} .total{font-weight:800;color:#d4af37;font-size:16px;margin-top:16px;text-align:right;}</style></head><body><h2>Resumo da Comanda — Mesa ${escapeHtml(numero)}</h2><p>${escapeHtml(c.nome_cliente||"—")} · ${new Date().toLocaleString("pt-BR")}</p><table><thead><tr><th>Item</th><th>Qtd</th><th>Subtotal</th></tr></thead><tbody>${itensHtml}</tbody></table><div class="total">Total: ${formatarPreco(total)}</div><p style="font-size:11px;color:#8a9e8c;margin-top:20px;">Petry 3D — Comanda ${escapeHtml(c.codigo_comanda)}</p></body></html>`);
+      win.document.close();
+      win.print();
+    }
     function renderMesas(){
       carregarMesas();
+      const restauranteId = window.RESTAURANTE_ATIVO_ID;
+      if(restauranteId){ carregarComandasAdmin(); }
       const grid = document.getElementById("grid-mesas");
       if(!grid) return;
       const livre = mesas.filter(m=>!m.ativa).length;
       const ocupada = mesas.filter(m=>m.ativa).length;
+      const solicitando = comandasAdmin.filter(c=>c.status==="fechamento_solicitado").length;
+      const ordenadas = [...mesas].sort((a,b)=>{
+        const ca = comandaDaMesa(a.numero); const cb = comandaDaMesa(b.numero);
+        const pa = ca? (ca.status==="fechamento_solicitado"?0: ca.status==="aberta"?1:2) : 2;
+        const pb = cb? (cb.status==="fechamento_solicitado"?0: cb.status==="aberta"?1:2) : 2;
+        return pa-pb || String(a.numero).localeCompare(String(b.numero));
+      });
       grid.innerHTML = `<div class="mesas-resumo" style="display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
         <div class="mesas-chip"><span>Livres</span><span class="mesas-num">${livre}</span></div>
         <div class="mesas-chip"><span>Ocupadas</span><span class="mesas-num">${ocupada}</span></div>
-      </div>${mesas.map(m=>`
-        <div class="mesa-card ${m.ativa?'mesa-ocupada':'mesa-livre'}">
+        <div class="mesas-chip"><span style="color:var(--error-admin)">Conta pedida</span><span class="mesas-num" style="color:var(--error-admin)">${solicitando}</span></div>
+      </div>${ordenadas.map(m=>{
+        const c = comandaDaMesa(m.numero);
+        const aberta = c && (c.status==="aberta"||c.status==="fechamento_solicitado");
+        const pedidoConta = c && c.status==="fechamento_solicitado";
+        const consumo = c? Number(c.consumo_total||0) : 0;
+        const abertaDesde = c? new Date(c.created_at||0) : null;
+        const tempo = abertaDesde? ` · ${Math.max(0,Math.floor((Date.now()-abertaDesde.getTime())/60000))} min` : "";
+        const acaoPrimaria = pedidoConta ? `onclick="encerrarComandaMesa(${JSON.stringify(m.numero)})" style="background:var(--error-admin);color:#fff"` :
+                       aberta ? `onclick="verComandaMesa(${JSON.stringify(m.numero)})"` : `onclick="abrirComandaMesa(${JSON.stringify(m.numero)})"`;
+        const acaoTexto = pedidoConta ? "Receber/Encerrar" : (aberta?"Ver Comanda":"Abrir Comanda");
+        return `<div class="mesa-card ${pedidoConta?'mesa-pedindo-conta':(aberta?'mesa-ocupada':'mesa-livre')}">
           <div class="mesa-header">
-            <div class="mesa-nome">Mesa ${escapeHtml(m.numero)}</div>
-            <span class="mesa-status">${m.ativa?'Ocupada':'Livre'}</span>
+            <div class="mesa-nome">Mesa ${escapeHtml(m.numero)} ${pedidoConta?'<span style="color:var(--error-admin);font-size:11px;margin-left:6px;">⚠ conta pedida</span>':''}</div>
+            <span class="mesa-status">${pedidoConta?'Conta pedida':(aberta?'Ocupada':'Livre')}</span>
           </div>
           <div class="mesa-corpo">
-            ${m.ativa?'<div class="mesa-info">Há um pedido aberto nesta mesa.</div>':'<div class="mesa-info">Pronta para receber clientes.</div>'}
+            ${aberta?`<div class="mesa-info" style="font-size:12px;">
+              <div style="display:flex;justify-content:space-between;">
+                <span>${escapeHtml(c.nome_cliente||"Cliente")}</span><span>${formatarPreco(consumo)}${tempo}</span>
+              </div>
+              <div style="font-size:11px;color:var(--muted-admin);margin-top:3px;">PIN ${escapeHtml(c.pin||"—")} · ${c.status==="fechamento_solicitado"?"aguardando fechamento":"aberta"}</div>
+            </div>`:`<div class="mesa-info">Pronta para receber clientes.</div>`}
           </div>
-          <button class="mesa-toggle" onclick="toggleMesa(${m.id})">${m.ativa?'Liberar mesa':'Ocupar mesa'}</button>
-        </div>`).join("")}`;
+          <div style="display:flex;gap:6px;margin-top:8px;">
+            <button class="mesa-toggle" ${acaoPrimaria}>${acaoTexto}</button>
+            ${aberta?`<button class="mesa-toggle" style="flex:1;font-size:12px;padding:8px;" onclick="adicionarItemComandaMesa(${JSON.stringify(m.numero)})">+ Item</button>`:""}
+            ${aberta?`<button class="mesa-toggle" style="flex:1;font-size:12px;padding:8px;" onclick="imprimirResumoComanda(${JSON.stringify(m.numero)})">Imprimir</button>`:""}
+          </div>
+        </div>`;
+      }).join("")}`;
     }
-
     async function adicionarMesa(){
       const el = document.getElementById("nova-mesa");
       const num = el.value.trim();
@@ -1777,10 +2126,14 @@
       renderVisao();
       mostrarToast("Mesa "+num+" adicionada");
     }
-
     async function toggleMesa(id){
       const m = mesas.find(x=>x.id===id);
       if(!m) return;
+      const c = comandaDaMesa(m.numero);
+      if(c && c.status!=="encerrada"){
+        if(!confirm("Esta mesa tem uma comanda aberta. Deseja mesmo liberá-la?")) return;
+        c.status="encerrada"; c.fechado_em=new Date().toISOString(); persistirComandaAdmin(c);
+      }
       m.ativa = !m.ativa;
       await salvarMesas();
       renderMesas();
@@ -2005,6 +2358,12 @@
       const selBorda=document.getElementById("select-estilo-borda"); if(selBorda) selBorda.value=cfg.estilo_borda||"arredondado";
       const selLayout=document.getElementById("select-layout-cardapio"); if(selLayout) selLayout.value=cfg.layout_cardapio||"grade";
       const toggleTroca=document.getElementById("toggle-permitir-troca-tema"); if(toggleTroca) toggleTroca.classList.toggle("ativo", cfg.permitir_troca_tema!==false);
+      const tgDelivery=document.getElementById("toggle-aceita-delivery"); if(tgDelivery) tgDelivery.classList.toggle("ativo", cfg.aceita_delivery!==false);
+      const tgRetirada=document.getElementById("toggle-aceita-retirada"); if(tgRetirada) tgRetirada.classList.toggle("ativo", cfg.aceita_retirada!==false);
+      const tgMesa=document.getElementById("toggle-aceita-mesa"); if(tgMesa) tgMesa.classList.toggle("ativo", cfg.aceita_mesa!==false);
+      const inpTempo=document.getElementById("input-tempo-preparo"); if(inpTempo) inpTempo.value=cfg.tempo_preparo_estimado!=null?cfg.tempo_preparo_estimado:30;
+      const inpAbertura=document.getElementById("input-hora-abertura"); if(inpAbertura) inpAbertura.value=cfg.hora_abertura||"";
+      const inpFechamento=document.getElementById("input-hora-fechamento"); if(inpFechamento) inpFechamento.value=cfg.hora_fechamento||"";
       visLogoUrlAtual = cfg.logo_url || null; visBannerUrlAtual = cfg.banner_url || null;
       if(visLogoUrlAtual) mostrarPreviewLogo(visLogoUrlAtual);
       if(visBannerUrlAtual) mostrarPreviewBanner(visBannerUrlAtual);
@@ -2015,6 +2374,12 @@
       const selTema=document.getElementById("select-tema-padrao"); const selFonte=document.getElementById("select-fonte-principal");
       const selBorda=document.getElementById("select-estilo-borda"); const selLayout=document.getElementById("select-layout-cardapio");
       const toggleTroca=document.getElementById("toggle-permitir-troca-tema");
+      const tgDelivery=document.getElementById("toggle-aceita-delivery");
+      const tgRetirada=document.getElementById("toggle-aceita-retirada");
+      const tgMesa=document.getElementById("toggle-aceita-mesa");
+      const inpTempo=document.getElementById("input-tempo-preparo");
+      const inpAbertura=document.getElementById("input-hora-abertura");
+      const inpFechamento=document.getElementById("input-hora-fechamento");
       const temaVal = selTema ? selTema.value : "escuro";
       const cfg = {
         id: 1, restaurante_id: restauranteId, tema: temaVal, idioma:"pt-BR", modo:"3d", ar:true, quiosque:false,
@@ -2026,7 +2391,14 @@
         fonte_principal: selFonte ? selFonte.value : "Inter",
         estilo_borda: selBorda ? selBorda.value : "arredondado",
         layout_cardapio: selLayout ? selLayout.value : "grade",
-        logo_url: visLogoUrlAtual, banner_url: visBannerUrlAtual
+        logo_url: visLogoUrlAtual, banner_url: visBannerUrlAtual,
+        // Modalidades de pedido
+        aceita_delivery: tgDelivery ? tgDelivery.classList.contains("ativo") : true,
+        aceita_retirada: tgRetirada ? tgRetirada.classList.contains("ativo") : true,
+        aceita_mesa: tgMesa ? tgMesa.classList.contains("ativo") : true,
+        tempo_preparo_estimado: inpTempo ? Number(inpTempo.value)||30 : 30,
+        hora_abertura: inpAbertura ? inpAbertura.value : "",
+        hora_fechamento: inpFechamento ? inpFechamento.value : ""
       };
       try{ localStorage.setItem("petry3d_vis_"+(window.RESTAURANTE_ATIVO_SLUG||"demo"), JSON.stringify(cfg)); }catch(e){}
       if(supabaseClient.disponivel()){
@@ -2406,6 +2778,12 @@
     // Toggle: permitir o cliente trocar de tema
     const toggleTrocaEl=document.getElementById("toggle-permitir-troca-tema");
     if(toggleTrocaEl){ toggleTrocaEl.addEventListener("click",()=>{ toggleTrocaEl.classList.toggle("ativo"); atualizarPreviewIdentidade(); }); }
+
+    // Toggles: modalidades de pedido
+    ["toggle-aceita-delivery","toggle-aceita-retirada","toggle-aceita-mesa"].forEach(function(id){
+      const el=document.getElementById(id);
+      if(el) el.addEventListener("click",function(){ el.classList.toggle("ativo"); });
+    });
 
     // Uploads de logo e banner (substitui o arquivo anterior no Storage)
     async function handleUploadImagem(input, tipo){

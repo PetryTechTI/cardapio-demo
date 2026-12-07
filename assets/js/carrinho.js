@@ -95,6 +95,8 @@ function atualizarCarrinho(){
   totalEl.textContent=t["resumo-total-label"]+" "+formatarPreco(total);
   mesaCarrinhoEl.textContent=mesaSelecionada||"Não informada";
   btnFinalizar.disabled=!mesaSelecionada||mesaSelecionada.trim()==="";
+  // Mantém o consumo da comanda sincronizado com o carrinho (modo mesa)
+  if(typeof window.atualizarConsumoComanda==="function") window.atualizarConsumoComanda();
   salvarCarrinho();
   aplicarIdioma(CONFIG.idioma);
 }
@@ -143,7 +145,20 @@ function abrirCarrinho(){ carrinhoLateral.classList.add("aberto"); carrinhoOverl
 btnCarrinho.addEventListener("click",abrirCarrinho);
 btnFecharCarrinho.addEventListener("click",fecharCarrinho);
 function fecharCarrinho(){ carrinhoLateral.classList.remove("aberto"); carrinhoOverlay.classList.remove("aberto"); document.body.style.overflow=""; }
-inputMesa.addEventListener("input",()=>{ mesaSelecionada=inputMesa.value.trim(); try{ localStorage.setItem("petry3d_mesa",mesaSelecionada);}catch(e){}; atualizarCarrinho(); sincronizarMesaHeader(); });
+inputMesa.addEventListener("input",()=>{ mesaSelecionada=inputMesa.value.trim(); try{ localStorage.setItem("petry3d_mesa",mesaSelecionada);}catch(e){}; atualizarCarrinho(); sincronizarMesaHeader(); atualizarEstadoFinalizar(); });
+if(btnModalidadeMesa) btnModalidadeMesa.addEventListener("click",()=>selecionarModalidade("mesa"));
+if(btnModalidadeDelivery) btnModalidadeDelivery.addEventListener("click",()=>selecionarModalidade("delivery"));
+if(btnModalidadeRetirada) btnModalidadeRetirada.addEventListener("click",()=>selecionarModalidade("retirada"));
+if(inputEndereco) inputEndereco.addEventListener("input",()=>{ enderecoEntrega=inputEndereco.value.trim(); atualizarEstadoFinalizar(); });
+if(inputBairro) inputBairro.addEventListener("input",()=>{ bairroEntrega=inputBairro.value.trim(); atualizarEstadoFinalizar(); });
+if(inputHorario) inputHorario.addEventListener("input",()=>{ horarioAgendamento=inputHorario.value.trim(); atualizarEstadoFinalizar(); });
+// Inicializa modalidade conforme config do restaurante (respeita aceitaDelivery/Retirada/Mesa)
+function initModalidade(){
+  const ordem=["mesa","retirada","delivery"];
+  const m=ordem.find(x=>ehModalidadeAceita(x))||"mesa";
+  selecionarModalidade(m);
+}
+initModalidade();
 
 /* ============ MESA NO HEADER ============ */
 const mesaTexto=document.getElementById("mesa-texto");
@@ -197,7 +212,14 @@ document.addEventListener("click",(e)=>{
 if(btnFinalizar) btnFinalizar.addEventListener("click",()=>{
   const bf=TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"];
   if(carrinho.length===0) return;
-  if(!mesaSelecionada){ mostrarToast(bf["toast-informe-mesa"]); inputMesa.focus(); return; }
+  if(modalidadeSelecionada==="mesa"){
+    if(!mesaSelecionada||mesaSelecionada.trim()===""){ mostrarToast(bf["toast-informe-mesa"]); inputMesa.focus(); return; }
+  }else if(modalidadeSelecionada==="delivery"){
+    if(!enderecoEntrega||enderecoEntrega.trim()===""){ mostrarToast(bf["toast-informe-endereco"]); if(inputEndereco) inputEndereco.focus(); return; }
+    if(!bairroEntrega||bairroEntrega.trim()===""){ mostrarToast(bf["toast-informe-bairro"]); if(inputBairro) inputBairro.focus(); return; }
+  }else if(modalidadeSelecionada==="retirada"){
+    if(!horarioAgendamento||horarioAgendamento.trim()===""){ mostrarToast(bf["toast-informe-horario"]); if(inputHorario) inputHorario.focus(); return; }
+  }
   // Mostra proposta/termo antes de finalizar
   propostaOverlay.classList.add("shown");
   propostaPanel.classList.add("shown");
@@ -219,12 +241,17 @@ btnFecharProposta.addEventListener("click",()=>{
       desconto=Math.min(desconto,subtotal);
     }
     const total=subtotal-desconto;
-    let resumo=`Resumo do pedido — ${RESTAURANTE.nome}\nMesa: ${mesaSelecionada}\n\nItens:\n`;
+    const numeroMesa = modalidadeSelecionada==="mesa" ? (mesaSelecionada||"") : "";
+    let resumo=`Resumo do pedido — ${RESTAURANTE.nome}\n*Modalidade:* ${modalidadeLabel(modalidadeSelecionada)}\n`;
+    if(modalidadeSelecionada==="mesa") resumo+=`Mesa: ${mesaSelecionada}\n`;
+    else if(modalidadeSelecionada==="delivery") resumo+=`Endereço: ${enderecoEntrega}\nBairro: ${bairroEntrega}\n`;
+    else if(modalidadeSelecionada==="retirada") resumo+=`Horário: ${horarioAgendamento}\n`;
+    resumo+=`\nItens:\n`;
     carrinho.forEach((item,i)=>{ const subt=item.precoNumero*item.qtd; resumo+=`${i+1}. ${item.nome} x${item.qtd} — ${formatarPreco(subt)}\n`; });
     if(cupomAplicado) resumo+=`\nDesconto (${cupomAplicado.codigo}): -${formatarPreco(desconto)}`;
     if(obs) resumo+=`\nObservações: ${obs}\n`;
     resumo+=`\nSubtotal: ${formatarPreco(subtotal)}\nTotal: ${formatarPreco(total)}\n\nEnviado pelo cardápio 3D.`;
-    adicionarPedido(subtotal,desconto,total,mesaSelecionada,obs,carrinho);
+    adicionarPedido(subtotal,desconto,total,mesaSelecionada,obs,carrinho,modalidadeSelecionada,horarioAgendamento,numeroMesa,enderecoEntrega,bairroEntrega);
     navigator.clipboard.writeText(resumo).then(()=>{
       mostrarToast("Resumo copiado. Abra o Pix para pagar.");
       abrirPix(total);
@@ -245,6 +272,62 @@ document.getElementById("btn-ok-confirmacao").addEventListener("click",()=>{
   fecharCarrinho();
   if(carrinho.length>0) mostrarModalAvaliacao(carrinho);
 });
+/* ============ MODALIDADE DE PEDIDO ============ */
+let modalidadeSelecionada = "mesa";   // "delivery" | "retirada" | "mesa"
+let enderecoEntrega = "";
+let bairroEntrega = "";
+let horarioAgendamento = "";
+
+const btnModalidadeMesa=document.getElementById("modalidade-mesa");
+const btnModalidadeDelivery=document.getElementById("modalidade-delivery");
+const btnModalidadeRetirada=document.getElementById("modalidade-retirada");
+const camposMesa=document.getElementById("campos-mesa");
+const camposDelivery=document.getElementById("campos-delivery");
+const camposRetirada=document.getElementById("campos-retirada");
+const inputEndereco=document.getElementById("carrinho-input-endereco");
+const inputBairro=document.getElementById("carrinho-input-bairro");
+const inputHorario=document.getElementById("carrinho-input-horario");
+
+function ehModalidadeAceita(m){
+  if(m==="mesa") return CONFIG.aceitaMesa!==false;
+  if(m==="retirada") return CONFIG.aceitaRetirada!==false;
+  if(m==="delivery") return CONFIG.aceitaDelivery!==false;
+  return true;
+}
+function modalidadeLabel(m){
+  const t=TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"];
+  if(m==="delivery") return t["modalidade-delivery"]||"Delivery";
+  if(m==="retirada") return t["modalidade-retirada"]||"Retirada no Balcão";
+  if(m==="mesa") return t["modalidade-mesa"]||"Consumo na Mesa";
+  return m;
+}
+function selecionarModalidade(m){
+  if(!ehModalidadeAceita(m)) return;
+  modalidadeSelecionada=m;
+  [btnModalidadeMesa,btnModalidadeDelivery,btnModalidadeRetirada].forEach(b=>{
+    if(b&&b.dataset.modalidade===m) b.classList.add("active"); else if(b) b.classList.remove("active");
+  });
+  [camposMesa,camposDelivery,camposRetirada].forEach(c=>{ if(c) c.classList.remove("visivel"); });
+  const ativo=document.getElementById("campos-"+m);
+  if(ativo) ativo.classList.add("visivel");
+  // Preenche ajuda rápida
+  const ajuda=document.getElementById("modalidade-ajuda");
+  const t=TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"];
+  let txt="";
+  if(m==="delivery") txt=t["label-endereco-entrega"]+" e "+t["label-bairro"]+" obrigatórios";
+  else if(m==="retirada") txt=t["label-horario-agendamento"]+" obrigatório";
+  else txt=t["label-numero-mesa-salao"];
+  if(ajuda) ajuda.textContent=txt;
+  atualizarEstadoFinalizar();
+}
+function atualizarEstadoFinalizar(){
+  if(carrinho.length===0){ btnFinalizar.disabled=true; return; }
+  let valido=false;
+  if(modalidadeSelecionada==="mesa") valido=!!mesaSelecionada&&mesaSelecionada.trim()!=="";
+  else if(modalidadeSelecionada==="delivery") valido=!!enderecoEntrega&&enderecoEntrega.trim()!==""&&!!bairroEntrega&&bairroEntrega.trim()!=="";
+  else if(modalidadeSelecionada==="retirada") valido=!!horarioAgendamento&&horarioAgendamento.trim()!=="";
+  btnFinalizar.disabled=!valido;
+}
 const btnAddCarrinho=document.getElementById("btn-add-carrinho");
 btnAddCarrinho.addEventListener("click",()=>{ if(!pratoSelecionado) return; const qtd=parseInt(document.getElementById("modal-qtd").value,10)||1; adicionarAoCarrinho(pratoSelecionado,qtd); });
 document.getElementById("btn-limpar-carrinho").addEventListener("click",()=>{
@@ -283,13 +366,23 @@ function montarMensagemWhatsApp(){
   const formaEl=document.getElementById("forma-pagamento");
   const forma = formaEl ? (formaEl.value==="pix"?"Pix":formaEl.value==="cartao"?"Cartão":"Dinheiro") : "Pix";
   const itens=carrinho.map(i=>`• ${i.nome} x${i.qtd} – ${formatarPreco(i.precoNumero*i.qtd)}`).join("\n");
-  const msg=`*Novo Pedido – ${RESTAURANTE && RESTAURANTE.nome ? RESTAURANTE.nome : 'Petry 3D'}*\n\n*Itens:*\n${itens}\n\n*Mesa:* ${mesa}\n*Forma de pagamento:* ${forma}\n${cupomAplicado?`*Cupom:* ${cupomAplicado.codigo} (-${formatarPreco(desconto)})\n`:""}*Subtotal:* ${formatarPreco(subtotal)}\n*Total:* ${formatarPreco(total)}\n${obs?`*Obs:* ${obs}\n`:""}\n*Enviado via Cardápio Digital 3D*`;
+  let detalhesModalidade=`*Mesa:* ${mesa}\n`;
+  if(modalidadeSelecionada==="delivery") detalhesModalidade=`*Endereço:* ${enderecoEntrega||"—"}\n*Bairro:* ${bairroEntrega||"—"}\n`;
+  else if(modalidadeSelecionada==="retirada") detalhesModalidade=`*Horário:* ${horarioAgendamento||"—"}\n`;
+  const msg=`*Novo Pedido – ${RESTAURANTE && RESTAURANTE.nome ? RESTAURANTE.nome : 'Petry 3D'}*\n\n*Modalidade:* ${modalidadeLabel(modalidadeSelecionada)}\n${detalhesModalidade}*Itens:*\n${itens}\n\n*Forma de pagamento:* ${forma}\n${cupomAplicado?`*Cupom:* ${cupomAplicado.codigo} (-${formatarPreco(desconto)})\n`:""}*Subtotal:* ${formatarPreco(subtotal)}\n*Total:* ${formatarPreco(total)}\n${obs?`*Obs:* ${obs}\n`:""}\n*Enviado via Cardápio Digital 3D*`;
   return msg;
 }
 btnWhatsappPedido.addEventListener("click",()=>{
   const wp=TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"];
   if(carrinho.length===0){ mostrarToast(wp["toast-carrinho-vazio"]); return; }
-  if(!mesaSelecionada){ mostrarToast(wp["toast-informe-mesa"]); inputMesa.focus(); return; }
+  if(modalidadeSelecionada==="mesa"){
+    if(!mesaSelecionada||mesaSelecionada.trim()===""){ mostrarToast(wp["toast-informe-mesa"]); inputMesa.focus(); return; }
+  }else if(modalidadeSelecionada==="delivery"){
+    if(!enderecoEntrega||enderecoEntrega.trim()===""){ mostrarToast(wp["toast-informe-endereco"]); if(inputEndereco) inputEndereco.focus(); return; }
+    if(!bairroEntrega||bairroEntrega.trim()===""){ mostrarToast(wp["toast-informe-bairro"]); if(inputBairro) inputBairro.focus(); return; }
+  }else if(modalidadeSelecionada==="retirada"){
+    if(!horarioAgendamento||horarioAgendamento.trim()===""){ mostrarToast(wp["toast-informe-horario"]); if(inputHorario) inputHorario.focus(); return; }
+  }
   const tel=telefoneRestaurante();
   if(!tel){ mostrarToast(wp["toast-tel-nao-cadastrado"]); return; }
   // Salva o pedido no Supabase/localStorage antes de abrir o WhatsApp
@@ -302,7 +395,8 @@ btnWhatsappPedido.addEventListener("click",()=>{
   }
   const total=subtotal-desconto;
   const obs=document.getElementById("carrinho-obs").value.trim();
-  adicionarPedido(subtotal,desconto,total,mesaSelecionada,obs,carrinho);
+  const numeroMesaW = modalidadeSelecionada==="mesa" ? (mesaSelecionada||"") : "";
+  adicionarPedido(subtotal,desconto,total,mesaSelecionada,obs,carrinho,modalidadeSelecionada,horarioAgendamento,numeroMesaW,enderecoEntrega,bairroEntrega);
   const msg=montarMensagemWhatsApp();
   const url=`https://wa.me/${tel}?text=${encodeURIComponent(msg)}`;
   window.open(url,"_blank");
@@ -334,7 +428,10 @@ function gerarPDFPedido(){
     </div>
     <div style="border:1px solid #1f1f1f; border-radius:16px; padding:18px; margin-bottom:16px;">
       <div style="font-size:12px; color:#8a8a82; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px;">Pedido</div>
-      <div style="font-size:13px; color:#f5f5f0;"><strong>Mesa:</strong> ${escapeHtml(mesaSelecionada||"Não informada")}</div>
+      <div style="font-size:13px; color:#f5f5f0;"><strong>Modalidade:</strong> ${escapeHtml(modalidadeLabel(modalidadeSelecionada))}</div>
+      <div style="font-size:13px; color:#f5f5f0;"><strong>Mesa:</strong> ${escapeHtml(mesaSelecionada||"—")}</div>
+      ${modalidadeSelecionada==="delivery"?`<div style="font-size:13px; color:#f5f5f0;"><strong>Endereço:</strong> ${escapeHtml(enderecoEntrega||"—")}<br><strong>Bairro:</strong> ${escapeHtml(bairroEntrega||"—")}</div>`:""}
+      ${modalidadeSelecionada==="retirada"?`<div style="font-size:13px; color:#f5f5f0;"><strong>Horário:</strong> ${escapeHtml(horarioAgendamento||"—")}</div>`:""}
       <div style="font-size:13px; color:#f5f5f0;"><strong>Data/Hora:</strong> ${new Date().toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo",hour12:false})}</div>
       ${obs?`<div style="font-size:13px; color:#f5f5f0; margin-top:6px;"><strong>Observações:</strong> ${escapeHtml(obs)}</div>`:""}
     </div>
@@ -376,7 +473,8 @@ function gerarPDFPedido(){
     const pdfWidth=pdf.internal.pageSize.getWidth();
     const pdfHeight=(imgProps.height*pdfWidth)/imgProps.width;
     pdf.addImage(imgData,"PNG",0,0,pdfWidth,pdfHeight);
-    pdf.save(`pedido-petry-mesa-${mesaSelecionada||"semmesa"}.pdf`);
+    const pdfNome = (modalidadeSelecionada==="mesa"?(mesaSelecionada||"semmesa"):(modalidadeSelecionada==="delivery"?(enderecoEntrega||"delivery"):(horarioAgendamento||"retirada"))).replace(/\s+/g,"-");
+    pdf.save(`pedido-petry-${pdfNome||"semmesa"}.pdf`);
     document.body.removeChild(el);
     mostrarToast(gpdf["toast-pdf-gerado"]);
   }).catch(()=>{
@@ -397,8 +495,11 @@ function gerarPDFComanda(){
       <div style="font-size:11px; color:#8a8a82; margin-top:3px;">COZINHA · ${new Date().toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo",hour12:false})}</div>
     </div>
     <div style="border:1px solid #1f1f1f; border-radius:12px; padding:14px; margin-bottom:12px; background:#0a0a0a;">
-      <div style="font-size:11px; color:#8a8a82; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">Mesa</div>
-      <div style="font-size:15px; font-weight:800; color:#f5f5f0;">${escapeHtml(mesaSelecionada||"Não informada")}</div>
+      <div style="font-size:11px; color:#8a8a82; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">Modalidade</div>
+      <div style="font-size:15px; font-weight:800; color:#f5f5f0;">${escapeHtml(modalidadeLabel(modalidadeSelecionada))}</div>
+      ${modalidadeSelecionada==="mesa"?`<div style="font-size:13px; color:#f5f5f0; margin-top:4px;"><strong>Mesa:</strong> ${escapeHtml(mesaSelecionada||"—")}</div>`:""}
+      ${modalidadeSelecionada==="retirada"?`<div style="font-size:13px; color:#f5f5f0; margin-top:4px;"><strong>Horário:</strong> ${escapeHtml(horarioAgendamento||"—")}</div>`:""}
+      ${modalidadeSelecionada==="delivery"?`<div style="font-size:13px; color:#f5f5f0; margin-top:4px;"><strong>Endereço:</strong> ${escapeHtml(enderecoEntrega||"—")}</div>`:""}
       ${carrinho.length?`<div style="font-size:11px; color:#8a8a82; text-transform:uppercase; letter-spacing:0.5px; margin-top:8px; margin-bottom:6px;">Itens (${carrinho.reduce((a,i)=>a+i.qtd,0)})</div>`:""}
       <table style="width:100%; border-collapse:collapse;">
         <tbody>

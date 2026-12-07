@@ -351,6 +351,9 @@ main { max-width: none; margin: 0; padding: 32px; overflow-y: auto; }
 .mesa-card:hover { border-color: var(--gold-admin); transform: translateY(-4px); box-shadow: var(--glow-weak-admin); }
 .mesa-card.mesa-ocupada { border-left: 4px solid var(--gold-admin); }
 .mesa-card.mesa-livre { border-left: 4px solid var(--success-admin); }
+.mesa-card.mesa-pedindo-conta { border-left: 4px solid var(--error-admin); animation: pulsar-vermelho 2s infinite; }
+.mesa-card.mesa-pedindo-conta .mesa-status { background: rgba(255, 107, 107, 0.15); color: var(--error-admin); border: 1px solid rgba(255, 107, 107, 0.35); }
+@keyframes pulsar-vermelho { 0%,100%{box-shadow:0 0 0 0 rgba(255,107,107,0.4);} 50%{box-shadow:0 0 0 6px rgba(255,107,107,0.2);} }
 .mesa-header { display: flex; align-items: center; justify-content: space-between; }
 .mesa-nome { font-family: var(--font-family-display); font-size: 19px; font-weight: 800; color: var(--text-admin); }
 .mesa-status { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; padding: 5px 12px; border-radius: 10px; }

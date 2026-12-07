@@ -122,11 +122,33 @@ async function supabaseCarregarPedidos(restauranteId){
     }
     const { data, error } = await query;
     if(error) throw error;
-    return Array.isArray(data) ? data : [];
+    return Array.isArray(data) ? data.map(normalizarPedido) : [];
   }catch(e){
     console.warn("[Supabase] carregarPedidos falhou:", e.message);
     return null;
   }
+}
+
+function normalizarPedido(p){
+  return {
+    id: p.id,
+    restaurante_id: p.restaurante_id || null,
+    mesa: p.mesa || "",
+    obs: p.obs || "",
+    subtotal: p.subtotal || 0,
+    desconto: p.desconto || 0,
+    total: p.total || 0,
+    status: p.status || "recebido",
+    status_pedido: p.status_pedido || (p.status === "entregue" ? "entregue_retirado" : "pendente"),
+    modalidade: p.modalidade || null,
+    horario_agendamento: p.horario_agendamento || null,
+    numero_mesa: p.numero_mesa || null,
+    data: p.data,
+    itens: Array.isArray(p.itens) ? p.itens : [],
+    comprovante: p.comprovante || null,
+    created_at: p.created_at,
+    updated_at: p.updated_at
+  };
 }
 
 async function supabaseSalvarPedido(pedido){
@@ -135,6 +157,12 @@ async function supabaseSalvarPedido(pedido){
     const payload = {
       id: pedido.id || Math.floor(Math.random()*1e9),
       restaurante_id: pedido.restaurante_id || null,
+      comanda_id: pedido.comanda_id || null,
+      nome_cliente: pedido.nome_cliente || "",
+      modalidade: pedido.modalidade || "balcao",
+      status_pedido: pedido.status_pedido || "pendente",
+      horario_agendamento: pedido.horario_agendamento || null,
+      numero_mesa: pedido.numero_mesa || null,
       mesa: pedido.mesa || "",
       obs: pedido.obs || "",
       subtotal: pedido.subtotal || 0,
@@ -213,6 +241,109 @@ async function supabaseSalvarMesas(mesas, restauranteId){
     return true;
   }catch(e){
     console.warn("[Supabase] salvarMesas falhou:", e.message);
+    return false;
+  }
+}
+
+/* -------- CONTEXTO RLS (app.codigo_comanda / app.restaurante_id) --------
+
+   Define o contexto de nível de sessão usado pelas políticas RLS da tabela
+   comandas (restrito por codigo_comanda). O cliente chama setContexto antes de
+   consultar/alterar sua comanda; o admin chama setContextoComRestaurant para
+   listar todas as comandas do seu restaurante.
+*/
+async function supabaseSetContexto(codigoComanda, restauranteId){
+  if(!supabaseDisponivel) return false;
+  try{
+    const sb = supabaseInstance;
+    if(codigoComanda){
+      await sb.rpc("set_config", { setting_name: "app.codigo_comanda", setting_value: String(codigoComanda), is_local: true });
+    }
+    if(restauranteId != null){
+      await sb.rpc("set_config", { setting_name: "app.restaurante_id", setting_value: String(restauranteId), is_local: true });
+    }
+    return true;
+  }catch(e){
+    console.warn("[Supabase] setContexto falhou (RPC set_config pode não estar exposto):", e.message);
+    return false;
+  }
+}
+
+/* -------- COMANDAS -------- */
+async function supabaseCarregarComandas(restauranteId){
+  if(!supabaseDisponivel) return null;
+  try{
+    let query = supabaseInstance.from("comandas").select("*").order("created_at", { ascending: false });
+    if(restauranteId){
+      query = query.eq("restaurante_id", restauranteId);
+    }
+    const { data, error } = await query;
+    if(error) throw error;
+    return Array.isArray(data) ? data : [];
+  }catch(e){
+    console.warn("[Supabase] carregarComandas falhou:", e.message);
+    return null;
+  }
+}
+
+async function supabaseCarregarComandaPorCodigo(codigoComanda){
+  if(!supabaseDisponivel || !codigoComanda) return null;
+  try{
+    // Define o contexto RLS para esta comanda (cliente só enxerga o próprio código)
+    await supabaseSetContexto(codigoComanda, null);
+    const { data, error } = await supabaseInstance
+      .from("comandas")
+      .select("*")
+      .eq("codigo_comanda", codigoComanda)
+      .single();
+    if(error) throw error;
+    return data || null;
+  }catch(e){
+    console.warn("[Supabase] carregarComandaPorCodigo falhou:", e.message);
+    return null;
+  }
+}
+
+async function supabaseSalvarComanda(comanda){
+  if(!supabaseDisponivel) return false;
+  try{
+    const payload = {
+      restaurante_id: comanda.restaurante_id || null,
+      codigo_comanda: comanda.codigo_comanda || "",
+      mesa: comanda.mesa || "",
+      numero_mesa: comanda.numero_mesa || null,
+      nome_cliente: comanda.nome_cliente || "",
+      pin: comanda.pin || "",
+      status: comanda.status || "aberta",
+      consumo_total: comanda.consumo_total || 0,
+      fechamento_solicitado: !!comanda.fechamento_solicitado,
+      fechado_em: comanda.fechado_em || null,
+      updated_at: new Date().toISOString()
+    };
+    const { error } = await supabaseInstance.from("comandas").insert([payload]);
+    if(error) throw error;
+    return true;
+  }catch(e){
+    console.warn("[Supabase] salvarComanda falhou:", e.message);
+    return false;
+  }
+}
+
+async function supabaseAtualizarComanda(id, campos, restauranteId){
+  if(!supabaseDisponivel) return false;
+  try{
+    let query = supabaseInstance
+      .from("comandas")
+      .update({ ...campos, updated_at: new Date().toISOString() })
+      .eq("id", id);
+    if(restauranteId){
+      query = query.eq("restaurante_id", restauranteId);
+    }
+    const { error } = await query;
+    if(error) throw error;
+    return true;
+  }catch(e){
+    console.warn("[Supabase] atualizarComanda falhou:", e.message);
     return false;
   }
 }
@@ -306,41 +437,81 @@ async function supabaseSalvarFavoritos(pratoIds, restauranteId){
   }
 }
 
-/* -------- AVALIAÇÕES -------- */
-async function supabaseCarregarAvaliacoes(restauranteId){
+/* -------- AVALIAÇÕES PÓS-VENDA (NPS / prova social) -------- */
+// Modelo: id uuid, restaurante_id, pedido_id (nullable), nome_cliente, nota 1-5,
+// comentario, aprovado_vitrine, created_at. Veja sql/supabase_avaliacoes.sql.
+
+async function supabaseCarregarAvaliacoes(restauranteId, { apenasAprovadas = false } = {}){
   if(!supabaseDisponivel) return null;
   try{
-    let query = supabaseInstance.from("avaliacoes").select("*");
+    let query = supabaseInstance.from("avaliacoes").select("*").order("created_at", { ascending: false });
     if(restauranteId){
       query = query.eq("restaurante_id", restauranteId);
     }
+    if(apenasAprovadas){
+      query = query.eq("aprovado_vitrine", true);
+    }
     const { data, error } = await query;
     if(error) throw error;
-    const resultado = {};
-    (Array.isArray(data) ? data : []).forEach(r=>{
-      if(!resultado[r.prato_id]) resultado[r.prato_id] = [];
-      resultado[r.prato_id].push(r.nota);
-    });
-    return resultado;
+    return Array.isArray(data) ? data : [];
   }catch(e){
     console.warn("[Supabase] carregarAvaliacoes falhou:", e.message);
     return null;
   }
 }
 
-async function supabaseSalvarAvaliacao(pratoId, nota, restauranteId){
+async function supabaseSalvarAvaliacaoPosVenda(dados){
   if(!supabaseDisponivel) return false;
   try{
-    const { error } = await supabaseInstance.from("avaliacoes").insert([{
-      prato_id: pratoId,
-      restaurante_id: restauranteId || null,
-      nota: Number(nota),
-      created_at: new Date().toISOString()
-    }]);
+    const payload = {
+      restaurante_id: dados.restaurante_id || null,
+      pedido_id: dados.pedido_id || null,
+      nome_cliente: dados.nome_cliente || "Cliente",
+      nota: Number(dados.nota),
+      comentario: dados.comentario || null,
+      aprovado_vitrine: dados.aprovado_vitrine !== false,
+      created_at: dados.created_at || new Date().toISOString()
+    };
+    const { error } = await supabaseInstance.from("avaliacoes").insert([payload]);
     if(error) throw error;
     return true;
   }catch(e){
-    console.warn("[Supabase] salvarAvaliacao falhou:", e.message);
+    console.warn("[Supabase] salvarAvaliacaoPosVenda falhou:", e.message);
+    return false;
+  }
+}
+
+async function supabaseAlternarAprovacaoAvaliacao(id, aprovado, restauranteId){
+  if(!supabaseDisponivel) return false;
+  try{
+    let query = supabaseInstance
+      .from("avaliacoes")
+      .update({ aprovado_vitrine: !!aprovado })
+      .eq("id", id);
+    if(restauranteId){
+      query = query.eq("restaurante_id", restauranteId);
+    }
+    const { error } = await query;
+    if(error) throw error;
+    return true;
+  }catch(e){
+    console.warn("[Supabase] alternarAprovacaoAvaliacao falhou:", e.message);
+    return false;
+  }
+}
+
+async function supabaseRemoverAvaliacao(id, restauranteId){
+  if(!supabaseDisponivel) return false;
+  try{
+    let query = supabaseInstance.from("avaliacoes").delete().eq("id", id);
+    if(restauranteId){
+      query = query.eq("restaurante_id", restauranteId);
+    }
+    const { error } = await query;
+    if(error) throw error;
+    return true;
+  }catch(e){
+    console.warn("[Supabase] removerAvaliacao falhou:", e.message);
     return false;
   }
 }
@@ -434,11 +605,18 @@ window.supabaseClient = {
   init: initSupabase,
   disponivel: () => supabaseDisponivel,
   cliente: () => supabaseInstance,
+  setContexto: supabaseSetContexto,
   restaurante: { carregar: supabaseCarregarRestaurante, salvar: supabaseSalvarRestaurante, listar: supabaseListarRestaurantes, alternarStatus: supabaseAlternarStatusRestaurante },
   pedidos: { carregar: supabaseCarregarPedidos, salvar: supabaseSalvarPedido, atualizarStatus: supabaseAtualizarStatusPedido },
   mesas: { carregar: supabaseCarregarMesas, salvar: supabaseSalvarMesas },
+  comandas: { carregar: supabaseCarregarComandas, carregarPorCodigo: supabaseCarregarComandaPorCodigo, salvar: supabaseSalvarComanda, atualizar: supabaseAtualizarComanda },
   cupons: { carregar: supabaseCarregarCupons, salvar: supabaseSalvarCupons },
   favoritos: { carregar: supabaseCarregarFavoritos, salvar: supabaseSalvarFavoritos },
-  avaliacoes: { carregar: supabaseCarregarAvaliacoes, salvar: supabaseSalvarAvaliacao },
+  avaliacoes: {
+    carregar: supabaseCarregarAvaliacoes,
+    salvarPosVenda: supabaseSalvarAvaliacaoPosVenda,
+    alternarAprovacao: supabaseAlternarAprovacaoAvaliacao,
+    remover: supabaseRemoverAvaliacao
+  },
   configuracao: { carregar: supabaseCarregarConfig, salvar: supabaseSalvarConfig }
 };

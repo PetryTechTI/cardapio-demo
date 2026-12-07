@@ -22,12 +22,40 @@ async function salvarHistorico(){
     }catch(e){ console.warn("[Supabase] salvarHistorico falhou:", e.message); }
   }
 }
-async function adicionarPedido(subtotal,desconto,total,mesa,obs,itens){
+async function adicionarPedido(subtotal,desconto,total,mesa,obs,itens, modalidadeParam, horarioAgendamento, numeroMesa){
   const restauranteId = (typeof RESTAURANTE !== "undefined" && RESTAURANTE.id) ? RESTAURANTE.id : null;
-  const pedido={ id:Date.now(), data:new Date().toISOString(), mesa, obs, subtotal, desconto, total, status:"recebido", itens:itens.map(i=>({nome:i.nome,qtd:i.qtd,subtotal:i.precoNumero*i.qtd})), restaurante_id: restauranteId };
+  const comanda = (typeof window !== "undefined" && window.comandaAtiva) || null;
+  const nomeCliente = (comanda && comanda.nome_cliente) || "";
+  const modalidade = modalidadeParam || (comanda ? "mesa" : "balcao");
+  const pedido={
+    id:Date.now(), data:new Date().toISOString(), mesa, obs, subtotal, desconto, total,
+    status:"recebido",
+    status_pedido:"pendente",
+    modalidade: modalidade,
+    horario_agendamento: horarioAgendamento||null,
+    numero_mesa: numeroMesa||null,
+    itens:itens.map(i=>({
+      nome:i.nome, qtd:i.qtd, subtotal:i.precoNumero*i.qtd,
+      nome_cliente: (i.nome_cliente||nomeCliente)
+    })),
+    restaurante_id: restauranteId,
+    comanda_id: (comanda && comanda.id) || null,
+    nome_cliente: nomeCliente,
+  };
   PEDIDOS.unshift(pedido);
   if(PEDIDOS.length>50) PEDIDOS.length=50;
   salvarHistorico();
+  // Atualiza consumo da comanda quando um pedido é finalizado
+  if(comanda){
+    try{
+      comanda.consumo_total = Number(comanda.consumo_total||0) + total;
+      if(typeof window.atualizarConsumoComanda === "function") window.atualizarConsumoComanda();
+      if(typeof supabaseClient !== "undefined" && supabaseClient.disponivel()){
+        try{ await supabaseClient.comandas.atualizar(comanda.id, { consumo_total: comanda.consumo_total, updated_at:new Date().toISOString() }, restauranteId); }
+        catch(e){ console.warn("[Supabase] atualizar consumo comanda falhou:", e.message); }
+      }
+    }catch(e){ console.warn("[Comanda] atualizar consumo falhou:", e.message); }
+  }
   // Sincroniza com Supabase se disponível
   if(typeof supabaseClient !== "undefined" && supabaseClient.disponivel()){
     try{

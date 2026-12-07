@@ -2144,9 +2144,40 @@
       <div class="resumo-linha desconto-linha"><span data-i18n="resumo-desconto">Desconto</span><span id="carrinho-desconto">- R$ 0,00</span></div>
       <div class="resumo-linha"><span data-i18n="resumo-mesa">Mesa</span><span id="carrinho-mesa">-</span></div>
       <div class="resumo-total" id="carrinho-total"><span data-i18n="resumo-total-label">Total:</span> <span id="carrinho-total-valor">R$ 0,00</span></div>
-      <div class="mesa-input">
-        <label data-i18n="label-numero-mesa">Número da mesa</label>
-        <input type="number" id="carrinho-input-mesa" min="1" placeholder="Ex: 4" data-i18n-placeholder="placeholder-mesa">
+      <!-- Modalidade de pedido -->
+      <div class="modalidade-grupo">
+        <label data-i18n="label-modalidade">Modalidade</label>
+        <div class="modalidade-opcoes">
+          <button type="button" class="modalidade-btn active" id="modalidade-mesa" data-modalidade="mesa">🪑 Mesa</button>
+          <button type="button" class="modalidade-btn" id="modalidade-delivery" data-modalidade="delivery">🛵 Delivery</button>
+          <button type="button" class="modalidade-btn" id="modalidade-retirada" data-modalidade="retirada">🛍️ Retirada</button>
+        </div>
+        <div class="modalidade-ajuda" id="modalidade-ajuda"></div>
+      </div>
+
+      <!-- Campos condicionais por modalidade -->
+      <div class="campo-condicional visivel" id="campos-mesa">
+        <div class="mesa-input">
+          <label data-i18n="label-numero-mesa">Número da mesa</label>
+          <input type="number" id="carrinho-input-mesa" min="1" placeholder="Ex: 4" data-i18n-placeholder="placeholder-mesa">
+        </div>
+      </div>
+      <div class="campo-condicional" id="campos-delivery">
+        <div class="endereco-entrega">
+          <label data-i18n="label-endereco-entrega">Endereço de entrega</label>
+          <input type="text" id="carrinho-input-endereco" placeholder="Rua, número, complemento" data-i18n-placeholder="label-endereco-entrega">
+        </div>
+        <div class="bairro-entrega">
+          <label data-i18n="label-bairro">Bairro</label>
+          <input type="text" id="carrinho-input-bairro" placeholder="Ex: Centro" data-i18n-placeholder="label-bairro">
+        </div>
+        <div class="taxa-entrega" id="carrinho-taxa-entrega"></div>
+      </div>
+      <div class="campo-condicional" id="campos-retirada">
+        <div class="horario-agendamento">
+          <label data-i18n="label-horario-agendamento">Horário de agendamento</label>
+          <input type="time" id="carrinho-input-horario">
+        </div>
       </div>
       <div class="obs-input">
         <label data-i18n="label-observacoes">Observações (opcional)</label>
@@ -2314,6 +2345,7 @@
   <script src="assets/js/pix.js"></script>
   <script src="assets/js/carrinho.js"></script>
   <script src="assets/js/pedidos.js"></script>
+  <script src="assets/js/comanda.js"></script>
   <script src="assets/js/reservas.js"></script>
   <script src="assets/js/viewer.js"></script>
   <script src="assets/js/ui.js"></script>
