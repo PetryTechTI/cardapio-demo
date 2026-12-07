@@ -510,6 +510,7 @@
         <a href="#" data-sec="backup"><span class="icone">💾</span>Backup</a>
         <a href="#" data-sec="relatorios"><span class="icone">📊</span>Relatórios</a>
         <a href="#" data-sec="estatisticas"><span class="icone">📈</span>Estatísticas</a>
+        <a href="#" data-sec="avaliacoes"><span class="icone">⭐</span>Avaliações & NPS</a>
       </nav>
       <div class="aside-bottom">
         <button class="btn-sair" onclick="fazerLogout()">→ Sair do painel</button>
@@ -1178,6 +1179,74 @@
         </div>
       </section>
 
+      <!-- Seção: Avaliações & NPS -->
+      <section id="sec-avaliacoes" class="section">
+        <div class="page-head">
+          <div class="page-title">Avaliações & NPS</div>
+          <div class="page-sub">Prova social, média de notas e moderação de depoimentos da vitrine pública do seu restaurante</div>
+        </div>
+
+        <div class="row analitica-toolbar" style="margin-bottom:18px; display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap;">
+          <div class="form-group" style="min-width:210px;">
+            <label>Período</label>
+            <select id="filtro-avaliacoes-periodo" onchange="renderAvaliacoes()" style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--border); background:#000; color:var(--text); font-size:13px;">
+              <option value="todos">Todos</option>
+              <option value="30_dias">Últimos 30 dias</option>
+              <option value="7_dias">Últimos 7 dias</option>
+              <option value="mes_atual">Mês atual</option>
+            </select>
+          </div>
+          <button class="btn" onclick="renderAvaliacoes()">🔄 Atualizar</button>
+        </div>
+
+        <!-- KPIs -->
+        <div class="grid kpi-grid" style="margin-bottom:24px;">
+          <div class="card card-stat" style="border-top:4px solid var(--success);">
+            <div class="stat-head"><div class="stat-icone">⭐</div><div class="stat-label">Média geral (NPS 1-5)</div></div>
+            <div class="valor" id="avaliacoes-media">0.0</div>
+            <p style="font-size:11px;">de 5,0 possíveis</p>
+          </div>
+          <div class="card card-stat" style="border-top:4px solid var(--gold);">
+            <div class="stat-head"><div class="stat-icone">🧾</div><div class="stat-label">Total de avaliações</div></div>
+            <div class="valor" id="avaliacoes-total">0</div>
+            <p style="font-size:11px;">Registradas no período</p>
+          </div>
+          <div class="card card-stat" style="border-top:4px solid #6366f1;">
+            <div class="stat-head"><div class="stat-icone">👍</div><div class="stat-label">Aprovadas na vitrine</div></div>
+            <div class="valor" id="avaliacoes-aprovadas">0</div>
+            <p style="font-size:11px;">aprovado_vitrine = true</p>
+          </div>
+          <div class="card card-stat" style="border-top:4px solid #f43f5e;">
+            <div class="stat-head"><div class="stat-icone">🕒</div><div class="stat-label">Pendentes de moderação</div></div>
+            <div class="valor" id="avaliacoes-pendentes">0</div>
+            <p style="font-size:11px;">nota 1-3, ocultas da vitrine</p>
+          </div>
+        </div>
+
+        <!-- Lista de avaliações -->
+        <div style="overflow:auto; border:1px solid var(--border); border-radius:12px; background:#000;">
+          <table class="tabela-avaliacoes" style="width:100%; border-collapse:collapse; font-size:13px;">
+            <thead>
+              <tr style="text-align:left; border-bottom:1px solid var(--border);">
+                <th style="padding:12px 14px; color:var(--muted); font-size:11px; text-transform:uppercase;">Data</th>
+                <th style="padding:12px 14px; color:var(--muted); font-size:11px; text-transform:uppercase;">Cliente</th>
+                <th style="padding:12px 14px; color:var(--muted); font-size:11px; text-transform:uppercase;">Nota</th>
+                <th style="padding:12px 14px; color:var(--muted); font-size:11px; text-transform:uppercase;">Pedido</th>
+                <th style="padding:12px 14px; color:var(--muted); font-size:11px; text-transform:uppercase;">Comentário</th>
+                <th style="padding:12px 14px; color:var(--muted); font-size:11px; text-transform:uppercase;">Vitrine</th>
+                <th style="padding:12px 14px; color:var(--muted); font-size:11px; text-transform:uppercase;">Ação</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-avaliacoes-corpo"></tbody>
+          </table>
+        </div>
+        <div id="avaliacoes-vazio" class="vazio" style="display:none; padding:30px; text-align:center; color:var(--muted);">
+          <div style="font-size:40px; margin-bottom:10px; opacity:0.6;">⭐</div>
+          <p style="font-size:15px; font-weight:700; margin-bottom:6px;">Nenhuma avaliação registrada.</p>
+          <p style="font-size:12px; max-width:420px; margin:0 auto;">As avaliações pós-venda enviadas pelos clientes aparecem aqui, isoladas pelo seu restaurante.</p>
+        </div>
+      </section>
+
       <!-- Modal de confirmação (importar backup / limpar dados) -->
       <div id="modal-confirmar">
         <div class="modal-confirmar-card">
@@ -1421,7 +1490,7 @@
       const ativo = document.querySelector(`nav a[data-sec="${sec}"]`);
       if(ativo) ativo.classList.add("ativa");
       document.getElementById("pagina-titulo").textContent =
-        {"visao":"Visão Geral","cardapio":"Cardápio","pedidos":"Pedidos","mesas":"Mesas","cupons":"Cupons","dados":"Dados","identidade-visual":"Identidade Visual","qr":"QR Code","backup":"Backup","relatorios":"Relatórios","estatisticas":"Estatísticas e Métricas"}[sec]||sec;
+        {"visao":"Visão Geral","cardapio":"Cardápio","pedidos":"Pedidos","mesas":"Mesas","cupons":"Cupons","dados":"Dados","identidade-visual":"Identidade Visual","qr":"QR Code","backup":"Backup","relatorios":"Relatórios","estatisticas":"Estatísticas e Métricas","avaliacoes":"Avaliações & NPS"}[sec]||sec;
 
       if(sec==="visao") renderVisao();
       if(sec==="cardapio") renderTabelaPratos();
@@ -1432,6 +1501,7 @@
       if(sec==="qr") atualizarLink();
       if(sec==="relatorios") renderRelatorios();
       if(sec==="estatisticas") renderEstatisticas();
+      if(sec==="avaliacoes") renderAvaliacoes();
     }
     function abrirCardapio(){ location.href="index.html"; }
 
