@@ -21,6 +21,30 @@
     // E-mail do dono da SaaS (super admin). Altere para o e-mail real da sua conta no Supabase Auth.
     const SUPER_ADMIN_EMAIL = "testpetrytech@gmail.com";
   </script>
+  <script>
+    // White-label: reconhece o domínio customizado da requisição (dominio_customizado)
+    // para validar o dono do restaurante no login e preservar o contexto no redirect.
+    window.WHITELABEL_DOMINIO = null;
+    window.WHITELABEL_RESTAURANTE = null;
+    (async function(){
+      try{
+        const host = (location.hostname || "").toLowerCase().replace(/^www\./, "");
+        if(!host || host === "localhost" || host === "127.0.0.1"
+          || host.endsWith(".github.io") || host.endsWith(".netlify.app") || host.endsWith(".vercel.app")) return;
+        const sb = supabaseClient.cliente();
+        if(!sb) return;
+        const { data, error } = await sb
+          .from("restaurante")
+          .select("id, slug, nome, owner_id, status_assinatura, dominio_customizado")
+          .eq("dominio_customizado", host)
+          .single();
+        if(!error && data){
+          window.WHITELABEL_DOMINIO = host;
+          window.WHITELABEL_RESTAURANTE = data;
+        }
+      }catch(e){ console.warn("[Whitelabel login] reconhecimento de domínio falhou:", e.message); }
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -420,8 +444,18 @@
           }
           return;
         } else {
-          // Dono de restaurante comum: admin.html carregará pelo owner_id
-          location.href = "admin.html";
+          // Dono de restaurante comum: valida owner_id no domínio customizado, se houver
+          if(window.WHITELABEL_RESTAURANTE){
+            if(data.user.id !== window.WHITELABEL_RESTAURANTE.owner_id){
+              mostrarErro("Este e-mail não é o dono do restaurante neste domínio.");
+              btnEntrar.disabled = false;
+              btnEntrar.textContent = "Entrar no painel";
+              return;
+            }
+            location.href = "admin.html?r=" + encodeURIComponent(window.WHITELABEL_RESTAURANTE.slug);
+          } else {
+            location.href = "admin.html";
+          }
         }
       }catch(err){
         mostrarErro(err.message || "Erro ao entrar. Verifique e-mail e senha.");

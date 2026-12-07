@@ -53,6 +53,69 @@ let CONFIG = {
   horaFechamento: ""          // "HH:MM"
 };
 
+/* ============ WHITELABEL — domínios customizados, assinatura e temas ============ */
+const WHITELABEL = {
+  dominio: null,
+  restaurante: null,
+  temaLinkEl: null
+};
+function normalizarHostname(){
+  let h = (typeof location !== "undefined" && location.hostname) ? location.hostname : "";
+  h = String(h).toLowerCase();
+  if(h.startsWith("www.")) h = h.slice(4);
+  return h;
+}
+function ehHostDesenvolvimento(host){
+  return !host || host === "localhost" || host === "127.0.0.1"
+    || host.endsWith(".github.io") || host.endsWith(".netlify.app") || host.endsWith(".vercel.app");
+}
+// Resolve o restaurante pelo domínio customizado (dominio_customizado) da requisição.
+// Retorna o registro do restaurante ou null quando não houver domínio customizado válido.
+async function resolverPorHostname(){
+  const dominio = normalizarHostname();
+  WHITELABEL.dominio = dominio;
+  if(ehHostDesenvolvimento(dominio)) return null;
+  if(typeof window.supabaseClient !== "undefined" && window.supabaseClient.disponivel()){
+    try{
+      const sb = window.supabaseClient.cliente();
+      const { data, error } = await sb
+        .from("restaurante")
+        .select("*")
+        .eq("dominio_customizado", dominio)
+        .single();
+      if(error || !data) return null;
+      WHITELABEL.restaurante = data;
+      return data;
+    }catch(e){ console.warn("[Whitelabel] resolverPorHostname falhou:", e.message); }
+  }
+  return null;
+}
+// Copia os campos do registro do restaurante (incluindo whitelabel) para o estado global.
+function preencherRestauranteDoRegistro(dados){
+  if(!dados) return;
+  RESTAURANTE.id = dados.id || RESTAURANTE.id;
+  RESTAURANTE.slug = dados.slug || RESTAURANTE.slug;
+  RESTAURANTE.nome = dados.nome || RESTAURANTE.nome;
+  RESTAURANTE.descricao = dados.descricao || RESTAURANTE.descricao;
+  RESTAURANTE.mesa = dados.mesa || RESTAURANTE.mesa;
+  RESTAURANTE.endereco = dados.endereco || RESTAURANTE.endereco;
+  RESTAURANTE.enderecoMaps = dados.enderecoMaps || RESTAURANTE.enderecoMaps;
+  RESTAURANTE.horario = dados.horario || RESTAURANTE.horario;
+  RESTAURANTE.telefone = dados.telefone || RESTAURANTE.telefone;
+  RESTAURANTE.pix = dados.pix || RESTAURANTE.pix;
+  RESTAURANTE.ativo = dados.ativo !== false;
+  RESTAURANTE.owner_id = dados.owner_id || null;
+  // White-label
+  RESTAURANTE.dominio_customizado = dados.dominio_customizado || null;
+  RESTAURANTE.status_assinatura = dados.status_assinatura || "trial";
+  RESTAURANTE.data_vencimento = dados.data_vencimento || null;
+  RESTAURANTE.tema_arquivo = dados.tema_arquivo || null;
+  RESTAURANTE.tema_config = typeof dados.tema_config === "string"
+    ? JSON.parse(dados.tema_config || "{}")
+    : (dados.tema_config || {});
+  if(Array.isArray(dados.pratos) && dados.pratos.length) PRATOS = dados.pratos;
+}
+
 /* ============ SANITIZAÇÃO (previne XSS) ============ */
 function escapeHtml(texto){
   if(texto == null) return "";
@@ -806,26 +869,34 @@ function mostrarEsqueletos(){
 async function carregarDadosAdmin(slug){
   // Mostra esqueletos imediatamente enquanto os dados viajam
   mostrarEsqueletos();
+  // Whitelabel: resolução por domínio customizado quando não há ?r= explícito
+  const params = new URLSearchParams(location.search);
+  const temParamR = params.has("r");
+  let slugEfetivo = slug;
+  if(!temParamR && (!slug || slug === "demo")){
+    try{
+      const match = await resolverPorHostname();
+      if(match && match.slug){
+        slugEfetivo = match.slug;
+        preencherRestauranteDoRegistro(match);
+      }
+    }catch(e){ console.warn("[Whitelabel] resolverPorHostname falhou:", e.message); }
+  }
   // Tenta Supabase primeiro
   if(typeof supabaseClient !== "undefined" && supabaseClient.disponivel()){
     try{
-      const dados = await supabaseClient.restaurante.carregar(slug);
+      const dados = await supabaseClient.restaurante.carregar(slugEfetivo);
       if(dados && dados.nome){
-        RESTAURANTE.id = dados.id;
-        RESTAURANTE.slug = dados.slug || slug;
-        RESTAURANTE.nome = dados.nome;
-        RESTAURANTE.descricao = dados.descricao || RESTAURANTE.descricao;
-        RESTAURANTE.mesa = dados.mesa || RESTAURANTE.mesa;
-        RESTAURANTE.endereco = dados.endereco || RESTAURANTE.endereco;
-        RESTAURANTE.enderecoMaps = dados.enderecoMaps || RESTAURANTE.enderecoMaps;
-        RESTAURANTE.horario = dados.horario || RESTAURANTE.horario;
-        RESTAURANTE.telefone = dados.telefone || RESTAURANTE.telefone;
-        RESTAURANTE.pix = dados.pix || RESTAURANTE.pix;
-        RESTAURANTE.ativo = dados.ativo !== false;
-        RESTAURANTE.owner_id = dados.owner_id || null;
-        if(Array.isArray(dados.pratos) && dados.pratos.length) PRATOS = dados.pratos;
+        preencherRestauranteDoRegistro(dados);
         // Também grava no localStorage como cache
         try{ localStorage.setItem(CHAVE_ADMIN, JSON.stringify(dados)); }catch(e){}
+        // White-label: título/favicon dinâmicos e tema CSS customizado do restaurante
+        aplicarTituloEFavicon(dados);
+        if(dados.tema_arquivo) injetarTemaCSS(dados.tema_arquivo);
+        // Suspensão por assinatura: exibe tela amigável (leitura pública mantida via RLS)
+        if(dados.status_assinatura === "suspenso"){
+          aplicarSuspensaoOverlay(dados);
+        }
         return true;
       }
     }catch(e){ console.warn("[Supabase] carregarDadosAdmin fallback:", e.message); }
@@ -951,4 +1022,66 @@ async function aplicarIdentidadeVisual(restauranteId){
   }
   aplicarLogoBanner(cfg.logo_url||null, cfg.banner_url||null);
   aplicarLayoutCardapio(cfg.layout_cardapio||"grade");
+}
+
+/* ============ WHITE-LABEL: título, favicon e tema dinâmicos ============ */
+// Aplica o título da página e favicon a partir dos dados do restaurante.
+function aplicarTituloEFavicon(restaurante){
+  const nome = restaurante.nome || RESTAURANTE.nome || "Cardápio 3D";
+  const tituloEl = document.getElementById("page-title");
+  if(tituloEl) tituloEl.textContent = `${nome} — Cardápio Digital 3D`;
+  document.title = `${nome} — Cardápio Digital 3D`;
+  const ogTitulo = document.querySelector('meta[property="og:title"]');
+  if(ogTitulo) ogTitulo.content = nome;
+  const ogSite = document.querySelector('meta[property="og:site_name"]');
+  if(ogSite) ogSite.content = nome;
+  // Favicon dinâmico (vindo de tema_config.favicon_url)
+  const temaConfig = restaurante.tema_config || {};
+  const favicon = temaConfig.favicon_url || null;
+  if(favicon){
+    let link = document.querySelector('link[rel="icon"]');
+    if(!link){
+      link = document.createElement("link");
+      link.rel = "icon";
+      document.head.appendChild(link);
+    }
+    link.href = favicon;
+  }
+}
+// Injeta uma folha de tema customizada em assets/css/themes/<arquivo>.
+function injetarTemaCSS(temaArquivo){
+  if(!temaArquivo) return;
+  if(document.getElementById("link-tema-custom")) return;
+  const link = document.createElement("link");
+  link.id = "link-tema-custom";
+  link.rel = "stylesheet";
+  link.href = "assets/css/themes/" + temaArquivo;
+  document.head.appendChild(link);
+  WHITELABEL.temaLinkEl = link;
+}
+// Exibe overlay de suspensão quando status_assinatura === "suspenso".
+function aplicarSuspensaoOverlay(restaurante){
+  const nome = escapeHtml(restaurante.nome || "Este restaurante");
+  const aviso = document.createElement("div");
+  aviso.id = "aviso-suspensao";
+  aviso.className = "aviso-suspensao";
+  aviso.innerHTML = `
+    <div class="aviso-box">
+      <div class="aviso-icone">⏸️</div>
+      <h2>Cardápio suspenso</h2>
+      <p>O cardápio do <strong>${nome}</strong> está temporariamente suspenso.</p>
+      <p style="color:var(--muted,#888); font-size:0.95rem; margin-top:8px;">Volte mais tarde ou entre em contato pelo telefone do restaurante.</p>
+    </div>
+  `;
+  const estilo = document.createElement("style");
+  estilo.textContent = `
+    #aviso-suspensao{position:fixed;inset:0;background:var(--bg,#0a0a08);z-index:10000;display:flex;align-items:center;justify-content:center;padding:1rem;color:#fff;font-family:Inter,sans-serif}
+    #aviso-suspensao .aviso-box{background:var(--surface,#111);border:1px solid var(--border,#333);border-radius:24px;padding:2.5rem 3rem;max-width:440px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.7)}
+    #aviso-suspensao .aviso-icone{font-size:2.5rem;margin-bottom:1rem;display:block}
+    #aviso-suspensao h2{margin:0 0 .6rem;font-family:'Playfair Display',serif;color:var(--gold,#d4af37);font-size:1.6rem}
+    #aviso-suspensao p{margin:0 0 .75rem;color:#ccc;font-size:1rem;line-height:1.5}
+    #aviso-suspensao strong{color:#fff}
+  `;
+  document.head.appendChild(estilo);
+  document.body.appendChild(aviso);
 }
