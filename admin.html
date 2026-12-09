@@ -85,6 +85,7 @@
         <a href="#" data-sec="cardapio"><span class="icone">🍽️</span>Cardápio</a>
         <a href="#" data-sec="pedidos"><span class="icone">🧾</span>Pedidos</a>
         <a href="#" data-sec="mesas"><span class="icone">🪑</span>Mesas</a>
+        <a href="#" data-sec="comandas"><span class="icone">🧾</span>Comandas</a>
         <a href="#" data-sec="cupons"><span class="icone">🏷️</span>Cupons</a>
         <a href="#" data-sec="dados"><span class="icone">🏢</span>Dados</a>
         <a href="#" data-sec="identidade-visual"><span class="icone">🎨</span>Identidade Visual</a>
@@ -291,6 +292,73 @@
         </div>
         <div class="grid" id="grid-mesas" style="margin-top:20px;"></div>
         <p style="color:var(--muted); font-size:12px; margin-top:12px;">As mesas são marcadas automaticamente quando um cliente fecha um pedido pelo cardápio.</p>
+      </section>
+
+      <!-- Comandas -->
+      <section id="sec-comandas" class="section">
+        <div class="page-head">
+          <div class="page-title">Gestão de Comandas</div>
+          <div class="page-sub">Acompanhe comandas abertas, contas pedidas e mesas encerradas</div>
+        </div>
+        <div class="row" style="margin-bottom:18px; display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap;">
+          <div class="form-group" style="min-width:240px;">
+            <label>Filtrar por mesa</label>
+            <input type="text" id="filtro-comanda-mesa" placeholder="Ex: 4" oninput="renderComandas()">
+          </div>
+          <div class="form-group" style="min-width:240px;">
+            <label>Filtrar por status</label>
+            <select id="filtro-comanda-status" onchange="renderComandas()" style="min-width:240px;">
+              <option value="todos">Todas as comandas</option>
+              <option value="aberta">Abertas</option>
+              <option value="fechamento_solicitado">Conta pedida</option>
+              <option value="encerrada">Encerradas</option>
+            </select>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="limparComandas()" style="margin-top:24px;">Limpar comandas</button>
+        </div>
+        <div class="grid kpi-grid" style="margin-bottom:24px;">
+          <div class="card card-stat" style="border-top:4px solid var(--gold-admin);">
+            <div class="stat-head"><div class="stat-icone">🧾</div><div class="stat-label">Comandas abertas</div></div>
+            <div class="valor" id="comanda-total-abertas">0</div>
+            <p style="font-size:11px;">Comandas com status aberta</p>
+          </div>
+          <div class="card card-stat" style="border-top:4px solid var(--error-admin);">
+            <div class="stat-head"><div class="stat-icone">⚠</div><div class="stat-label">Conta pedida</div></div>
+            <div class="valor" id="comanda-total-pedindo">0</div>
+            <p style="font-size:11px;">Aguardando fechamento</p>
+          </div>
+          <div class="card card-stat" style="border-top:4px solid #6366f1;">
+            <div class="stat-head"><div class="stat-icone">💰</div><div class="stat-label">Consumo total</div></div>
+            <div class="valor" id="comanda-consumo-total">R$ 0,00</div>
+            <p style="font-size:11px;">Soma do consumo de todas as comandas</p>
+          </div>
+          <div class="card card-stat" style="border-top:4px solid var(--success-admin);">
+            <div class="stat-head"><div class="stat-icone">✓</div><div class="stat-label">Encerradas</div></div>
+            <div class="valor" id="comanda-total-encerradas">0</div>
+            <p style="font-size:11px;">Comandas fechadas</p>
+          </div>
+        </div>
+        <div class="tabela-wrap">
+          <table class="tabela">
+            <thead>
+              <tr>
+                <th>Mesa</th>
+                <th>Cliente</th>
+                <th>Consumo</th>
+                <th>Status</th>
+                <th>PIN</th>
+                <th>Código</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-comandas"></tbody>
+          </table>
+        </div>
+        <div class="vazio" id="vazio-comandas" style="display:none; text-align:center; padding:40px;">
+          <div style="font-size:48px; margin-bottom:12px;">🧾</div>
+          <p>Nenhuma comanda encontrada.</p>
+          <p style="font-size:12px; color:var(--muted-admin);">Crie uma comanda na seção Mesas ou pelo cardápio do cliente.</p>
+        </div>
       </section>
 
       <!-- Cupons de desconto -->
@@ -1072,12 +1140,13 @@
       const ativo = document.querySelector(`nav a[data-sec="${sec}"]`);
       if(ativo) ativo.classList.add("ativa");
       document.getElementById("pagina-titulo").textContent =
-        {"visao":"Visão Geral","cardapio":"Cardápio","pedidos":"Pedidos","mesas":"Mesas","cupons":"Cupons","dados":"Dados","identidade-visual":"Identidade Visual","qr":"QR Code","backup":"Backup","relatorios":"Relatórios","estatisticas":"Estatísticas e Métricas","avaliacoes":"Avaliações & NPS"}[sec]||sec;
+        {"visao":"Visão Geral","cardapio":"Cardápio","pedidos":"Pedidos","mesas":"Mesas","comandas":"Comandas","cupons":"Cupons","dados":"Dados","identidade-visual":"Identidade Visual","qr":"QR Code","backup":"Backup","relatorios":"Relatórios","estatisticas":"Estatísticas e Métricas","avaliacoes":"Avaliações & NPS"}[sec]||sec;
 
       if(sec==="visao") renderVisao();
       if(sec==="cardapio") renderTabelaPratos();
       if(sec==="pedidos") renderPedidos();
       if(sec==="mesas") renderMesas();
+      if(sec==="comandas") renderComandas();
       if(sec==="cupons") renderCupons();
       if(sec==="dados") preencherFormulario();
       if(sec==="qr") atualizarLink();
@@ -1874,7 +1943,80 @@
       await salvarMesas();
       renderMesas();
       renderVisao();
+      renderComandas();
       mostrarToast(m.ativa?"Mesa ocupada":"Mesa liberada");
+    }
+
+    /* ============ COMANDAS (gestão dedicada) ============ */
+    function renderComandas(){
+      carregarComandasAdmin();
+      const filtroMesa = document.getElementById("filtro-comanda-mesa")?.value.trim()||"";
+      const filtroStatus = document.getElementById("filtro-comanda-status")?.value||"todos";
+      const tbody = document.getElementById("tbody-comandas");
+      const vazio = document.getElementById("vazio-comandas");
+      if(!tbody) return;
+
+      let lista = [...comandasAdmin].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+      if(filtroMesa) lista = lista.filter(c=>String(c.mesa||"").includes(filtroMesa));
+      if(filtroStatus!=="todos") lista = lista.filter(c=>c.status===filtroStatus);
+
+      // KPIs
+      const abertas = comandasAdmin.filter(c=>c.status==="aberta").length;
+      const pedindo = comandasAdmin.filter(c=>c.status==="fechamento_solicitado").length;
+      const encerradas = comandasAdmin.filter(c=>c.status==="encerrada").length;
+      const consumoTotal = comandasAdmin.reduce((s,c)=>s+(Number(c.consumo_total||0)),0);
+      document.getElementById("comanda-total-abertas").textContent = abertas;
+      document.getElementById("comanda-total-pedindo").textContent = pedindo;
+      document.getElementById("comanda-consumo-total").textContent = formatarPreco(consumoTotal);
+      document.getElementById("comanda-total-encerradas").textContent = encerradas;
+
+      if(lista.length===0){ tbody.innerHTML=""; vazio.style.display="block"; return; }
+      vazio.style.display="none";
+      const statusLabel = { aberta:"Aberta", fechamento_solicitado:"Conta pedida", encerrada:"Encerrada" };
+      const statusChip = { aberta:"chip-pendente", fechamento_solicitado:"chip-preparando", encerrada:"chip-concluido" };
+      tbody.innerHTML = lista.map(c=>{
+        const itensHtml = (c.itens||[]).map(i=>escapeHtml(i.nome)+" x"+i.qtd).join(", ");
+        const acaoPrimaria = c.status==="fechamento_solicitado"
+          ? `onclick="encerrarComandaMesa('${escapeHtml(String(c.mesa))}')" style="background:var(--error-admin);color:#fff"`
+          : c.status==="aberta"
+          ? `onclick="verComandaMesa('${escapeHtml(String(c.mesa))}')" `
+          : `onclick="abrirComandaMesa('${escapeHtml(String(c.mesa))}')" `;
+        const acaoTexto = c.status==="fechamento_solicitado" ? "Receber/Encerrar" : (c.status==="aberta" ? "Ver Comanda" : "Abrir Comanda");
+        return `<tr>
+          <td style="font-weight:800; color:var(--text-admin);">Mesa ${escapeHtml(String(c.mesa))}</td>
+          <td style="color:var(--text-admin);">${escapeHtml(c.nome_cliente||"—")}</td>
+          <td style="color:var(--text-admin); font-weight:700;">${formatarPreco(Number(c.consumo_total||0))}</td>
+          <td><span class="label-chip ${statusChip[c.status]||"chip-pendente"}" style="cursor:default;">${statusLabel[c.status]||c.status}</span></td>
+          <td style="font-family:monospace; font-size:12px; color:var(--muted-admin);">${escapeHtml(c.pin||"—")}</td>
+          <td style="font-family:monospace; font-size:11px; color:var(--muted-admin);">${escapeHtml(c.codigo_comanda||"—")}</td>
+          <td style="font-size:12px;">
+            <button class="btn btn-sm btn-outline" ${acaoPrimaria} title="${acaoTexto}">${acaoTexto}</button>
+            ${c.status==="aberta"||c.status==="fechamento_solicitado"
+              ? `<button class="btn btn-sm btn-outline" onclick="adicionarItemComandaMesa('${escapeHtml(String(c.mesa))}')" style="margin-left:6px;">+ Item</button>
+                 <button class="btn btn-sm btn-outline" onclick="imprimirResumoComanda('${escapeHtml(String(c.mesa))}')" style="margin-left:6px;">Imprimir</button>`
+              : ""
+            }
+          </td>
+        </tr>`;
+      }).join("");
+    }
+
+    async function limparComandas(){
+      if(!confirm("Tem certeza que deseja limpar todas as comandas?")) return;
+      try{
+        const s = localStorage.getItem("petry3d_comandas");
+        if(s){
+          const lista = JSON.parse(s);
+          const slug = window.RESTAURANTE_ATIVO_SLUG || "demo";
+          const restante = lista.filter(c=>!(c.restaurante_id==window.RESTAURANTE_ATIVO_ID || c.slug===slug));
+          localStorage.setItem("petry3d_comandas", JSON.stringify(restante));
+        }
+      }catch(e){}
+      comandasAdmin = [];
+      renderComandas();
+      renderMesas();
+      renderVisao();
+      mostrarToast("Comandas limpas");
     }
 
     /* ============ CUPOM ============ */
@@ -2518,6 +2660,7 @@
       await carregarPratos();
       await carregarPedidos();
       await carregarMesas();
+      await carregarComandasAdmin();
       await carregarCupons();
       await carregarIdentidadeVisual();
       preencherFormulario();

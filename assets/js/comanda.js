@@ -533,6 +533,13 @@ function atualizarConsumoComanda(){
   salvarComanda(comandaAtiva);
   const el=document.getElementById("comanda-painel-total");
   if(el) el.textContent=formatarPreco(total);
+  // Re-renderiza itens e split se o painel estiver aberto
+  const painel=document.getElementById("comanda-panel");
+  if(painel && painel.classList.contains("ativo")){
+    renderItensComanda();
+    calcularSplitIgual(2);
+    renderSplitConsumo();
+  }
 }
 
 /* ── Pedir a Conta ── */
