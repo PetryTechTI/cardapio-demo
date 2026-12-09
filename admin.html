@@ -1948,8 +1948,8 @@
     }
 
     /* ============ COMANDAS (gestão dedicada) ============ */
-    function renderComandas(){
-      carregarComandasAdmin();
+    async function renderComandas(){
+      await carregarComandasAdmin();
       const filtroMesa = document.getElementById("filtro-comanda-mesa")?.value.trim()||"";
       const filtroStatus = document.getElementById("filtro-comanda-status")?.value||"todos";
       const tbody = document.getElementById("tbody-comandas");

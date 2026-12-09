@@ -10,14 +10,14 @@ const RESTAURANTE_PADRAO = {
 };
 
 const PRATOS_PADRAO = [
-  { id:1, cat:"destaques", nome:"Moqueca de Peixe", preco:"R$ 48,00", tag:"mais-pedido", has3d:true, glb:"assets/models/prato.glb", dieta:"sem-lactose", descricao:"Peixe fresco com leite de coco, dendê e farofa de banana. Acompanha arroz e pirão.", dimensao:"Prato 27 cm", imagem:"", opcionais:[ { grupo:"Acrescentar", tipo:"checkbox", itens:[ { id:"arroz-extra", nome:"Arroz extra", preco:4 }, { id:"pirao-extra", nome:"Pirão extra", preco:3 }, { id:"farofa-extra", nome:"Farofa extra", preco:4 } ] }, { grupo:"Ponto", tipo:"radio", itens:[ { id:"ponto-ao-molho", nome:"Ao molho", preco:0 }, { id:"ponto-seco", nome:"Mais seco", preco:0 } ] } ] },
-  { id:2, cat:"destaques", nome:"Pizza Margherita", preco:"R$ 42,00", tag:"novo", has3d:true, glb:"assets/models/prato.glb", dieta:"vegetariano", descricao:"Molho de tomate, muçarela de búfala e manjericão fresco. Forno a lenha.", dimensao:"Diâmetro 30 cm", imagem:"", opcionais:[ { grupo:"Borda", tipo:"radio", itens:[ { id:"borda-comum", nome:"Borda comum", preco:0 }, { id:"borda-catupiry", nome:"Borda com catupiry", preco:7 }, { id:"borda-cheddar", nome:"Borda cheddar", preco:7 } ] }, { grupo:"Acrescentar", tipo:"checkbox", itens:[ { id:"azeitona", nome:"Azeitona", preco:3 }, { id:"cogumelo", nome:"Cogumelo", preco:4 } ] } ] },
-  { id:3, cat:"pratos", nome:"Feijoada Completa", preco:"R$ 52,00", tag:"mais-pedido", has3d:true, glb:"assets/models/prato.glb", dieta:"contem-gluten", descricao:"Feijão preto com carnes suínas, acompanhamentos e farofa.", dimensao:"Prato 27 cm", imagem:"" },
-  { id:4, cat:"pratos", nome:"Strogonoff de Frango", preco:"R$ 38,00", tag:"", has3d:true, glb:"assets/models/prato.glb", dieta:"sem-lactose", descricao:"Frango ao molho cremoso com batata palha e arroz branco.", dimensao:"Prato 24 cm", imagem:"" },
-  { id:5, cat:"lanches", nome:"X-Bacon", preco:"R$ 26,00", tag:"", has3d:true, glb:"ham__cheese_sandwich.glb", dieta:"contem-gluten", descricao:"Carne 150g, queijo prato, bacon crocante e molho especial.", dimensao:"Lanche 14 cm", imagem:"", opcionais:[ { grupo:"Queijo extra", tipo:"checkbox", itens:[ { id:"queijo-extra", nome:"Queijo extra", preco:5 }, { id:"bacon-extra", nome:"Bacon extra", preco:6 } ] }, { grupo:"Batida", tipo:"radio", itens:[ { id:"batida-sim", nome:"Com batida", preco:4 }, { id:"batida-nao", nome:"Sem batida", preco:0 } ] } ] },
-  { id:6, cat:"pizzas", nome:"Pizza Calabresa", preco:"R$ 44,00", tag:"", has3d:true, glb:"assets/models/prato.glb", dieta:"contem-gluten", descricao:"Calabresa, cebola e queijo mussarela. Forno a lenha.", dimensao:"Diâmetro 30 cm", imagem:"" },
-  { id:7, cat:"sobremesas", nome:"Pudim de Leite", preco:"R$ 14,00", tag:"", has3d:true, glb:"extra_chocolate_marshmallow_cupcake.glb", dieta:"vegetariano", descricao:"Pudim clássico com calda de caramelo.", dimensao:"Porção 100 ml", imagem:"", opcionais:[ { grupo:"Calda", tipo:"radio", itens:[ { id:"calda-caramelo", nome:"Calda de caramelo", preco:0 }, { id:"calda-chocolate", nome:"Calda de chocolate", preco:3 } ] }, { grupo:"Acompanhamento", tipo:"checkbox", itens:[ { id:"sorvete", nome:"Sorvete de creme", preco:6 } ] } ] },
-  { id:8, cat:"bebidas", nome:"Refrigerante Lata", preco:"R$ 6,00", tag:"", has3d:false, glb:"", dieta:"vegano", descricao:"Lata 350 ml gelada.", dimensao:"Lata 350 ml", imagem:"" },
+  { id:1, cat:"destaques", nome:"Moqueca de Peixe", preco:"R$ 48,00", tag:"mais-pedido", has3d:true, glb:"assets/models/prato.glb", dieta:"sem-lactose", descricao:"Peixe fresco com leite de coco, dendê e farofa de banana. Acompanha arroz e pirão.", dimensao:"Prato 27 cm", imagem:"https://placehold.co/400x300/1a4a3a/ffffff?text=Moqueca+de+Peixe", opcionais:[ { grupo:"Acrescentar", tipo:"checkbox", itens:[ { id:"arroz-extra", nome:"Arroz extra", preco:4 }, { id:"pirao-extra", nome:"Pirão extra", preco:3 }, { id:"farofa-extra", nome:"Farofa extra", preco:4 } ] }, { grupo:"Ponto", tipo:"radio", itens:[ { id:"ponto-ao-molho", nome:"Ao molho", preco:0 }, { id:"ponto-seco", nome:"Mais seco", preco:0 } ] } ] },
+  { id:2, cat:"destaques", nome:"Pizza Margherita", preco:"R$ 42,00", tag:"novo", has3d:true, glb:"assets/models/prato.glb", dieta:"vegetariano", descricao:"Molho de tomate, muçarela de búfala e manjericão fresco. Forno a lenha.", dimensao:"Diâmetro 30 cm", imagem:"https://placehold.co/400x300/8a2b0d/ffffff?text=Pizza+Margherita", opcionais:[ { grupo:"Borda", tipo:"radio", itens:[ { id:"borda-comum", nome:"Borda comum", preco:0 }, { id:"borda-catupiry", nome:"Borda com catupiry", preco:7 }, { id:"borda-cheddar", nome:"Borda cheddar", preco:7 } ] }, { grupo:"Acrescentar", tipo:"checkbox", itens:[ { id:"azeitona", nome:"Azeitona", preco:3 }, { id:"cogumelo", nome:"Cogumelo", preco:4 } ] } ] },
+  { id:3, cat:"pratos", nome:"Feijoada Completa", preco:"R$ 52,00", tag:"mais-pedido", has3d:true, glb:"assets/models/prato.glb", dieta:"contem-gluten", descricao:"Feijão preto com carnes suínas, acompanhamentos e farofa.", dimensao:"Prato 27 cm", imagem:"https://placehold.co/400x300/5d2e0c/ffffff?text=Feijoada+Completa" },
+  { id:4, cat:"pratos", nome:"Strogonoff de Frango", preco:"R$ 38,00", tag:"", has3d:true, glb:"assets/models/prato.glb", dieta:"sem-lactose", descricao:"Frango ao molho cremoso com batata palha e arroz branco.", dimensao:"Prato 24 cm", imagem:"https://placehold.co/400x300/cd853f/ffffff?text=Strogonoff+de+Frango" },
+  { id:5, cat:"lanches", nome:"X-Bacon", preco:"R$ 26,00", tag:"", has3d:true, glb:"ham__cheese_sandwich.glb", dieta:"contem-gluten", descricao:"Carne 150g, queijo prato, bacon crocante e molho especial.", dimensao:"Lanche 14 cm", imagem:"https://placehold.co/400x300/4a3728/ffffff?text=X-Bacon", opcionais:[ { grupo:"Queijo extra", tipo:"checkbox", itens:[ { id:"queijo-extra", nome:"Queijo extra", preco:5 }, { id:"bacon-extra", nome:"Bacon extra", preco:6 } ] }, { grupo:"Batida", tipo:"radio", itens:[ { id:"batida-sim", nome:"Com batida", preco:4 }, { id:"batida-nao", nome:"Sem batida", preco:0 } ] } ] },
+  { id:6, cat:"pizzas", nome:"Pizza Calabresa", preco:"R$ 44,00", tag:"", has3d:true, glb:"assets/models/prato.glb", dieta:"contem-gluten", descricao:"Calabresa, cebola e queijo mussarela. Forno a lenha.", dimensao:"Diâmetro 30 cm", imagem:"https://placehold.co/400x300/8a2b0d/ffffff?text=Pizza+Calabresa" },
+  { id:7, cat:"sobremesas", nome:"Pudim de Leite", preco:"R$ 14,00", tag:"", has3d:true, glb:"extra_chocolate_marshmallow_cupcake.glb", dieta:"vegetariano", descricao:"Pudim clássico com calda de caramelo.", dimensao:"Porção 100 ml", imagem:"https://placehold.co/400x300/cd853f/ffffff?text=Pudim+de+Leite", opcionais:[ { grupo:"Calda", tipo:"radio", itens:[ { id:"calda-caramelo", nome:"Calda de caramelo", preco:0 }, { id:"calda-chocolate", nome:"Calda de chocolate", preco:3 } ] }, { grupo:"Acompanhamento", tipo:"checkbox", itens:[ { id:"sorvete", nome:"Sorvete de creme", preco:6 } ] } ] },
+  { id:8, cat:"bebidas", nome:"Refrigerante Lata", preco:"R$ 6,00", tag:"", has3d:false, glb:"", dieta:"vegano", descricao:"Lata 350 ml gelada.", dimensao:"Lata 350 ml", imagem:"https://placehold.co/400x300/d4380d/ffffff?text=Refrigerante" },
 ];
 
 let RESTAURANTE = { ...RESTAURANTE_PADRAO };
@@ -918,7 +918,13 @@ async function carregarDadosAdmin(slug){
     if(d.pix) RESTAURANTE.pix = d.pix;
     if(d.ativo !== undefined) RESTAURANTE.ativo = d.ativo;
     if(d.owner_id) RESTAURANTE.owner_id = d.owner_id;
-    if(d.pratos && Array.isArray(d.pratos) && d.pratos.length) PRATOS = d.pratos;
+    if(d.pratos && Array.isArray(d.pratos) && d.pratos.length){
+      PRATOS = d.pratos.map(p=>{
+        const padrao = PRATOS_PADRAO.find(x => x.id === p.id);
+        if(!padrao) return p;
+        return { ...padrao, ...p, imagem: p.imagem || padrao.imagem };
+      });
+    }
     return true;
   }catch(e){ return false; }
 }
@@ -931,8 +937,21 @@ function aplicarConfiguracao(){
   if(descEl) descEl.textContent=RESTAURANTE.descricao;
   const entradaLogoEl=document.getElementById("entrada-logo");
   if(entradaLogoEl){
-    entradaLogoEl.textContent=RESTAURANTE.nome||"Cardápio 3D";
-    const s=document.createElement("span"); s.textContent="3D"; entradaLogoEl.appendChild(s);
+    // Atualiza apenas o nó de texto do nome, preservando a estrutura "NOME<span>3D</span>"
+    // do HTML original. Evita duplicar o span "3D" e evita colisão "PETRY3D".
+    let nomeNode = entradaLogoEl.firstChild;
+    if(!nomeNode || nomeNode.nodeType !== Node.TEXT_NODE){
+      nomeNode = document.createTextNode("");
+      entradaLogoEl.insertBefore(nomeNode, entradaLogoEl.firstChild);
+    }
+    nomeNode.textContent = RESTAURANTE.nome || "Cardápio 3D";
+    let span3D = entradaLogoEl.querySelector("span");
+    if(!span3D){
+      span3D = document.createElement("span");
+      span3D.textContent = "3D";
+      entradaLogoEl.appendChild(span3D);
+    }
+    span3D.textContent = "3D";
   }
   if(mesaEl) mesaEl.textContent=RESTAURANTE.mesa;
   if(enderecoEl) enderecoEl.textContent=RESTAURANTE.endereco;

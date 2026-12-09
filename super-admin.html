@@ -21,7 +21,7 @@
         regs.forEach((r)=>r.unregister());
       });
     }
-    // E-mail do dono da SaaS. Deve coincidir com a semente em sql/supabase_superadmin.sql
+    // E-mail do dono da SaaS. Deve coincidir com a semente em sql/supabase_unlock.sql
     // e com SUPER_ADMIN_EMAIL do admin.html / admin-login.html.
     const SUPER_ADMIN_EMAIL = "testpetrytech@gmail.com";
     window.SUPER_ADMIN_EMAIL = SUPER_ADMIN_EMAIL;
@@ -460,7 +460,12 @@
       } catch (e) {
         rpcErro = e;
         console.warn("[SuperAdmin] RPC is_superadmin indisponível:", e.message);
-        console.info("[SuperAdmin] Dica: rode o script sql/supabase_superadmin.sql no SQL Editor do Supabase para criar a tabela public.superadmins e a função is_superadmin().");
+        console.info("[SuperAdmin] Dica: rode o script sql/supabase_unlock.sql no SQL Editor do Supabase para criar a tabela public.superadmins e a função is_superadmin().");
+      }
+      // Fallback: se o RPC não existir (BD não configurado), valida por e-mail do dono da SaaS.
+      if(!ehSuper && window.SA_USUARIO && window.SA_USUARIO.email){
+        ehSuper = window.SA_USUARIO.email.toLowerCase() === SUPER_ADMIN_EMAIL.toLowerCase();
+        if(ehSuper) console.info("[SuperAdmin] Acesso liberado por correspondência de e-mail (RPC indisponível).");
       }
       window.EH_SUPER_ADMIN = ehSuper;
 
