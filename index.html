@@ -44,17 +44,18 @@
   </div>
 
   <header>
-    <div class="header-esquerda">
-      <div class="mesa" id="mesa" role="button" tabindex="0">
+    <div class="header-bloco header-esquerda">
+      <a href="#" class="logo" id="logo-header">PETRY<span>3D</span></a>
+      <div class="mesa-badge" id="mesa-badge" role="button" tabindex="0" aria-label="Mesa selecionada" style="display:none;">
         <span class="mesa-icon">🍽️</span>
-        <span id="mesa-texto" data-i18n="mesa-texto">Sua Mesa</span>
+        <span id="mesa-badge-texto">Mesa</span>
       </div>
+      <!-- Mesa input inline (aparece ao clicar na badge) -->
       <div class="mesa-input-inline" id="mesa-input-inline">
         <input type="number" id="mesa-input-numero" min="1" placeholder="Ex: 4" data-i18n-placeholder="placeholder-mesa">
         <button class="btn-confirmar-mesa" id="btn-confirmar-mesa">OK</button>
         <span class="btn-cancelar-mesa" id="btn-cancelar-mesa">Cancelar</span>
       </div>
-      <button class="btn-reserva" id="btn-reserva" title="Reservar mesa">📅 Reserva</button>
     </div>
     <div class="busca"><input type="text" id="busca" placeholder="Buscar prato…" data-i18n-placeholder="placeholder-busca"></div>
     <div class="header-direita">
@@ -63,32 +64,25 @@
         <span class="carrinho-label" data-i18n="carrinho-label">Carrinho</span>
         <span class="carrinho-contador" id="carrinho-contador">0</span>
       </div>
-      <button class="btn-historico" id="btn-historico" title="Meus pedidos">
-        <span class="historico-icone">🧾</span>
-        <span class="historico-label" data-i18n="historico-label">Histórico</span>
-      </button>
-      <button class="btn-config" id="btn-config" title="Configurações">⚙️</button>
-      <div class="contato-topo" id="contato-topo"></div>
+      <button class="btn-infos" id="btn-infos" title="Informações">Informações</button>
     </div>
   </header>
 
   <div class="filtro-bar">
     <div class="filtro-grupo">
       <span class="filtro-grupo-label" data-i18n="label-categorias">Categorias</span>
-      <div class="filtro-select-wrap">
-        <select class="filtro-select" data-filtro="categoria">
-          <option value="todos" data-cat="todos" data-icon="🍽️">🍽️ Todos</option>
-          <option value="destaques" data-cat="destaques" data-icon="⭐">⭐ Destaques</option>
-          <option value="pratos" data-cat="pratos" data-icon="🍖">🍖 Pratos</option>
-          <option value="lanches" data-cat="lanches" data-icon="🍔">🍔 Lanches</option>
-          <option value="pizzas" data-cat="pizzas" data-icon="🍕">🍕 Pizzas</option>
-          <option value="sobremesas" data-cat="sobremesas" data-icon="🍮">🍮 Sobremesas</option>
-          <option value="bebidas" data-cat="bebidas" data-icon="🥤">🥤 Bebidas</option>
-        </select>
+      <div class="pills" role="radiogroup" aria-label="Categorias">
+        <button class="pill active" data-cat="todos" aria-pressed="true">🍽️ Todos</button>
+        <button class="pill" data-cat="destaques" aria-pressed="false">⭐ Destaques</button>
+        <button class="pill" data-cat="pratos" aria-pressed="false">🍖 Pratos</button>
+        <button class="pill" data-cat="lanches" aria-pressed="false">🍔 Lanches</button>
+        <button class="pill" data-cat="pizzas" aria-pressed="false">🍕 Pizzas</button>
+        <button class="pill" data-cat="sobremesas" aria-pressed="false">🍮 Sobremesas</button>
+        <button class="pill" data-cat="bebidas" aria-pressed="false">🥤 Bebidas</button>
       </div>
     </div>
     <div class="filtro-sep"></div>
-    <div class="filtro-grupo">
+    <div class="filtro-grupo filtro-preco">
       <span class="filtro-grupo-label" data-i18n="label-preco">Preço</span>
       <div class="filtro-select-wrap">
         <select class="filtro-select" data-filtro="preco">
@@ -102,16 +96,28 @@
   </div>
 
   <section class="hero">
-    <img id="hero-banner" class="hero-banner" src="" alt="Banner do restaurante" style="display:none;">
-    <div id="hero-logo" class="hero-logo">
-      <img id="hero-logo-img" class="hero-logo-img" src="" alt="Logo do restaurante" style="display:none;">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+      <span class="tag-premium" data-i18n="tag-premium">Cardápio Digital 3D</span>
+      <h1 id="nome-restaurante">Petry</h1>
+      <p id="desc-restaurante">Experiência gastronômica premium. Veja cada prato em três dimensões na sua mesa, com realidade aumentada — sem instalar nada.</p>
+      <span class="ar-badge" data-i18n="ar-hint">📱 Toque no prato e aponte o celular para a mesa</span>
+      <button class="btn-surpresa" id="btn-surpresa" type="button">🎲 Surpreenda-me</button>
     </div>
-    <span class="tag-premium" data-i18n="tag-premium">Cardápio Digital 3D</span>
-    <h1 id="nome-restaurante">Petry</h1>
-    <p id="desc-restaurante">Experiência gastronômica premium. Veja cada prato em três dimensões na sua mesa, com realidade aumentada — sem instalar nada.</p>
-    <div class="ar-hint" data-i18n="ar-hint">📱 Toque no prato e aponte o celular para a mesa</div>
-    <button class="btn-surpresa" id="btn-surpresa" type="button">🎲 Surpreenda-me</button>
   </section>
+
+  <!-- Painel Informações (Reserva, Histórico, Ligar, Endereço) -->
+  <div id="infos-overlay" class="infos-overlay" onclick="fecharInfos()"></div>
+  <div id="infos-panel" class="infos-panel">
+    <button class="btn-fechar-infos" id="btn-fechar-infos" onclick="fecharInfos()">✕</button>
+    <h2 data-i18n="infos-titulo">Informações</h2>
+    <div class="infos-lista">
+      <a href="#" class="info-item" onclick="abrirReserva(); fecharInfos();" data-i18n="info-reserva">📅 Reservar mesa</a>
+      <a href="#" class="info-item" onclick="abrirHistorico(); fecharInfos();" data-i18n="info-historico">🧾 Meus pedidos</a>
+      <a href="tel:5522999999999" class="info-item" data-i18n="info-ligar">📞 Ligar para o restaurante</a>
+      <a href="https://maps.google.com/?q=Cabo%20Frio%2C%20Rua%20da%20Abobrinha%2C%207%2C%20RJ" target="_blank" class="info-item" data-i18n="info-endereco">📍 Endereço</a>
+    </div>
+  </div>
 
   <main>
     <section class="secao" id="secao-destaques"><h2 data-i18n="secao-destaques">Destaques</h2><div class="pratos-grid" id="grid-destaques"></div></section>

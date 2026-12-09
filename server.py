@@ -2,7 +2,7 @@ import http.server
 import os
 import socketserver
 
-PORT = int(os.environ.get("PORT", "8080"))
+PORT = int(os.environ.get("PORT", "8081"))
 
 class MyHandler(http.server.SimpleHTTPRequestHandler):
     extensions_map = {
@@ -25,5 +25,5 @@ class ReusableTCPServer(socketserver.TCPServer):
 
 with ReusableTCPServer(("", PORT), MyHandler) as httpd:
     print(f"Servidor rodando em http://localhost:{PORT}")
-    print("Abra o navegador e acesse: http://localhost:8766/index.html")
+    print(f"Abra o navegador e acesse: http://localhost:{PORT}/index.html")
     httpd.serve_forever()

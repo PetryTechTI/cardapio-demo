@@ -150,32 +150,32 @@ function fecharCarrinho(){ carrinhoLateral.classList.remove("aberto"); carrinhoO
 inputMesa.addEventListener("input",()=>{ mesaSelecionada=inputMesa.value.trim(); try{ localStorage.setItem("petry3d_mesa",mesaSelecionada);}catch(e){}; atualizarCarrinho(); sincronizarMesaHeader(); atualizarEstadoFinalizar(); });
 
 /* ============ MESA NO HEADER ============ */
-const mesaTexto=document.getElementById("mesa-texto");
+const mesaTexto=document.getElementById("mesa-badge-texto");
 const mesaInputInline=document.getElementById("mesa-input-inline");
 const mesaInputNumero=document.getElementById("mesa-input-numero");
 const btnConfirmarMesa=document.getElementById("btn-confirmar-mesa");
 const btnCancelarMesa=document.getElementById("btn-cancelar-mesa");
-const mesaEl=document.getElementById("mesa");
+const mesaEl=document.getElementById("mesa-badge");
 
 function sincronizarMesaHeader(){
   const tm=TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"];
   if(mesaSelecionada&&mesaSelecionada.trim()!==""){
-    mesaTexto.textContent=tm["label-mesa"]+" "+mesaSelecionada;
-    mesaEl.classList.add("ativa");
+    if(mesaTexto) mesaTexto.textContent=tm["label-mesa"]+" "+mesaSelecionada;
+    if(mesaEl) mesaEl.style.display="inline-flex";
   }else{
-    mesaTexto.textContent=tm["mesa-texto"];
-    mesaEl.classList.remove("ativa");
+    if(mesaTexto) mesaTexto.textContent=tm["mesa-texto"];
+    if(mesaEl) mesaEl.style.display="none";
   }
 }
 function abrirInputMesa(){
   mesaInputNumero.value="";
   mesaInputInline.style.display="flex";
-  mesaEl.style.display="none";
+  if(mesaEl) mesaEl.style.display="none";
   mesaInputNumero.focus();
 }
 function fecharInputMesa(){
   mesaInputInline.style.display="none";
-  mesaEl.style.display="flex";
+  sincronizarMesaHeader();
 }
 function confirmarMesa(){
   const cm=TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"];

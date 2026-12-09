@@ -547,6 +547,21 @@ async function supabaseAlternarStatusRestaurante(id, ativo){
   }
 }
 
+async function supabaseRemoverRestaurante(id){
+  if(!supabaseDisponivel) return false;
+  try{
+    const { error } = await supabaseInstance
+      .from("restaurante")
+      .delete()
+      .eq("id", id);
+    if(error) throw error;
+    return true;
+  }catch(e){
+    console.warn("[Supabase] removerRestaurante falhou:", e.message);
+    return false;
+  }
+}
+
 /* -------- CONFIGURAÇÃO -------- */
 async function supabaseCarregarConfig(restauranteId){
   if(!supabaseDisponivel) return null;
@@ -606,7 +621,7 @@ window.supabaseClient = {
   disponivel: () => supabaseDisponivel,
   cliente: () => supabaseInstance,
   setContexto: supabaseSetContexto,
-  restaurante: { carregar: supabaseCarregarRestaurante, salvar: supabaseSalvarRestaurante, listar: supabaseListarRestaurantes, alternarStatus: supabaseAlternarStatusRestaurante },
+  restaurante: { carregar: supabaseCarregarRestaurante, salvar: supabaseSalvarRestaurante, listar: supabaseListarRestaurantes, alternarStatus: supabaseAlternarStatusRestaurante, remover: supabaseRemoverRestaurante },
   pedidos: { carregar: supabaseCarregarPedidos, salvar: supabaseSalvarPedido, atualizarStatus: supabaseAtualizarStatusPedido },
   mesas: { carregar: supabaseCarregarMesas, salvar: supabaseSalvarMesas },
   comandas: { carregar: supabaseCarregarComandas, carregarPorCodigo: supabaseCarregarComandaPorCodigo, salvar: supabaseSalvarComanda, atualizar: supabaseAtualizarComanda },

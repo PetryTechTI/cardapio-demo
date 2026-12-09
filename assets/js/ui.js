@@ -272,9 +272,13 @@ window.compartilharPrato = function(id){
 };
 
 /* ============ SORTEAR PRATO ============ */
+function getCategoriaAtiva(){
+  const pilla = document.querySelector('.pill[data-cat].active');
+  return pilla ? pilla.getAttribute('data-cat') : 'todos';
+}
 function sortearPrato(){
   const ts=TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"];
-  const cat = selCat ? selCat.value : "todos";
+  const cat = getCategoriaAtiva();
   const busca = buscaEl ? buscaEl.value.trim() : "";
   const candidatos = PRATOS.filter(p=>{
     const mc = (cat==="todos" || p.cat===cat);
@@ -302,14 +306,21 @@ function processarURLInicial(){
 /* ============ CATEGORIA PERSISTENTE ============ */
 function carregarCategoria(){
   try{
-    const s=localStorage.getItem(CHAVE_CATEGORIA);
-    if(s){
-      if(selCat){ selCat.value=s; }
-      renderizar(s,buscaEl.value.trim());
-      return;
-    }
+    const s=localStorage.getItem(CHAVE_CATEGORIA)||"todos";
+    aplicarPillAtiva(s);
+    renderizar(s,buscaEl.value.trim());
+    return;
   }catch(e){}
   renderizar("todos","");
+}
+function aplicarPillAtiva(cat){
+  document.querySelectorAll('.pill[data-cat]').forEach(p=>{
+    p.classList.toggle('active', p.getAttribute('data-cat')===cat);
+    p.setAttribute('aria-pressed', p.getAttribute('data-cat')===cat);
+  });
+}
+function salvarCategoria(cat){
+  try{ localStorage.setItem(CHAVE_CATEGORIA,cat); }catch(e){}
 }
 function salvarCategoria(cat){
   try{ localStorage.setItem(CHAVE_CATEGORIA,cat); }catch(e){}
@@ -324,19 +335,21 @@ if(btnSurpresa){
   });
 }
 
-if(selCat){
-  selCat.addEventListener("change",()=>{
-    salvarCategoria(selCat.value);
-    renderizar(selCat.value,buscaEl.value.trim());
+document.querySelectorAll('.pill[data-cat]').forEach(pill=>{
+  pill.addEventListener('click',()=>{
+    const cat=pill.getAttribute('data-cat');
+    salvarCategoria(cat);
+    aplicarPillAtiva(cat);
+    renderizar(cat,buscaEl.value.trim());
     window.scrollTo({top:0,behavior:"smooth"});
   });
-}
-buscaEl.addEventListener("input",()=>{ renderizar(selCat?selCat.value:"todos",buscaEl.value.trim()); });
+});
+buscaEl.addEventListener("input",()=>{ renderizar(getCategoriaAtiva(),buscaEl.value.trim()); });
 if(selPreco){
   selPreco.addEventListener("change",()=>{
     filtroPreco=selPreco.value;
     ordenacao="";
-    renderizar(selCat?selCat.value:"todos",buscaEl.value.trim());
+    renderizar(getCategoriaAtiva(),buscaEl.value.trim());
     window.scrollTo({top:0,behavior:"smooth"});
   });
 }
@@ -344,14 +357,14 @@ if(selOrd){
   selOrd.addEventListener("change",()=>{
     ordenacao=selOrd.value;
     filtroPreco="";
-    renderizar(selCat?selCat.value:"todos",buscaEl.value.trim());
+    renderizar(getCategoriaAtiva(),buscaEl.value.trim());
     window.scrollTo({top:0,behavior:"smooth"});
   });
 }
 if(selDieta){
   selDieta.addEventListener("change",()=>{
     filtroDieta=selDieta.value;
-    renderizar(selCat?selCat.value:"todos",buscaEl.value.trim());
+    renderizar(getCategoriaAtiva(),buscaEl.value.trim());
     window.scrollTo({top:0,behavior:"smooth"});
   });
 }
@@ -398,7 +411,7 @@ if(selectIdioma){
   selectIdioma.addEventListener("change",()=>{
     CONFIG.idioma = selectIdioma.value;
     aplicarIdioma(CONFIG.idioma);
-    renderizar(selCat?selCat.value:"todos", buscaEl.value.trim());
+    renderizar(getCategoriaAtiva(), buscaEl.value.trim());
     salvarConfig();
   });
 }
@@ -408,7 +421,7 @@ if(toggleModo){
     document.body.classList.toggle("modo-2d", CONFIG.modo==="2d");
     toggleModo.classList.toggle("ativo", CONFIG.modo==="3d");
     salvarConfig();
-    renderizar(selCat?selCat.value:"todos", buscaEl.value.trim());
+    renderizar(getCategoriaAtiva(), buscaEl.value.trim());
     mostrarToast(CONFIG.modo==="3d"?"Modo 3D":"Modo 2D");
   });
 }
@@ -429,6 +442,31 @@ if(toggleQuiosque){
     mostrarToast(CONFIG.quiosque?"Modo Quiosque ativado":"Modo Quiosque desativado");
   });
 }
+
+/* ============ PAINEL INFORMAÇÕES ============ */
+const btnInfos=document.getElementById("btn-infos");
+const infosOverlay=document.getElementById("infos-overlay");
+const infosPanel=document.getElementById("infos-panel");
+const btnFecharInfos=document.getElementById("btn-fechar-infos");
+function abrirInfos(){
+  if(infosOverlay) infosOverlay.classList.add("shown");
+  if(infosPanel) infosPanel.classList.add("shown");
+  document.body.style.overflow="hidden";
+}
+function fecharInfos(){
+  if(infosOverlay) infosOverlay.classList.remove("shown");
+  if(infosPanel) infosPanel.classList.remove("shown");
+  document.body.style.overflow="";
+}
+if(btnInfos) btnInfos.addEventListener("click",abrirInfos);
+if(btnFecharInfos) btnFecharInfos.addEventListener("click",fecharInfos);
+if(infosOverlay) infosOverlay.addEventListener("click",fecharInfos);
+document.addEventListener("keydown",(e)=>{
+  if(e.key==="Escape" && infosPanel && infosPanel.classList.contains("shown")) fecharInfos();
+});
+document.addEventListener("click",(e)=>{
+  if(infosPanel && !infosPanel.contains(e.target) && infosOverlay) fecharInfos();
+});
 
 /* ============ SCROLL & HEADER ============ */
 let ultimoScroll = 0;

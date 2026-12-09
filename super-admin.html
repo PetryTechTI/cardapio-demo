@@ -326,6 +326,20 @@
             <label>Valor mensalidade (R$)</label>
             <input type="number" id="sa-valor" step="0.01" min="0" value="350">
           </div>
+          <div class="form-group">
+            <label>Tema do cardápio</label>
+            <select id="sa-tema">
+              <option value="escuro">Escuro</option>
+              <option value="claro">Claro</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Senha de acesso do dono (Supabase Auth)</label>
+            <input type="password" id="sa-senha" placeholder="Mínimo 6 caracteres">
+            <p style="font-size:11px; color:var(--muted-admin); margin-top:4px;">
+              Cria a conta do dono para entrar no painel do restaurante deste estabelecimento
+            </p>
+          </div>
         </div>
       </div>
       <div class="modal-sa-actions">
@@ -387,6 +401,13 @@
             <label>Valor mensalidade (R$)</label>
             <input type="number" id="sa-ed-valor" step="0.01" min="0" value="350">
           </div>
+          <div class="form-group">
+            <label>Tema do cardápio</label>
+            <select id="sa-ed-tema">
+              <option value="escuro">Escuro</option>
+              <option value="claro">Claro</option>
+            </select>
+          </div>
         </div>
         <div style="margin-top:18px; display:flex; gap:10px; flex-wrap:wrap;">
           <button class="btn btn-sm btn-outline" onclick="acaoRapida('ativo')">
@@ -402,6 +423,7 @@
       </div>
       <div class="modal-sa-actions">
         <button class="btn btn-outline" onclick="fecharModalEditar()">Cancelar</button>
+        <button class="btn btn-danger" onclick="excluirRestaurante(parseInt(document.getElementById('sa-ed-id').value || 0))">Excluir restaurante</button>
         <button class="btn" onclick="salvarEdicao()">Salvar alterações</button>
       </div>
     </div>
@@ -533,10 +555,12 @@
         pix: String(r.pix || "").trim(),
         emailDono: String(r.emailDono || r.email_dono || "").trim(),
         dominio: String(r.dominio_customizado || "").trim(),
+        tema: String(r.tema || "escuro"),
         status,
         ativo: r.ativo !== false,
         dataVencimento: r.data_vencimento || null,
         valor: Number(r.valor_mensalidade || 0) || 0,
+        owner_id: r.owner_id || null,
         created_at: r.created_at || new Date().toISOString()
       };
     }
@@ -610,6 +634,7 @@
               <a href="index.html?r=${encodeURIComponent(r.slug)}" target="_blank" class="acao" title="Cardápio">Cardápio</a>
               <a href="admin.html?r=${encodeURIComponent(r.slug)}" target="_blank" class="acao" title="Editar cardápio">Editar</a>
               <span class="acao" onclick="abrirModalEditar(${r.id})" title="Configurações">⚙</span>
+              <button class="acao" onclick="excluirRestaurante(${r.id})" title="Excluir restaurante" style="color:var(--error-admin); cursor:pointer;">🗑️</button>
             </td>
           </tr>
         `;
@@ -642,6 +667,8 @@
       const telefone = document.getElementById("sa-telefone").value.trim();
       const pix = document.getElementById("sa-pix").value.trim();
       const dominio = document.getElementById("sa-dominio").value.trim();
+      const tema = document.getElementById("sa-tema").value;
+      const senha = document.getElementById("sa-senha").value.trim();
       const status = document.getElementById("sa-status").value;
       const valor = parseFloat(document.getElementById("sa-valor").value || 0);
 
@@ -655,16 +682,32 @@
         const d = new Date(); d.setDate(d.getDate() + 7); dataVencimento = d.toISOString();
       }
 
+      // Cria a conta de acesso do dono no Supabase Auth, quando e-mail e senha são informados.
+      let ownerId = null;
+      if (emailDono && senha && supabaseClient.disponivel()) {
+        try {
+          const { data: authData, error: authError } = await supabaseClient.cliente().auth.signUp({
+            email: emailDono, password: senha
+          });
+          if (authError) throw authError;
+          if (authData.user) ownerId = authData.user.id;
+          mostrarToast(ownerId ? "Conta de acesso do dono criada (confirme o e-mail, se exigido)" : "Conta do dono não criada", "info");
+        } catch (e) {
+          console.warn("[SuperAdmin] signUp dono falhou:", e.message);
+          mostrarToast("Não foi possível criar a conta de autenticação do dono", "erro");
+        }
+      }
+
       const novo = {
-        id: Date.now(), slug, nome, telefone, pix, emailDono, dominio, status,
-        ativo: status !== "suspenso", dataVencimento, valor, created_at: agora
+        id: Date.now(), slug, nome, telefone, pix, emailDono, dominio, tema, status,
+        ativo: status !== "suspenso", dataVencimento, valor, owner_id: ownerId, created_at: agora
       };
 
       if (supabaseClient.disponivel()) {
         try {
           await supabaseClient.restaurante.salvar({
-            id: novo.id, slug, nome, telefone, mesa: "", pix, pratos: [], owner_id: null,
-            dominio_customizado: dominio || null,
+            id: novo.id, slug, nome, telefone, mesa: "", pix, pratos: [], owner_id: ownerId,
+            dominio_customizado: dominio || null, tema,
             status_assinatura: status,
             data_vencimento: dataVencimento,
             valor_mensalidade: valor,
@@ -697,6 +740,7 @@
       document.getElementById("sa-ed-telefone").value = r.telefone;
       document.getElementById("sa-ed-pix").value = r.pix;
       document.getElementById("sa-ed-dominio").value = r.dominio;
+      document.getElementById("sa-ed-tema").value = r.tema;
       document.getElementById("sa-ed-status").value = r.status;
       document.getElementById("sa-ed-vencimento").value = r.dataVencimento ? r.dataVencimento.slice(0, 10) : "";
       document.getElementById("sa-ed-valor").value = r.valor;
@@ -726,12 +770,14 @@
       if (!r) return;
       const payload = {
         id: r.id,
+        owner_id: r.owner_id || null,
         slug: document.getElementById("sa-ed-slug").value.trim().toLowerCase().replace(/[^a-z0-9-]/g, "-") || r.slug,
         nome: document.getElementById("sa-ed-nome").value.trim() || r.nome,
         telefone: document.getElementById("sa-ed-telefone").value.trim(),
         pix: document.getElementById("sa-ed-pix").value.trim(),
         emailDono: document.getElementById("sa-ed-email").value.trim(),
         dominio: document.getElementById("sa-ed-dominio").value.trim(),
+        tema: document.getElementById("sa-ed-tema").value,
         status: document.getElementById("sa-ed-status").value,
         ativo: document.getElementById("sa-ed-status").value !== "suspenso",
         dataVencimento: document.getElementById("sa-ed-vencimento").value || null,
@@ -745,8 +791,8 @@
         try {
           await supabaseClient.restaurante.salvar({
             id: payload.id, slug: payload.slug, nome: payload.nome, telefone: payload.telefone,
-            mesa: "", pix: payload.pix, pratos: [], owner_id: null,
-            dominio_customizado: payload.dominio || null,
+            mesa: "", pix: payload.pix, pratos: [], owner_id: payload.owner_id || null,
+            dominio_customizado: payload.dominio || null, tema: payload.tema || "escuro",
             status_assinatura: payload.status,
             data_vencimento: payload.dataVencimento,
             valor_mensalidade: payload.valor,
@@ -766,6 +812,26 @@
       renderListaSecao();
       if (fechar) fecharModalEditar();
       mostrarToast("Alterações salvas", "sucesso");
+    }
+
+    async function excluirRestaurante(id){
+      if (!id) return;
+      const r = restaurantes.find(x => x.id === id);
+      if (!r) return;
+      if (!confirm("Tem certeza que deseja excluir o restaurante \"" + escapeHtml(r.nome) + "\"? Essa ação apaga todos os seus dados (cardápio, pedidos, mesas e comandas).")) return;
+
+      const foiRemovido = supabaseClient.disponivel()
+        ? await supabaseClient.restaurante.remover(id)
+        : false;
+
+      restaurantes = restaurantes.filter(x => x.id !== id);
+      salvarListaLocal();
+      renderVisao();
+      renderListaSecao();
+
+      if (editandoId === id) fecharModalEditar();
+      if (foiRemovido) mostrarToast("Restaurante excluído: " + escapeHtml(r.nome), "sucesso");
+      else mostrarToast("Restaurante removido localmente (Supabase indisponível)", "info");
     }
 
     /* ---------- helpers ---------- */
