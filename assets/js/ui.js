@@ -509,6 +509,21 @@ const modaisParaFechar = [
 modaisParaFechar.forEach(el=>{ if(el){ el.classList.remove("shown","ativo"); el.style.display=""; } });
 document.body.style.overflow="";
 
+/* ============ BARRA RODAPÉ MOBILE ============ */
+function atualizarFooterBar(){
+  const cc=document.getElementById("carrinho-contador");
+  const fc=document.getElementById("footer-contador");
+  if(fc && cc){ fc.textContent = cc.textContent || "0"; }
+}
+function initFooterBar(){
+  const fc=document.getElementById("footer-item-carrinho");
+  if(fc){ fc.addEventListener("click",(e)=>{ e.preventDefault(); if(typeof abrirCarrinho==="function") abrirCarrinho(); }); }
+  const fcm=document.getElementById("footer-item-comanda");
+  if(fcm){ fcm.addEventListener("click",(e)=>{ e.preventDefault(); if(typeof abrirPainelComanda==="function") abrirPainelComanda(); }); }
+  atualizarFooterBar();
+}
+window.atualizarFooterBar=atualizarFooterBar;
+
 /* ============ SERVICE WORKER ============ */
 if("serviceWorker" in navigator){
   navigator.serviceWorker.register("./service-worker.js").then(()=>{
@@ -558,4 +573,5 @@ if("serviceWorker" in navigator){
   carregarCategoria();
   processarURLInicial();
   await initComanda();
+  initFooterBar();
 })();

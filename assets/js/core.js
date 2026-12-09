@@ -930,11 +930,15 @@ async function carregarDadosAdmin(slug){
 }
 function aplicarConfiguracao(){
   const nomeEl=document.getElementById("nome-restaurante"); const descEl=document.getElementById("desc-restaurante");
+  const nomeHeaderEl=document.getElementById("nome-restaurante-header");
+  const subtituloHeaderEl=document.getElementById("subtitulo-restaurante-header");
   const mesaEl=document.getElementById("mesa"); const enderecoEl=document.getElementById("info-endereco");
   const horarioEl=document.getElementById("info-horario"); const telefoneEl=document.getElementById("info-telefone");
   const contatoTopo=document.getElementById("contato-topo"); const linkEndereco=document.getElementById("link-endereco"); const linkLigar=document.getElementById("link-ligar");
   if(nomeEl) nomeEl.textContent=RESTAURANTE.nome;
   if(descEl) descEl.textContent=RESTAURANTE.descricao;
+  if(nomeHeaderEl) nomeHeaderEl.textContent=RESTAURANTE.nome;
+  if(subtituloHeaderEl) subtituloHeaderEl.textContent=RESTAURANTE.descricao;
   const entradaLogoEl=document.getElementById("entrada-logo");
   if(entradaLogoEl){
     // Atualiza apenas o nó de texto do nome, preservando a estrutura "NOME<span>3D</span>"

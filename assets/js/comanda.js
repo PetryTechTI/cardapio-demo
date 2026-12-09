@@ -580,10 +580,21 @@ function criarFAB(){
 function inicializarFab(){
   const b=document.getElementById("comanda-fab");
   if(!b) return;
-  if(modoMesa && comandaAtiva){
+  const ativo = modoMesa && comandaAtiva;
+  if(ativo){
     b.classList.add("show");
   } else {
     b.classList.remove("show");
+  }
+  // Botão de comanda no cabeçalho (mesma condição de visibilidade do FAB)
+  const btnCabecalho=document.getElementById("btn-comanda");
+  if(btnCabecalho){
+    btnCabecalho.style.display = ativo ? "inline-flex" : "none";
+  }
+  // Botão de comanda na barra rodapé mobile
+  const btnRodape=document.getElementById("footer-item-comanda");
+  if(btnRodape){
+    btnRodape.style.display = ativo ? "flex" : "none";
   }
 }
 

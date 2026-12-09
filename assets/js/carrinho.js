@@ -101,6 +101,8 @@ function atualizarCarrinho(){
   if(typeof window.atualizarConsumoComanda==="function") window.atualizarConsumoComanda();
   salvarCarrinho();
   aplicarIdioma(CONFIG.idioma);
+  // Espelha o contador do carrinho na barra rodapé mobile
+  if(typeof window.atualizarFooterBar==="function") window.atualizarFooterBar();
 }
 window.alterarQtd=function(idx,delta){ carrinho[idx].qtd+=delta; if(carrinho[idx].qtd<=0) carrinho.splice(idx,1); atualizarCarrinho(); mostrarToast((TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"])["toast-carrinho-atualizado"]); };
 window.removerItem=function(idx){ const r=carrinho.splice(idx,1)[0]; atualizarCarrinho(); mostrarToast(r.nome+" removido"); };

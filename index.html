@@ -44,17 +44,24 @@
   </div>
 
   <header>
-    <div class="header-bloco header-esquerda">
+    <div class="header-esquerda">
       <a href="#" class="logo" id="logo-header">PETRY<span>3D</span></a>
-      <div class="mesa-badge" id="mesa-badge" role="button" tabindex="0" aria-label="Mesa selecionada" style="display:none;">
-        <span class="mesa-icon">🍽️</span>
-        <span id="mesa-badge-texto">Mesa</span>
+      <div class="identidade">
+        <div id="nome-restaurante-header" class="nome-restaurante">Petry</div>
+        <div id="subtitulo-restaurante-header" class="subtitulo-restaurante">Experiência gastronômica premium</div>
       </div>
-      <!-- Mesa input inline (aparece ao clicar na badge) -->
-      <div class="mesa-input-inline" id="mesa-input-inline">
-        <input type="number" id="mesa-input-numero" min="1" placeholder="Ex: 4" data-i18n-placeholder="placeholder-mesa">
-        <button class="btn-confirmar-mesa" id="btn-confirmar-mesa">OK</button>
-        <span class="btn-cancelar-mesa" id="btn-cancelar-mesa">Cancelar</span>
+      <div class="status-pills" role="group" aria-label="Status do restaurante">
+        <span class="pill-status pill-aberto" id="pill-aberto">Aberto agora</span>
+        <div class="mesa-badge" id="mesa-badge" role="button" tabindex="0" aria-label="Mesa selecionada" style="display:none;">
+          <span class="mesa-icon">🍽️</span>
+          <span id="mesa-badge-texto">Mesa</span>
+        </div>
+        <!-- Mesa input inline (aparece ao clicar na badge) -->
+        <div class="mesa-input-inline" id="mesa-input-inline">
+          <input type="number" id="mesa-input-numero" min="1" placeholder="Ex: 4" data-i18n-placeholder="placeholder-mesa">
+          <button class="btn-confirmar-mesa" id="btn-confirmar-mesa">OK</button>
+          <span class="btn-cancelar-mesa" id="btn-cancelar-mesa">Cancelar</span>
+        </div>
       </div>
     </div>
     <div class="busca"><input type="text" id="busca" placeholder="Buscar prato…" data-i18n-placeholder="placeholder-busca"></div>
@@ -64,7 +71,14 @@
         <span class="carrinho-label" data-i18n="carrinho-label">Carrinho</span>
         <span class="carrinho-contador" id="carrinho-contador">0</span>
       </div>
-      <button class="btn-infos" id="btn-infos" title="Informações">Informações</button>
+      <button class="btn-comanda" id="btn-comanda" title="Comanda da Mesa" style="display:none;" aria-label="Comanda da Mesa" onclick="abrirPainelComanda()">
+        <span class="comanda-icone">🧾</span>
+        <span class="comanda-label">Ver Comanda</span>
+      </button>
+      <button class="btn-infos" id="btn-infos" title="Reserva / Histórico" aria-label="Reserva e Histórico" onclick="abrirInfos()">
+        <span class="infos-icone">📋</span>
+        <span class="infos-label">Reserva / Histórico</span>
+      </button>
     </div>
   </header>
 
@@ -72,13 +86,13 @@
     <div class="filtro-grupo">
       <span class="filtro-grupo-label" data-i18n="label-categorias">Categorias</span>
       <div class="pills" role="radiogroup" aria-label="Categorias">
-        <button class="pill active" data-cat="todos" aria-pressed="true">🍽️ Todos</button>
-        <button class="pill" data-cat="destaques" aria-pressed="false">⭐ Destaques</button>
-        <button class="pill" data-cat="pratos" aria-pressed="false">🍖 Pratos</button>
-        <button class="pill" data-cat="lanches" aria-pressed="false">🍔 Lanches</button>
-        <button class="pill" data-cat="pizzas" aria-pressed="false">🍕 Pizzas</button>
-        <button class="pill" data-cat="sobremesas" aria-pressed="false">🍮 Sobremesas</button>
-        <button class="pill" data-cat="bebidas" aria-pressed="false">🥤 Bebidas</button>
+        <button class="pill active" data-cat="todos" aria-pressed="true">Todos</button>
+        <button class="pill" data-cat="destaques" aria-pressed="false">Destaques</button>
+        <button class="pill" data-cat="pratos" aria-pressed="false">Pratos</button>
+        <button class="pill" data-cat="lanches" aria-pressed="false">Lanches</button>
+        <button class="pill" data-cat="pizzas" aria-pressed="false">Pizzas</button>
+        <button class="pill" data-cat="sobremesas" aria-pressed="false">Sobremesas</button>
+        <button class="pill" data-cat="bebidas" aria-pressed="false">Bebidas</button>
       </div>
     </div>
     <div class="filtro-sep"></div>
@@ -96,26 +110,28 @@
   </div>
 
   <section class="hero">
-    <div class="hero-bg"></div>
-    <div class="hero-content">
-      <span class="tag-premium" data-i18n="tag-premium">Cardápio Digital 3D</span>
-      <h1 id="nome-restaurante">Petry</h1>
-      <p id="desc-restaurante">Experiência gastronômica premium. Veja cada prato em três dimensões na sua mesa, com realidade aumentada — sem instalar nada.</p>
-      <span class="ar-badge" data-i18n="ar-hint">📱 Toque no prato e aponte o celular para a mesa</span>
-      <button class="btn-surpresa" id="btn-surpresa" type="button">🎲 Surpreenda-me</button>
+    <div class="hero-card">
+      <div class="hero-selo" data-i18n="tag-premium">Cardápio em 3D</div>
+      <div class="hero-info">
+        <h1 id="nome-restaurante">Petry</h1>
+        <p id="desc-restaurante">Experiência gastronômica premium. Veja cada prato em três dimensões na sua mesa, com realidade aumentada — sem instalar nada.</p>
+        <button class="btn-surpresa" id="btn-surpresa" type="button" data-i18n="btn-surpresa">🎲 Surpreenda-me</button>
+      </div>
+      <div class="hero-preview">
+        <img class="hero-imagem" src="https://images.unsplash.com/photo-1546069901-ba9599a7e62c?w=900&q=80&auto=format&fit=crop" alt="Prato em 3D" loading="lazy">
+        <span class="hero-badge-3d">3D</span>
+      </div>
     </div>
   </section>
 
-  <!-- Painel Informações (Reserva, Histórico, Ligar, Endereço) -->
+  <!-- Painel Informações (Reserva, Histórico) -->
   <div id="infos-overlay" class="infos-overlay" onclick="fecharInfos()"></div>
   <div id="infos-panel" class="infos-panel">
     <button class="btn-fechar-infos" id="btn-fechar-infos" onclick="fecharInfos()">✕</button>
-    <h2 data-i18n="infos-titulo">Informações</h2>
+    <h2 data-i18n="infos-titulo">Reserva / Histórico</h2>
     <div class="infos-lista">
       <a href="#" class="info-item" onclick="abrirReserva(); fecharInfos();" data-i18n="info-reserva">📅 Reservar mesa</a>
       <a href="#" class="info-item" onclick="abrirHistorico(); fecharInfos();" data-i18n="info-historico">🧾 Meus pedidos</a>
-      <a href="tel:5522999999999" class="info-item" data-i18n="info-ligar">📞 Ligar para o restaurante</a>
-      <a href="https://maps.google.com/?q=Cabo%20Frio%2C%20Rua%20da%20Abobrinha%2C%207%2C%20RJ" target="_blank" class="info-item" data-i18n="info-endereco">📍 Endereço</a>
     </div>
   </div>
 
@@ -169,6 +185,9 @@
   </main>
 
   <section class="contato-final">
+    <div class="sobre-casa">
+      <h2 data-i18n="sobre-casa">Sobre a casa</h2>
+    </div>
     <div class="contato-grid">
       <div class="contato-item">
         <div class="contato-label">Endereço</div>
@@ -570,6 +589,23 @@
     </div>
     <button class="btn btn-ok" id="btn-ok-pix" style="margin-top:14px;">Pagamento realizado</button>
   </div>
+
+  <!-- Barra flutuante mobile (rodapé) -->
+  <nav class="footer-bar" id="footer-bar">
+    <a href="#" class="footer-item footer-item-active" id="footer-item-cardapio" aria-label="Cardápio">
+      <span class="footer-label" data-i18n="footer-cardapio">Cardápio</span>
+    </a>
+    <a href="#" class="footer-item" id="footer-item-carrinho" aria-label="Carrinho">
+      <span class="footer-label" data-i18n="footer-carrinho">Carrinho</span>
+      <span class="footer-contador" id="footer-contador">0</span>
+    </a>
+    <a href="#" class="footer-item" id="footer-item-comanda" aria-label="Comanda" style="display:none;">
+      <span class="footer-label" data-i18n="footer-comanda">Comanda</span>
+    </a>
+    <a href="#" class="footer-item" id="footer-item-conta" aria-label="Conta">
+      <span class="footer-label" data-i18n="footer-conta">Conta</span>
+    </a>
+  </nav>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="assets/js/config.js"></script>
