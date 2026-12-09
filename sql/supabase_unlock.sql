@@ -1,25 +1,23 @@
--- ============================================================================
--- SUPABASE UNLOCK — Permissões (GRANT + RLS) e SuperAdmin (idempotente)
--- Cardápio Petry 3D
+-- SUPABASE UNLOCK - Permissoes (GRANT + RLS) e SuperAdmin (idempotente)
+-- Cardapio Petry 3D
 --
 -- Rode este script no SQL Editor do seu projeto Supabase.
 -- https://app.supabase.com/project/_/sql
 --
--- É SEGURO executar quantas vezes for necessário: usa IF NOT EXISTS,
+-- E SEGURO executar quantas vezes for necessario: usa IF NOT EXISTS,
 -- DROP POLICY IF EXISTS e CREATE OR REPLACE em tudo.
 --
--- O que este script garante em uma única execução:
---   1. GRANT SELECT/INSERT/UPDATE/DELETE para anon e authenticated em
---      restaurante, comandas, pedidos, mesas, cupons, configuracao,
---      favoritos e avaliacoes (acaba o "permission denied for table ...").
---   2. Políticas RLS em todas as tabelas acima (leitura pública do cardápio
---      e escrita pública de pedidos/comandas, conforme o contexto da app).
---   3. Tabela public.superadmins, função RPC is_superadmin() e semente ativa
---      para testpetrytech@gmail.com (dona da SaaS / super admin).
--- ============================================================================
+-- O que este script garante em uma unica execucao:
+--  1. GRANT SELECT/INSERT/UPDATE/DELETE para anon e authenticated em
+--     restaurante, comandas, pedidos, mesas, cupons, configuracao,
+--     favoritos e avaliacoes (acaba o "permission denied for table ...").
+--  2. Politicas RLS em todas as tabelas acima (leitura publica do cardapio
+--     e escrita publica de pedidos/comandas, conforme o contexto da app).
+--  3. Tabela public.superadmins, funcao RPC is_superadmin() e semente ativa
+--     para testpetrytech@gmail.com (dona da SaaS / super admin).
 
 -- ------------------------------------------------------------
--- 0. Contexto de sessão (RLS) — usado pelas políticas de comandas
+-- 0. Contexto de sessao (RLS) - usado pelas politicas de comandas
 -- ------------------------------------------------------------
 create or replace function public.set_config(setting_name text, setting_value text, is_local boolean default true)
 returns void
@@ -34,7 +32,7 @@ grant execute on function public.set_config(text, text, boolean) to anon;
 grant execute on function public.set_config(text, text, boolean) to authenticated;
 
 -- ------------------------------------------------------------
--- 1. Garantir que as tabelas-base existam (não recria colunas)
+-- 1. Garantir que as tabelas-base existam (nao recria colunas)
 -- ------------------------------------------------------------
 create table if not exists public.restaurante (
   id          integer primary key default 1,
@@ -135,7 +133,7 @@ create table if not exists public.avaliacoes (
 );
 
 -- ------------------------------------------------------------
--- 2. GRANT — anon e authenticated podem ler/gravar nas tabelas
+-- 2. GRANT - anon e authenticated podem ler/gravar nas tabelas
 -- ------------------------------------------------------------
 do $$
 declare tbl text;
@@ -149,7 +147,7 @@ begin
 end $$;
 
 -- ------------------------------------------------------------
--- 3. RLS — ativar em todas as tabelas (idempotente)
+-- 3. RLS - ativar em todas as tabelas (idempotente)
 -- ------------------------------------------------------------
 do $$
 declare tbl text;
@@ -163,14 +161,14 @@ begin
 end $$;
 
 -- ------------------------------------------------------------
--- 4. POLÍTICAS PÚBLICAS (cardápio e pedidos acessíveis sem login)
+-- 4. POLITICAS PUBLICAS (cardapio e pedidos acessiveis sem login)
 -- ------------------------------------------------------------
--- restaurante: leitura pública (cardápio)
+-- restaurante: leitura publica (cardapio)
 drop policy if exists restaurante_select_all on public.restaurante;
 create policy restaurante_select_all on public.restaurante
   for select using (true);
 
--- pedidos: leitura e inserção pública (cliente faz pedido; admin vê tudo via superadmin)
+-- pedidos: leitura e insercao publica (cliente faz pedido; admin ve tudo via superadmin)
 drop policy if exists pedidos_select_all on public.pedidos;
 create policy pedidos_select_all on public.pedidos
   for select using (true);
@@ -178,22 +176,22 @@ drop policy if exists pedidos_insert_all on public.pedidos;
 create policy pedidos_insert_all on public.pedidos
   for insert with check (true);
 
--- mesas: leitura pública (cliente vê mesas)
+-- mesas: leitura publica (cliente ve mesas)
 drop policy if exists mesas_select_all on public.mesas;
 create policy mesas_select_all on public.mesas
   for select using (true);
 
--- cupons: leitura pública
+-- cupons: leitura publica
 drop policy if exists cupons_select_all on public.cupons;
 create policy cupons_select_all on public.cupons
   for select using (true);
 
--- configuracao: leitura pública (identidade visual do cardápio)
+-- configuracao: leitura publica (identidade visual do cardapio)
 drop policy if exists configuracao_select_all on public.configuracao;
 create policy configuracao_select_all on public.configuracao
   for select using (true);
 
--- favoritos / avaliacoes: leitura pública
+-- favoritos / avaliacoes: leitura publica
 drop policy if exists favoritos_select_all on public.favoritos;
 create policy favoritos_select_all on public.favoritos
   for select using (true);
@@ -202,7 +200,7 @@ create policy avaliacoes_select_all on public.avaliacoes
   for select using (true);
 
 -- ------------------------------------------------------------
--- 5. POLÍTICAS — comandas (contexto de código de comanda / restaurante)
+-- 5. POLITICAS - comandas (contexto de codigo de comanda / restaurante)
 -- ------------------------------------------------------------
 drop policy if exists comandas_select_por_codigo on public.comandas;
 create policy comandas_select_por_codigo on public.comandas
@@ -228,7 +226,7 @@ create policy comandas_delete_por_restaurante on public.comandas
   );
 
 -- ------------------------------------------------------------
--- 6. Tabela public.superadmins — dona da SaaS (idempotente)
+-- 6. Tabela public.superadmins - dona da SaaS (idempotente)
 -- ------------------------------------------------------------
 create table if not exists public.superadmins (
   id uuid default gen_random_uuid() primary key,
@@ -257,7 +255,7 @@ values ('testpetrytech@gmail.com', true)
 on conflict (email) do update set ativo = excluded.ativo;
 
 -- ------------------------------------------------------------
--- 7. Função RPC is_superadmin() — validação central de acesso
+-- 7. Funcao RPC is_superadmin() - validacao central de acesso
 -- ------------------------------------------------------------
 create or replace function public.is_superadmin()
 returns boolean
@@ -279,7 +277,7 @@ grant execute on function public.is_superadmin() to authenticated;
 grant execute on function public.is_superadmin() to anon;
 
 -- ------------------------------------------------------------
--- 8. POLÍTICAS DE SUPERADMIN — acesso total em todas as tabelas
+-- 8. POLITICAS DE SUPERADMIN - acesso total em todas as tabelas
 -- ------------------------------------------------------------
 do $$
 declare tbl text;
@@ -299,6 +297,6 @@ begin
 end $$;
 
 -- ------------------------------------------------------------
--- 9. Confirmação
+-- 9. Confirmacao
 -- ------------------------------------------------------------
 select 'Supabase UNLOCK aplicado: GRANT + RLS em restaurante/pedidos/comandas/etc., tabela superadmins, RPC is_superadmin() e semente testpetrytech@gmail.com (ativo).' as status;
