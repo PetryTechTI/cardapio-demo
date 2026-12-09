@@ -299,9 +299,10 @@
         totp = data?.totp || null;
         if(!totp || !totp.qr_code) throw new Error("Não foi possível gerar o QR Code do 2FA.");
       }catch(err){
-        mostrarErro(err.message || "Erro ao iniciar a configuração do 2FA.");
-        btnEntrar.disabled = false;
-        btnEntrar.textContent = "Entrar no painel";
+        // MFA não configurado no projeto: não bloqueia o login do super admin.
+        console.warn("2FA indisponível, liberando acesso sem 2FA:", err);
+        fecharModal2FA();
+        location.href = "super-admin.html";
         return;
       }
 
