@@ -1,4 +1,4 @@
-const CACHE_NAME = "cardapio-petry-v7";
+const CACHE_NAME = "cardapio-petry-v8";
 const ASSETS = [
   "./manifest.json",
   "./assets/models/prato.glb"

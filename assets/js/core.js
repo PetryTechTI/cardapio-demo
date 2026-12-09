@@ -794,10 +794,12 @@ function salvarConfig(){
 }
 function aplicarIdioma(idioma){
   const t=TRADUCOES[idioma]||TRADUCOES["pt-BR"];
-  // Elementos com id
+  // Elementos com id — só aplica em elementos "folha" (sem filhos elementos)
+  // para não apagar a estrutura de containers como as secoes (secao-destaques, etc.),
+  // cujos titulos ja sao traduzidos pelo loop data-i18n nos h2 filhos.
   Object.keys(t).forEach(key=>{
     const el=document.getElementById(key);
-    if(el) el.textContent=t[key];
+    if(el && el.children.length===0) el.textContent=t[key];
   });
   // Filtros/ordenação — traduz opções dos selects (list box)
   document.querySelectorAll(".filtro-select option[data-cat]").forEach(o=>{

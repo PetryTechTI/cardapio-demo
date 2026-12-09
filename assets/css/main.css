@@ -218,7 +218,8 @@ header.header-oculto { transform: translateY(-100%); }
 
 /* Bloco esquerdo: logo + identidade + pills de status */
 .header-esquerda {
-  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  display: flex; align-items: center; gap: 14px; flex-wrap: nowrap;
+  min-width: 0;
 }
 .logo {
   font-family: var(--font-family-display);
