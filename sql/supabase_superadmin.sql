@@ -33,7 +33,7 @@ create policy superadmins_self_manage on public.superadmins
 
 -- Semente idempotente do e-mail do dono da SaaS.
 insert into public.superadmins (email, ativo)
-values ('testpetrytech@gmail.com', true)
+values ('kauanpetrypay@gmail.com', true)
 on conflict (email) do update set ativo = excluded.ativo;
 
 -- ------------------------------------------------------------
