@@ -915,7 +915,7 @@
   </div>
 
   <footer>
-    PETRY 3D Admin © 2026 · Centro de controle do cardápio digital (localStorage)
+    PETRY 3D Admin © 2026 · Centro de controle do cardápio digital
   </footer>
 
   <script>
@@ -975,10 +975,9 @@
     let secaoAtual = "visao";
 
     function carregarDados(){
-      // Tenta Supabase primeiro
-      if(supabaseClient.disponivel()){
-        return null; // será carregado assíncronamente via carregarPratos()
-      }
+      // Lê do cache local (preenchido por carregarDadosAdmin em inicializarAdmin)
+      // ou cai no PADRAO. Não retorna null mesmo com Supabase disponível, para
+      // não quebrar preencherFormulario/renderVisao/salvarPratos.
       const salvo = localStorage.getItem(CHAVE);
       if(salvo){
         try{
@@ -1174,14 +1173,16 @@
 
     /* ============ VISÃO GERAL ============ */
     function renderVisao(){
-      const d = carregarDados();
       carregarPedidos();
       carregarMesas();
 
       const totalVendas = pedidos.reduce((s,p)=>s+(p.total||0),0);
       const totalPedidos = pedidos.length;
       const mesasAtivas = mesas.filter(m=>m.ativa).length;
-      const totalPratos = (d.pratos||[]).length;
+      // pratosAdmin é preenchido por carregarPratos() (Supabase ou fallback localStorage/PADRAO)
+      // antes de renderVisao ser chamado em inicializarAdmin. Não usa carregarDados(), que
+      // retorna null quando o Supabase está disponível (quebraria todos os KPIs).
+      const totalPratos = pratosAdmin.length;
 
       document.getElementById("card-total-vendas").textContent = formatarPreco(totalVendas);
       document.getElementById("card-total-pedidos").textContent = totalPedidos;
