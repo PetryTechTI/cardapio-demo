@@ -452,11 +452,15 @@
       }
       window.SA_USUARIO = { id: session.user.id, email: session.user.email };
       let ehSuper = false;
+      let rpcErro = null;
       try {
         const { data: eh, error: rpcErr } = await sb.rpc("is_superadmin");
         ehSuper = !rpcErr && eh === true;
+        rpcErro = rpcErr;
       } catch (e) {
+        rpcErro = e;
         console.warn("[SuperAdmin] RPC is_superadmin indisponível:", e.message);
+        console.info("[SuperAdmin] Dica: rode o script sql/supabase_superadmin.sql no SQL Editor do Supabase para criar a tabela public.superadmins e a função is_superadmin().");
       }
       window.EH_SUPER_ADMIN = ehSuper;
 

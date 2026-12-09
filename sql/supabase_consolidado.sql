@@ -456,52 +456,99 @@ alter table public.configuracao
 create index if not exists idx_configuracao_restaurante_id on public.configuracao(restaurante_id);
 
 -- ============================================================================
--- PASSO 5 — Super admin (dono da SaaS) — substitua o e-mail abaixo
+-- PASSO 5 — Super admin (dono da SaaS)
 -- ============================================================================
 -- ATENÇÃO: substitua 'SEU_EMAIL@dominio.com' pelo e-mail real cadastrado no
 -- Supabase Auth (auth.jwt() ->> 'email' deve retornar esse valor após login).
+-- Esse passo cria a tabela public.superadmins, a função RPC is_superadmin()
+-- e as policies de acesso total protegidas por essa função. É o mesmo script
+-- de sql/supabase_superadmin.sql, aplicado aqui na ordem consolidada.
 -- ============================================================================
 
+-- 5a. Tabela superadmins — dona da SaaS (idempotente)
+create table if not exists public.superadmins (
+  id uuid default gen_random_uuid() primary key,
+  email text unique not null,
+  ativo boolean default true,
+  created_at timestamptz default now()
+);
+
+alter table public.superadmins enable row level security;
+
+drop policy if exists superadmins_self_manage on public.superadmins;
+create policy superadmins_self_manage on public.superadmins
+  for all
+  using (auth.jwt() ->> 'email' = (select email from public.superadmins where email = auth.jwt() ->> 'email' and ativo = true limit 1))
+  with check (auth.jwt() ->> 'email' = (select email from public.superadmins where email = auth.jwt() ->> 'email' and ativo = true limit 1));
+
+-- Semente idempotente do e-mail do dono da SaaS.
+-- >>> SUBSTITUA 'SEU_EMAIL@dominio.com' pelo e-mail real <<<
+insert into public.superadmins (email, ativo)
+values ('SEU_EMAIL@dominio.com', true)
+on conflict (email) do update set ativo = excluded.ativo;
+
+-- 5b. Função RPC is_superadmin() — validação central de acesso
+create or replace function public.is_superadmin()
+returns boolean
+language plpgsql
+stable
+security definer
+set search_path = public
+as $$
+begin
+  return exists (
+    select 1 from public.superadmins
+    where email = auth.jwt() ->> 'email'
+      and ativo = true
+  );
+end;
+$$;
+
+grant execute on function public.is_superadmin() to authenticated;
+grant execute on function public.is_superadmin() to anon;
+
+-- 5c. Policies de SuperAdmin — leitura/escrita total em todas as tabelas
+--     Protegidas pela função is_superadmin().
 drop policy if exists restaurante_superadmin_all on public.restaurante;
 create policy restaurante_superadmin_all on public.restaurante
   for all
-  using (auth.jwt() ->> 'email' = 'SEU_EMAIL@dominio.com')
-  with check (auth.jwt() ->> 'email' = 'SEU_EMAIL@dominio.com');
+  using (public.is_superadmin())
+  with check (public.is_superadmin());
 
 drop policy if exists pedidos_superadmin_all on public.pedidos;
 create policy pedidos_superadmin_all on public.pedidos
   for all
-  using (auth.jwt() ->> 'email' = 'SEU_EMAIL@dominio.com')
-  with check (auth.jwt() ->> 'email' = 'SEU_EMAIL@dominio.com');
+  using (public.is_superadmin())
+  with check (public.is_superadmin());
 
 drop policy if exists mesas_superadmin_all on public.mesas;
 create policy mesas_superadmin_all on public.mesas
   for all
-  using (auth.jwt() ->> 'email' = 'SEU_EMAIL@dominio.com')
-  with check (auth.jwt() ->> 'email' = 'SEU_EMAIL@dominio.com');
+  using (public.is_superadmin())
+  with check (public.is_superadmin());
 
 drop policy if exists cupons_superadmin_all on public.cupons;
 create policy cupons_superadmin_all on public.cupons
   for all
-  using (auth.jwt() ->> 'email' = 'SEU_EMAIL@dominio.com')
-  with check (auth.jwt() ->> 'email' = 'SEU_EMAIL@dominio.com');
+  using (public.is_superadmin())
+  with check (public.is_superadmin());
 
 drop policy if exists favoritos_superadmin_all on public.favoritos;
 create policy favoritos_superadmin_all on public.favoritos
   for all
-  using (auth.jwt() ->> 'email' = 'SEU_EMAIL@dominio.com')
-  with check (auth.jwt() ->> 'email' = 'SEU_EMAIL@dominio.com');
+  using (public.is_superadmin())
+  with check (public.is_superadmin());
 
 drop policy if exists avaliacoes_superadmin_all on public.avaliacoes;
 create policy avaliacoes_superadmin_all on public.avaliacoes
   for all
-  using (auth.jwt() ->> 'email' = 'SEU_EMAIL@dominio.com')
-  with check (auth.jwt() ->> 'email' = 'SEU_EMAIL@dominio.com');
+  using (public.is_superadmin())
+  with check (public.is_superadmin());
 
 drop policy if exists configuracao_superadmin_all on public.configuracao;
 create policy configuracao_superadmin_all on public.configuracao
   for all
-  using (auth.jwt() ->> 'email' = 'SEU_EMAIL@dominio.com')
-  with check (auth.jwt() ->> 'email' = 'SEU_EMAIL@dominio.com');
+  using (public.is_superadmin())
+  with check (public.is_superadmin());
 
-select 'Migração consolidada aplicada: schema, multi-tenência, storage e RLS prontos!' as status;
+select 'Migração consolidada aplicada: schema, multi-tenência, storage, superadmin e RLS prontos!' as status;
