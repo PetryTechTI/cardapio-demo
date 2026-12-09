@@ -84,6 +84,11 @@
   from { opacity: 0; transform: translateY(20px); }
   to { opacity: 1; transform: translateY(0); }
 }
+/* Entrada dos textos do hero (fade + slide para cima) */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 @keyframes premium-shimmer {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
@@ -578,6 +583,19 @@ header.header-oculto { transform: translateY(-100%); }
 .hero-imagem {
   width: 100%; height: 100%; object-fit: cover; display: block;
 }
+#hero-model {
+  width: 100%; height: 100%; display: block; position: relative; z-index: 1;
+  border-radius: 18px; overflow: hidden;
+}
+.hero-halo {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none; border-radius: 18px;
+  background: radial-gradient(600px 350px at 50% 0%, rgba(212,175,55,0.20), transparent 55%);
+  animation: haloPulse 4s ease-in-out infinite;
+}
+@keyframes haloPulse {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 0.9; transform: scale(1.06); }
+}
 .hero-badge-3d {
   position: absolute; bottom: 11px; left: 11px;
   background: rgba(0,0,0,0.55); border: 1px solid rgba(212,175,55,0.35);
@@ -706,10 +724,14 @@ main { max-width: 1150px; margin: 0 auto; padding: 0 6% 90px; }
 }
 .prato-imagem-real {
   width: 100%; height: 100%; object-fit: cover; display: block;
-  opacity: 0; transition: opacity 0.5s ease;
+  opacity: 0; transform-origin: center;
+  transition: opacity 0.5s ease, transform 0.35s ease;
 }
 .prato-imagem-real.loaded { opacity: 1; }
 .prato-img .prato-imagem-real { animation: none; }
+.prato-img:hover .prato-imagem-real {
+  transform: translateY(-2px) scale(1.03);
+}
 .modal-imagem-real {
   width: 100%; height: 200px; object-fit: cover; display: block;
   border-radius: 16px 16px 0 0; opacity: 0; transition: opacity 0.5s ease;
