@@ -13,7 +13,8 @@
   <meta property="og:description" content="Cardápio digital 3D com Realidade Aumentada — Petry, Cabo Frio RJ">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://petrytechti.github.io/cardapio-demo/">
-  <meta property="og:image" content="https://petrytechti.github.io/cardapio-demo/og-image.png">
+  <meta property="og:image" content="assets/img/pratos/moqueca-de-peixe.jpg">
+<meta property="og:image:type" content="image/jpeg">
   <meta name="twitter:card" content="summary_large_image">
   <script src="assets/js/vendor/qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -280,6 +281,7 @@
         <div class="modal-acoes">
           <button class="btn btn-fechar-modal" id="btn-fechar-modal-texto">Não, obrigado</button>
           <button class="btn btn-add" id="btn-add-carrinho">Adicionar ao carrinho</button>
+          <button class="btn btn-outline" id="btn-share-modal" type="button" onclick="compartilharPrato(pratoSelecionado && pratoSelecionado.id)" title="Compartilhar prato em 3D"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><polyline points="8 18 12 22 16 18"/></svg> Compartilhar em 3D</button>
         </div>
       </div>
     </div>
@@ -304,6 +306,7 @@
         <p class="bottom-sheet-desc" id="bottom-sheet-desc">Descrição do prato.</p>
         <div class="bottom-sheet-acoes">
           <button class="btn btn-add" id="bottom-sheet-add-carrinho">Adicionar ao carrinho</button>
+          <button class="btn btn-outline" id="bottom-sheet-share" type="button" onclick="compartilharPrato(pratoSelecionado && pratoSelecionado.id)" title="Compartilhar prato em 3D"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><polyline points="8 18 12 22 16 18"/></svg> Compartilhar 3D</button>
         </div>
       </div>
     </div>

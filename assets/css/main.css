@@ -1185,6 +1185,12 @@ footer a:hover { color: var(--gold-light); transform: translateY(-1px); text-dec
 .estado-vazio::before { content: "📭"; display: block; font-size: 44px; margin-bottom: 16px; opacity: 0.5; }
 .estado-vazio p:first-child { color: var(--text); font-weight: 800; font-size: 16px; letter-spacing: 0.3px; }
 .estado-vazio p:last-child { font-size: 12px; opacity: 0.7; }
+.estado-vazio-limpar {
+  margin-top: 16px; padding: 8px 16px; background: var(--gold); color: #000;
+  border: none; border-radius: 8px; font-weight: 800; font-size: 13px; cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+.estado-vazio-limpar:hover { opacity: 0.9; }
 
 .item-carrinho {
   display: flex; gap: 14px; background: linear-gradient(180deg, var(--surface-2), var(--surface));

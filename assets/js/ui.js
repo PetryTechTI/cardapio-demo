@@ -166,7 +166,8 @@ function renderizarExec(categoria="todos",busca=""){
   });
   if(!algo){
     const g=document.getElementById("grid-destaques"); if(g){
-      g.innerHTML="<div class='estado-vazio' style='grid-column:1/-1;'><p data-i18n='sem-pratos'>Nenhum prato encontrado.</p><p style='font-size:12px;' data-i18n='sem-pratos-sub'>Ajuste os filtros ou volte mais tarde.</p></div>";
+      const termoBusca = busca ? escapeHtml(busca) : "";
+      g.innerHTML="<div class='estado-vazio' style='grid-column:1/-1;'><p class='estado-vazio-titulo'>Nenhum prato encontrado"+(termoBusca?" para \""+termoBusca+"\"":".")+"</p><p style='font-size:12px;' data-i18n='sem-pratos-sub'>Ajuste os filtros ou volte mais tarde.</p><button class='btn btn-outline estado-vazio-limpar' type='button' onclick='limparFiltrosBusca()'>Limpar filtros</button></div>";
       document.getElementById("secao-destaques").style.display=""; document.getElementById("secao-destaques").classList.add("visible");
     }
   }
@@ -272,14 +273,25 @@ window.compartilharPrato = function(id){
   const ct=TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"];
   const p = PRATOS.find(x=>x.id==id);
   if(!p){ mostrarToast(ct["toast-prato-nao-encontrado"]); return; }
-  const texto = `${p.nome} — ${p.preco}\n${p.descricao}\n\n${RESTAURANTE.nome}\n${window.location.origin}${window.location.pathname}?prato=${p.id}`;
+  const params = new URLSearchParams(window.location.search);
+  const slug = params.get("r") || "demo";
+  const mesa = params.get("mesa") || "";
+  const shareParams = new URLSearchParams();
+  shareParams.set("r", slug);
+  shareParams.set("prato", p.id);
+  if(mesa) shareParams.set("mesa", mesa);
+  const shareUrl = window.location.origin + window.location.pathname + "?" + shareParams.toString();
+  const texto = `${p.nome} — ${p.preco}\n${p.descricao}\n\n${RESTAURANTE.nome}\n${shareUrl}`;
   if(navigator.share){
-    navigator.share({ title:p.nome, text:texto, url:window.location.origin+window.location.pathname+"?prato="+p.id })
+    navigator.share({ title:p.nome, text:texto, url:shareUrl })
       .catch(()=>{});
     return;
   }
-  navigator.clipboard.writeText(texto).then(()=>{
+  // Fallback (desktop): copia link com toast e oferece ação direta no WhatsApp
+  navigator.clipboard.writeText(shareUrl).then(()=>{
     mostrarToast(ct["toast-link-copiado"]);
+    const msg = `Olha esse prato em 3D: ${p.nome} — ${shareUrl}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
   }).catch(()=>{
     mostrarToast(ct["toast-erro-compartilhar"]);
   });
@@ -363,8 +375,12 @@ function aplicarPillAtiva(cat){
 function salvarCategoria(cat){
   try{ localStorage.setItem(CHAVE_CATEGORIA,cat); }catch(e){}
 }
-function salvarCategoria(cat){
-  try{ localStorage.setItem(CHAVE_CATEGORIA,cat); }catch(e){}
+// Limpa busca, volta para a categoria "Todos" e re-renderiza todos os pratos
+function limparFiltrosBusca(){
+  if(buscaEl){ buscaEl.value=""; buscaAtual=""; }
+  aplicarPillAtiva("todos");
+  renderizar("todos","");
+  window.scrollTo({top:0,behavior:"smooth"});
 }
 
 /* ============ EVENTOS UI ============ */
@@ -630,6 +646,7 @@ function initScrollReveal(){
     try{ localStorage.setItem("petry3d_mesa", mesa); }catch(e){}
   }
   await carregarDadosAdmin(slug);
+  definirChaveCarrinho(slug); // isola o carrinho por restaurante (slug): petry3d_carrinho_<slug>
   carregarCarrinho();
   carregarFavoritos();
   carregarAvaliacoes();

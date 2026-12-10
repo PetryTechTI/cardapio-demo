@@ -83,7 +83,11 @@ let mesaSelecionada = "";
 let cupomAplicado = null; // { codigo, tipo, valor } tipo: "percentual" | "fixo"
 
 const CHAVE_ADMIN = "petry3d_admin";
-const CHAVE_CARRINHO = "petry3d_carrinho";
+let CHAVE_CARRINHO_ATUAL = "petry3d_carrinho_demo";
+function definirChaveCarrinho(slug){
+  CHAVE_CARRINHO_ATUAL = "petry3d_carrinho_"+(slug||"demo");
+}
+function chaveCarrinho(){ return CHAVE_CARRINHO_ATUAL; }
 const CHAVE_PEDIDOS = "petry3d_pedidos";
 const CHAVE_FAVORITOS = "petry3d_favoritos";
 const CHAVE_AVALIACOES = "petry3d_avaliacoes";
@@ -928,7 +932,7 @@ function normalizarTexto(texto){
 function distanciaLevenshtein(a,b){
   const m=a.length, n=b.length;
   if(m===0) return n; if(n===0) return m;
-  const prev=[], curr=[];
+  let prev=[], curr=[];
   for(let j=0;j<=n;j++) prev[j]=j;
   for(let i=1;i<=m;i++){
     curr[0]=i;
@@ -1065,6 +1069,18 @@ async function carregarDadosAdmin(slug){
 }
 function aplicarConfiguracao(){
   const nomeEl=document.getElementById("nome-restaurante"); const descEl=document.getElementById("desc-restaurante");
+  // Atualiza título da página e meta description para o tenant atual (WhatsApp/redes sociais)
+  const nome = RESTAURANTE.nome || "Cardápio 3D";
+  const desc = RESTAURANTE.descricao || "";
+  document.title = `${nome} — Cardápio Digital 3D`;
+  const metaDesc = document.querySelector('meta[name="description"]');
+  if(metaDesc) metaDesc.content = desc;
+  const ogTitulo = document.querySelector('meta[property="og:title"]');
+  if(ogTitulo) ogTitulo.content = nome;
+  const ogDesc = document.querySelector('meta[property="og:description"]');
+  if(ogDesc) ogDesc.content = desc;
+  const ogSite = document.querySelector('meta[property="og:site_name"]');
+  if(ogSite) ogSite.content = nome;
   const nomeHeaderEl=document.getElementById("nome-restaurante-header");
   // Na rota padrão (sem ?r=), o logo já exibe o nome; evita duplicação "Petry3D • Petry"
   const temParamR = new URLSearchParams(location.search).has("r");

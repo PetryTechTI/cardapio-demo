@@ -21,7 +21,7 @@ const btnFecharProposta=document.getElementById("btn-fechar-proposta");
 
 function carregarCarrinho(){
   try{
-    const salvo = localStorage.getItem(CHAVE_CARRINHO);
+    const salvo = localStorage.getItem(chaveCarrinho());
     if(salvo) carrinho = JSON.parse(salvo);
   }catch(e){ carrinho = []; }
   // também restaura mesa se houver
@@ -38,7 +38,7 @@ function carregarCarrinho(){
   atualizarCarrinho();
 }
 function salvarCarrinho(){
-  try{ localStorage.setItem(CHAVE_CARRINHO, JSON.stringify(carrinho)); }catch(e){}
+  try{ localStorage.setItem(chaveCarrinho(), JSON.stringify(carrinho)); }catch(e){}
   try{ localStorage.setItem("petry3d_cupom", JSON.stringify(cupomAplicado)); }catch(e){}
 }
 function atualizarCarrinho(){
@@ -84,6 +84,37 @@ function atualizarCarrinho(){
       </div>`;
     conteudoCarrinho.appendChild(el);
   });
+  // Upsell: sugere 1 bebida + 1 sobremesa quando não houver nenhuma no carrinho
+  const temBebidaSobremesa = carrinho.some(i => {
+    const pp = PRATOS.find(x => x.id === i.id);
+    return pp && (pp.cat === "bebidas" || pp.cat === "sobremesas");
+  });
+  if(carrinho.length > 0 && !temBebidaSobremesa){
+    const sugestoes = PRATOS.filter(p =>
+      (p.cat === "bebidas" || p.cat === "sobremesas") &&
+      !carrinho.some(i => i.id === p.id)
+    ).slice(0, 2);
+    if(sugestoes.length > 0){
+      const upsell = document.createElement("div");
+      upsell.className = "carrinho-upsell";
+      upsell.innerHTML = `
+        <div class="upsell-titulo">Complete seu pedido</div>
+        <div class="upsell-lista">
+          ${sugestoes.map(s => `
+            <div class="upsell-item">
+              ${s.imagem ? `<img src="${escapeHtml(s.imagem)}" alt="${escapeHtml(s.nome)}" class="upsell-img" onerror="this.style.display='none'">` : `<div class="upsell-img-placeholder">${s.nome[0]||"?"}</div>`}
+              <div class="upsell-info">
+                <div class="upsell-nome">${escapeHtml(s.nome)}</div>
+                <div class="upsell-preco">${s.preco}</div>
+              </div>
+              <button class="btn-upsell-add" type="button" onclick="adicionarRapido(${s.id})" title="Adicionar ${escapeHtml(s.nome)}">+</button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      conteudoCarrinho.appendChild(upsell);
+    }
+  }
   let desconto=0;
   if(cupomAplicado){
     if(cupomAplicado.tipo==="percentual") desconto=subtotal*(cupomAplicado.valor/100);
