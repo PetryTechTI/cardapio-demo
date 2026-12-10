@@ -58,7 +58,7 @@ function criarCard(p){
   if(indisponivel) badgeTopRight = "<div class='badge-indisponivel'>"+tr("indisponivel")+"</div>";
   else if(p.has3d && !modo2d) badgeTopRight = "<div class='badge-3d'>3D</div>";
   else if(!p.imagem) badgeTopRight = "<div class='badge-sem3d'>"+tr("sem-3d")+"</div>";
-  const badgeDestaque = (p.tag==="mais-pedido" || p.tag==="novo") ? "<div class='badge-destaque'>"+tr(p.tag==="mais-pedido"?"tag-mais-pedido":"tag-novo")+"</div>" : "";
+  const badgeDestaque = (p.tag==="mais-pedido" || p.tag==="novo") ? "<span class='tag-destaque'>"+tr(p.tag==="mais-pedido"?"tag-mais-pedido":"tag-novo")+"</span>" : "";
   const badgeDieta = p.dieta ? "<div class='badge-dieta'>"+escapeHtml(dietaLabel(p.dieta))+"</div>" : "";
   const tagSeguro = String(p.tag||"").replace(/[^a-z0-9-]/gi,"-");
   const tagHtml=p.tag && p.tag!=="mais-pedido" && p.tag!=="novo" ? `<span class="tag ${tagSeguro}">${escapeHtml(tagLabel(p.tag))}</span>`:"";
@@ -75,20 +75,20 @@ function criarCard(p){
   const nomeDestacado = nomeDisplay;
   const imgStr = String(p.imagem || "");
   const imagemSegura = p.imagem && (imgStr.startsWith("http") || imgStr.startsWith("/") || imgStr.startsWith(".")) ? imgStr : "";
+  const svgPlaceholder = `<svg width="100%" height="100%" viewBox="0 0 170 170" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="170" height="170" fill="#0a0a08"/><path d="M85 50c-19 0-35 14.5-35 33s16 33 35 33 35-14.5 35-33-16-33-35-33ZM85 92c-11 0-20-7-20-16s9-16 20-16 20 7 20 16-9 16-20 16Z" fill="#2a2a22"/><circle cx="85" cy="115" r="14" fill="#1a1a16"/><circle cx="60" cy="115" r="8" fill="#1a1a16"/><circle cx="110" cy="115" r="8" fill="#1a1a16"/></svg>`;
   const imgHtml = p.imagem && imagemSegura
-    ? `<img class="prato-imagem-real" src="${escapeHtml(imagemSegura)}" alt="${escapeHtml(p.nome)}" loading="lazy" decoding="async" onload="this.classList.add('loaded')">`
-    : `<div class="placeholder-2d" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/></svg></div>`;
+    ? `<img class="prato-imagem-real" src="${escapeHtml(imagemSegura)}" alt="${escapeHtml(p.nome)}" loading="lazy" decoding="async" onload="this.classList.add('loaded')" onerror="this.style.display='none';this.parentElement.querySelector('.placeholder-2d').style.display='grid';"><div class="placeholder-2d" aria-hidden="true" style="display:none;position:absolute;inset:0;">${svgPlaceholder}</div>`
+    : `<div class="placeholder-2d" aria-hidden="true">${svgPlaceholder}</div>`;
   const dietaLin = p.dieta ? `<div class="prato-dieta-small">${escapeHtml(dietaLabel(p.dieta))}</div>` : "";
   card.innerHTML=`
     <div class="prato-info">
-      <div class="prato-meta">${tagHtml}</div>
+      <div class="prato-meta">${tagHtml}${badgeDestaque}</div>
       <div class="prato-nome">${nomeDestacado}</div>
       <div class="prato-preco">${p.preco}</div>
       ${estrelasHtml(p.id,"estrelas-pequena")}
       ${p.dimensao?`<div class="prato-dimensao">${p.dimensao}</div>`:""}
-      ${dietaLin}
     </div>
-    <div class="prato-img">${badgeTopRight}${badgeDestaque}${badgeDieta}${imgHtml}</div>`;
+    <div class="prato-img">${badgeTopRight}${badgeDieta}${imgHtml}</div>`;
   // Card inteiro clicável: abre o modal completo (bottom sheet no mobile, modal no desktop).
   card.addEventListener("click",()=>{
     if(window.innerWidth<=768){ abrirBottomSheet(p); }

@@ -82,6 +82,8 @@ function mediaEstrelas(pratoId){
 }
 function estrelasHtml(pratoId, classe="estrelas"){
   const media = mediaEstrelas(pratoId);
+  // Esconde estrelas quando não há avaliações (media null) ou nota zero
+  if(media === null || media === 0) return "";
   let html = `<div class="${classe}" data-prato="${pratoId}" title="Avaliação média">`;
   for(let i=1;i<=5;i++){
     const ativo = media !== null && i <= Math.round(media);

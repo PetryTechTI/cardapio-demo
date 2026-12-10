@@ -716,13 +716,13 @@ main { max-width: 1150px; margin: 0 auto; padding: 0 6% 90px; }
 .prato-card {
   background: linear-gradient(180deg, var(--surface), var(--surface-2));
   border: 1px solid var(--border); border-radius: var(--card-radius);
-  overflow: hidden; display: flex; flex-direction: row;
+  overflow: visible; display: flex; flex-direction: row;
   align-items: center; gap: 20px;
   transition: var(--transition);
   opacity: 0; transform: translateY(26px);
   animation: cardIn 0.7s ease forwards;
   position: relative; z-index: 1;
-  height: 170px;
+  height: auto; min-height: 170px;
 }
 .prato-card::before {
   content: ''; position: absolute; inset: 0; border-radius: var(--card-radius);
@@ -914,6 +914,13 @@ main { max-width: 1150px; margin: 0 auto; padding: 0 6% 90px; }
 .tag.exclusivo { background: rgba(197, 160, 89, 0.1); color: var(--gold); border: 1px solid rgba(197, 160, 89, 0.3); }
 .tag.novo { background: rgba(74, 222, 128, 0.1); color: #6ee7b7; border: 1px solid rgba(110, 231, 183, 0.3); }
 .tag.mais-pedido { background: rgba(244, 162, 97, 0.1); color: #f4a261; border: 1px solid rgba(244, 162, 97, 0.3); }
+.tag-destaque {
+  font-size: 9.5px; padding: 3px 10px; border-radius: 10px;
+  font-weight: 800; letter-spacing: 1px; text-transform: uppercase;
+  background: rgba(244, 162, 97, 0.1); color: #f4a261; border: 1px solid rgba(244, 162, 97, 0.3);
+  margin-left: 6px;
+}
+.tag-destaque.novo { background: rgba(74, 222, 128, 0.1); color: #6ee7b7; border-color: rgba(110, 231, 183, 0.3); }
 .prato-nome {
   font-family: var(--font-family-display); font-size: 18px; font-weight: 700;
   color: var(--text); letter-spacing: 0.2px;
