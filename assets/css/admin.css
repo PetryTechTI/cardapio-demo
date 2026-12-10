@@ -417,6 +417,16 @@ main { flex: 1 1 auto; max-width: none; margin: 0; padding: 32px; overflow-y: au
   padding: 9px 18px; border-radius: 12px; font-weight: 800; font-size: 12px;
   cursor: pointer; transition: var(--transition-fast-admin); flex-shrink: 0;
 }
+
+/* ── Toggle master loja (aberto/fechado) ───────────────────────────────────── */
+.toggle-loja-wrap label { align-items:center; justify-content:center; gap:10px; font-size:13px; font-weight:800; color:var(--text-admin); cursor:pointer; width:100%; }
+.toggle-loja { display:inline-block; width:48px; height:26px; border-radius:13px; position:relative; transition:background 0.3s; }
+.toggle-loja.ativo { background:var(--gold-admin); }
+.toggle-loja-botao { position:absolute; top:2px; left:2px; width:22px; height:22px; background:#fff; border-radius:50%; transition:transform 0.3s; }
+
+/* ── Horário por dia da semana ─────────────────────────────────────────────── */
+.horario-semana > div > input { width:100%; padding:8px; border-radius:8px; border:1px solid var(--border-admin); background:var(--surface-2-admin); color:var(--text-admin); font-size:12px; box-sizing:border-box; }
+.horario-semana > div > label { font-size:11px; color:var(--muted-admin); font-weight:700; text-transform:uppercase; letter-spacing:0.3px; }
 .sw-aviso-btn:hover { background: var(--gold-light-admin); transform: translateY(-1px); }
 @keyframes slideDownAdmin {
   from { opacity: 0; transform: translateX(-50%) translateY(-10px); }

@@ -97,6 +97,8 @@ function atualizarCarrinho(){
   totalEl.textContent=t["resumo-total-label"]+" "+formatarPreco(total);
   mesaCarrinhoEl.textContent=mesaSelecionada||"Não informada";
   btnFinalizar.disabled=!mesaSelecionada||mesaSelecionada.trim()==="";
+  // Loja fechada (painel admin): bloqueia finalização do pedido
+  if(typeof window.lojaAberta !== "undefined" && !window.lojaAberta) btnFinalizar.disabled = true;
   // Mantém o consumo da comanda sincronizado com o carrinho (modo mesa)
   if(typeof window.atualizarConsumoComanda==="function") window.atualizarConsumoComanda();
   salvarCarrinho();

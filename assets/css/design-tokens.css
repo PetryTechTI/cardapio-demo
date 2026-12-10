@@ -56,7 +56,7 @@ img, picture, video, model-viewer { display: block; max-width: 100%; height: aut
   /* Sombras refinadas */
   --shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
   --shadow-card: 0 12px 30px rgba(0, 0, 0, 0.55);
-  --shadow-hover: 0 24px 56px rgba(0, 0, 0, 0.65), var(--glow);
+  --shadow-hover: 0 20px 36px rgba(0, 0, 0, 0.45), var(--glow);
   --glow: 0 0 40px rgba(212, 175, 55, 0.35);
   --glow-weak: 0 0 24px rgba(212, 175, 55, 0.15);
   --gold-glow: 0 0 30px rgba(212, 175, 55, 0.5);
@@ -68,8 +68,19 @@ img, picture, video, model-viewer { display: block; max-width: 100%; height: aut
   --radius: 24px;
   --radius-sm: 12px;
   --radius-pill: 999px;
+  --radius-lg: 28px;
+  --radius-xl: 32px;
   --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   --transition-fast: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Elevação premium (sombras douradas, nunca pretas no hover) */
+  --elev-1: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --elev-2: 0 16px 40px rgba(0, 0, 0, 0.5);
+  --elev-3: 0 24px 60px rgba(212, 175, 55, 0.25);
+  --elev-glow: 0 0 40px rgba(212, 175, 55, 0.35);
+  --premium-transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  --premium-transition-fast: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  --glass-bg: rgba(10, 10, 8, 0.7);
 
   /* Identidade visual (white-label) — sobrescrita via JS */
   --brand-primary: var(--gold);

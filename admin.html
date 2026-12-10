@@ -37,6 +37,8 @@
   <!-- Gráficos do painel de estatísticas (Chart.js leve via CDN) -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="assets/js/analytics.js"></script>
+  <!-- Model-viewer (3D/AR) para pré-visualização ao vivo de .glb -->
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
   <script>
     // Proteção de sessão via Supabase Auth: se não houver sessão, redireciona ao login.
     // Executado APÓS assets/js/supabase-client.js, para que supabaseClient esteja definido.
@@ -79,6 +81,16 @@
     <aside>
       <div class="aside-top">
         <div class="logo">PETRY<span>3D</span></div>
+        <div class="toggle-loja-wrap" style="margin-top:14px; padding:12px; background:var(--surface); border:1px solid var(--border); border-radius:14px; text-align:center;">
+          <label style="display:flex; align-items:center; justify-content:center; gap:10px; font-size:13px; font-weight:800; color:var(--text); cursor:pointer; width:100%;">
+            <span style="font-size:16px;">🏪</span>
+            <span>Loja</span>
+            <span class="toggle-loja" id="toggle-loja" style="display:inline-block; width:48px; height:26px; background:var(--gold-dim); border-radius:13px; position:relative; transition:background 0.3s;">
+              <span class="toggle-loja-botao" id="toggle-loja-botao" style="position:absolute; top:2px; left:2px; width:22px; height:22px; background:#fff; border-radius:50%; transition:transform 0.3s;"></span>
+            </span>
+            <span id="texto-loja">FECHADO</span>
+          </label>
+        </div>
       </div>
       <nav>
         <div class="grupo">Operação</div>
@@ -224,6 +236,18 @@
             <label>Upload modelo 3D (.glb, máximo 15 MB)</label>
             <input type="file" id="input-upload-glb" accept=".glb,model/gltf-binary">
             <div id="upload-status" style="font-size:11px; color:var(--muted); margin-top:4px;"></div>
+          </div>
+          <!-- Pré-visualização ao vivo do modelo 3D (arraste ou selecione um .glb) -->
+          <div class="drop-glb-card" id="drop-glb-card" style="margin-top:10px; border:1px solid var(--border); border-radius:12px; padding:12px; background:var(--surface-2);">
+            <div style="font-size:11px; color:var(--muted); margin-bottom:8px; display:flex; align-items:center; gap:6px;">
+              <span style="font-size:14px;">📦</span>
+              <span>Pré-visualização ao vivo (.glb)</span>
+            </div>
+            <model-viewer id="drop-glb-preview" src="" alt="Pré-visualização 3D" auto-rotate camera-controls shadow-intensity="1" exposure="1" style="width:100%; max-width:220px; height:140px; background:#000; border-radius:8px; display:block; margin:0 auto 8px auto;" reveal="auto"></model-viewer>
+            <div id="drop-glb-nome" style="font-size:11px; color:var(--muted); text-align:center;"></div>
+            <div class="kiri-hint" style="margin-top:8px; font-size:11px; color:var(--muted); text-align:center;">
+              Dica: crie modelos 3D com <a href="https://kiri.engine" target="_blank" rel="noopener" style="color:var(--gold-admin); text-decoration:underline;">Kiri Engine</a> ou <a href="https://polycam.com" target="_blank" rel="noopener" style="color:var(--gold-admin); text-decoration:underline;">Polycam</a> e exporte em .glb.
+            </div>
           </div>
           <button class="btn btn-outline" id="btn-salvar-pratos" onclick="salvarPratos()">Salvar pratos</button>
           <button class="btn btn-outline" onclick="adicionarPrato()" style="margin-left:8px;">+ Adicionar prato</button>
@@ -431,7 +455,41 @@
           </div>
           <div class="form-group">
             <label>Horário</label>
-            <input type="text" id="input-horario" value="24h / 7 dias">
+            <input type="text" id="input-horario" value="24h / 7 dias" style="display:none;">
+          </div>
+          <div class="form-group">
+            <label>Horário de abertura por dia da semana</label>
+            <div class="horario-semana" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap:8px; margin-top:6px;">
+              <div style="display:flex; flex-direction:column; gap:4px;">
+                <label style="font-size:11px; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:0.3px;">Segunda</label>
+                <input type="text" id="horario-segunda" value="24h" style="width:100%; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:12px;">
+              </div>
+              <div style="display:flex; flex-direction:column; gap:4px;">
+                <label style="font-size:11px; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:0.3px;">Terça</label>
+                <input type="text" id="horario-terca" value="24h" style="width:100%; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:12px;">
+              </div>
+              <div style="display:flex; flex-direction:column; gap:4px;">
+                <label style="font-size:11px; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:0.3px;">Quarta</label>
+                <input type="text" id="horario-quarta" value="24h" style="width:100%; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:12px;">
+              </div>
+              <div style="display:flex; flex-direction:column; gap:4px;">
+                <label style="font-size:11px; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:0.3px;">Quinta</label>
+                <input type="text" id="horario-quinta" value="24h" style="width:100%; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:12px;">
+              </div>
+              <div style="display:flex; flex-direction:column; gap:4px;">
+                <label style="font-size:11px; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:0.3px;">Sexta</label>
+                <input type="text" id="horario-sexta" value="24h" style="width:100%; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:12px;">
+              </div>
+              <div style="display:flex; flex-direction:column; gap:4px;">
+                <label style="font-size:11px; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:0.3px;">Sábado</label>
+                <input type="text" id="horario-sabado" value="24h" style="width:100%; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:12px;">
+              </div>
+              <div style="display:flex; flex-direction:column; gap:4px;">
+                <label style="font-size:11px; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:0.3px;">Domingo</label>
+                <input type="text" id="horario-domingo" value="24h" style="width:100%; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:12px;">
+              </div>
+            </div>
+            <p style="font-size:11px; color:var(--muted); margin-top:6px;">Use "24h" para aberto o dia todo, "fechado" para não abrir, ou intervalos como "12h–22h".</p>
           </div>
           <div class="form-group">
             <label>Telefone (somente números)</label>
@@ -1287,7 +1345,7 @@
     }
 
     let editandoId = null;
-    function editarPrato(id){
+    async function editarPrato(id){
       editandoId = id;
       const p = pratosAdmin.find(x=>x.id===id);
       if(!p) return;
@@ -1395,59 +1453,151 @@
 
     // Upload direto para o Supabase Storage: {restaurante_id}/{timestamp}-{random}.glb
     // Valida extensão .glb e limite de 15 MB no front-end antes de enviar.
+    // Se um arquivo já foi solto na área de pré-visualização (janela.obterArquivoGlbSelecionado),
+    // esse arquivo é enviado direto sem reabrir o seletor de arquivos.
     async function uploadArquivoGlb(){
       return new Promise((resolve)=>{
         const input = document.getElementById("input-upload-glb");
         const status = document.getElementById("upload-status");
         input.value = "";
         status.textContent = "";
+        const arquivoSolto = typeof window.obterArquivoGlbSelecionado === "function" ? window.obterArquivoGlbSelecionado() : null;
+        if(arquivoSolto){
+          processarUploadArquivo(arquivoSolto, resolve, status);
+          return;
+        }
         input.onchange = async (e)=>{
           const file = e.target.files[0];
           if(!file){ resolve(null); return; }
-          if(!file.name.toLowerCase().endsWith(".glb")){
-            status.textContent = "Selecione um arquivo .glb";
-            status.style.color = "var(--error)";
-            mostrarToast("Selecione um arquivo .glb");
-            resolve(null);
-            return;
-          }
-          if(file.size > 15 * 1024 * 1024){
-            status.textContent = "Arquivo muito grande (máximo 15 MB)";
-            status.style.color = "var(--error)";
-            mostrarToast("Arquivo excede 15 MB");
-            resolve(null);
-            return;
-          }
-          status.textContent = "Enviando modelo 3D...";
-          status.style.color = "var(--gold)";
-          try{
-            const restauranteId = window.RESTAURANTE_ATIVO_ID;
-            if(!restauranteId){
-              throw new Error("Restaurante não identificado");
-            }
-            const nomeArquivo = `${restauranteId}/${Date.now()}-${Math.random().toString(36).slice(2)}.glb`;
-            const sb = supabaseClient.cliente();
-            const { error } = await sb.storage.from("modelos-3d").upload(nomeArquivo, file, {
-              contentType: "model/gltf-binary",
-              upsert: false
-            });
-            if(error) throw error;
-            const { data: urlData } = sb.storage.from("modelos-3d").getPublicUrl(nomeArquivo);
-            status.textContent = "Modelo enviado com sucesso.";
-            status.style.color = "var(--success)";
-            mostrarToast("Modelo 3D enviado para o Supabase Storage");
-            resolve(urlData.publicUrl);
-          }catch(err){
-            console.error("[Storage] upload falhou:", err);
-            status.textContent = "Erro no upload: " + err.message;
-            status.style.color = "var(--error)";
-            mostrarToast("Erro ao enviar modelo 3D");
-            resolve(null);
-          }
+          processarUploadArquivo(file, resolve, status);
         };
         input.click();
       });
     }
+
+    function processarUploadArquivo(file, resolve, status){
+      if(!file.name.toLowerCase().endsWith(".glb")){
+        status.textContent = "Selecione um arquivo .glb";
+        status.style.color = "var(--error)";
+        mostrarToast("Selecione um arquivo .glb");
+        resolve(null);
+        return;
+      }
+      if(file.size > 15 * 1024 * 1024){
+        status.textContent = "Arquivo muito grande (máximo 15 MB)";
+        status.style.color = "var(--error)";
+        mostrarToast("Arquivo excede 15 MB");
+        resolve(null);
+        return;
+      }
+      status.textContent = "Enviando modelo 3D...";
+      status.style.color = "var(--gold)";
+      (async()=>{
+        try{
+          const restauranteId = window.RESTAURANTE_ATIVO_ID;
+          if(!restauranteId){
+            throw new Error("Restaurante não identificado");
+          }
+          const nomeArquivo = `${restauranteId}/${Date.now()}-${Math.random().toString(36).slice(2)}.glb`;
+          const sb = supabaseClient.cliente();
+          const { error } = await sb.storage.from("modelos-3d").upload(nomeArquivo, file, {
+            contentType: "model/gltf-binary",
+            upsert: false
+          });
+          if(error) throw error;
+          const { data: urlData } = sb.storage.from("modelos-3d").getPublicUrl(nomeArquivo);
+          status.textContent = "Modelo enviado com sucesso.";
+          status.style.color = "var(--success)";
+          mostrarToast("Modelo 3D enviado para o Supabase Storage");
+          resolve(urlData.publicUrl);
+        }catch(err){
+          console.error("[Storage] upload falhou:", err);
+          status.textContent = "Erro no upload: " + err.message;
+          status.style.color = "var(--error)";
+          mostrarToast("Erro ao enviar modelo 3D");
+          resolve(null);
+        }
+      })();
+    }
+
+    /* ============ PRÉ-VISUALIZAÇÃO AO VIVO DE .GLB (arraste ou solte) ============ */
+    (function(){
+      const drop = document.getElementById("drop-glb-card");
+      const preview = document.getElementById("drop-glb-preview");
+      const nomeEl = document.getElementById("drop-glb-nome");
+      let arquivoSelecionado = null;
+
+      function destacar(ativa){
+        drop.style.borderColor = ativa ? "var(--gold-admin)" : "var(--border-admin)";
+        drop.style.background = ativa ? "rgba(212,175,55,0.08)" : "var(--surface-2-admin)";
+      }
+
+      ["dragenter","dragover"].forEach((ev)=>{
+        drop.addEventListener(ev, (e)=>{ e.preventDefault(); destacar(true); });
+      });
+      ["dragleave","drop"].forEach((ev)=>{
+        drop.addEventListener(ev, (e)=>{ e.preventDefault(); destacar(false); });
+      });
+
+      drop.addEventListener("drop", (e)=>{
+        const files = e.dataTransfer.files;
+        if(files.length){ processarArquivo(files[0]); }
+      });
+
+      drop.addEventListener("click", ()=>{
+        document.getElementById("input-upload-glb").click();
+      });
+
+      // Reusa o mesmo validador do input de arquivo
+      const input = document.getElementById("input-upload-glb");
+      const status = document.getElementById("upload-status");
+      input.onchange = (e)=>{
+        if(e.target.files.length){ processarArquivo(e.target.files[0]); }
+      };
+
+      function processarArquivo(file){
+        if(!file){
+          return;
+        }
+        if(!file.name.toLowerCase().endsWith(".glb")){
+          status.textContent = "Selecione um arquivo .glb";
+          status.style.color = "var(--error)";
+          mostrarToast("Selecione um arquivo .glb");
+          arquivoSelecionado = null;
+          preview.src = "";
+          nomeEl.textContent = "";
+          return;
+        }
+        if(file.size > 15 * 1024 * 1024){
+          status.textContent = "Arquivo muito grande (máximo 15 MB)";
+          status.style.color = "var(--error)";
+          mostrarToast("Arquivo excede 15 MB");
+          arquivoSelecionado = null;
+          preview.src = "";
+          nomeEl.textContent = "";
+          return;
+        }
+        arquivoSelecionado = file;
+        nomeEl.textContent = file.name + "  (" + (file.size/1024/1024).toFixed(2) + " MB)";
+        status.textContent = "";
+        // Live preview: aponta o model-viewer para um object URL do arquivo local
+        preview.src = URL.createObjectURL(file);
+        preview.addEventListener("load", ()=>{
+          status.textContent = "Pré-visualização carregada.";
+          status.style.color = "var(--success)";
+        }, {once:true});
+        preview.addEventListener("error", ()=>{
+          status.textContent = "Não foi possível renderizar este .glb";
+          status.style.color = "var(--error)";
+        }, {once:true});
+        mostrarToast("Modelo carregado para pré-visualização");
+      }
+
+      // Expõe o arquivo para o fluxo de upload existente (salvarPratos / uploadArquivoGlb)
+      window.obterArquivoGlbSelecionado = function(){
+        return arquivoSelecionado;
+      };
+    })();
 
     function excluirPrato(id){
       if(!confirm("Excluir este prato do cardápio?")) return;
@@ -2848,6 +2998,93 @@
       const el=document.getElementById(id);
       if(el) el.addEventListener("click",function(){ el.classList.toggle("ativo"); });
     });
+
+    // Toggle master: loja aberta / fechada
+    const toggleLojaEl=document.getElementById("toggle-loja");
+    const toggleLojaBtn=document.getElementById("toggle-loja-botao");
+    const textoLojaEl=document.getElementById("texto-loja");
+    function aplicarEstadoLoja(aberto){
+      if(aberto){
+        toggleLojaEl.classList.add("ativo"); toggleLojaEl.style.background="var(--gold)";
+        toggleLojaBtn.style.transform="translateX(22px)";
+        textoLojaEl.textContent="ABERTO";
+      } else {
+        toggleLojaEl.classList.remove("ativo"); toggleLojaEl.style.background="var(--gold-dim)";
+        toggleLojaBtn.style.transform="translateX(0)";
+        textoLojaEl.textContent="FECHADO";
+      }
+    }
+    if(toggleLojaEl){
+      toggleLojaEl.addEventListener("click",function(){
+        const ativo = !toggleLojaEl.classList.contains("ativo");
+        aplicarEstadoLoja(ativo);
+      });
+    }
+    const salvoLoja = localStorage.getItem("petry3d_loja_ativa");
+    if(salvoLoja !== null) aplicarEstadoLoja(salvoLoja === "true");
+    else aplicarEstadoLoja(true);
+
+    // Horários por dia da semana: combina em input-horario oculto
+    const DIAS = ["segunda","terca","quarta","quinta","sexta","sabado","domingo"];
+    function montarHorarioSemana(){
+      const partes = DIAS.map(d=>{
+        const el=document.getElementById("horario-"+d);
+        const v = el ? el.value.trim() : "";
+        return d.charAt(0).toUpperCase()+d.slice(1)+": "+(v||"fechado");
+      });
+      document.getElementById("input-horario").value = partes.join("; ");
+    }
+    function carregarHorarioSemana(){
+      const h = document.getElementById("input-horario").value;
+      if(/^\d+h|\/ 7 dias/i.test(h) && !h.includes(":")){
+        DIAS.forEach(d=>{ const el=document.getElementById("horario-"+d); if(el) el.value = "24h"; });
+        return;
+      }
+      const mapa = {};
+      h.split(";").forEach(p=>{ const m=p.match(/^(\w+):\s*(.*)$/); if(m) mapa[m[1].toLowerCase()] = m[2]; });
+      DIAS.forEach(d=>{ const el=document.getElementById("horario-"+d); if(el) el.value = mapa[d] || "24h"; });
+    }
+
+    // Integra com salvarDados: adiciona ativo + horario da semana
+    const salvarDadosOriginal = window.salvarDados;
+    window.salvarDados = async function(){
+      montarHorarioSemana();
+      const ativo = toggleLojaEl ? toggleLojaEl.classList.contains("ativo") : true;
+      localStorage.setItem("petry3d_loja_ativa", ativo);
+      const resultado = await salvarDadosOriginal();
+      try{
+        const dados = {
+          id: window.RESTAURANTE_ATIVO_ID,
+          slug: window.RESTAURANTE_ATIVO_SLUG,
+          restaurante_id: window.RESTAURANTE_ATIVO_ID,
+          nome: document.getElementById("input-nome").value.trim() || PADRAO.nome,
+          endereco: document.getElementById("input-endereco").value.trim() || PADRAO.endereco,
+          enderecoMaps: document.getElementById("input-endereçomaps").value.trim() || PADRAO.enderecoMaps,
+          horario: document.getElementById("input-horario").value.trim() || PADRAO.horario,
+          telefone: document.getElementById("input-telefone").value.trim() || PADRAO.telefone,
+          mesa: document.getElementById("input-mesa").value.trim() || PADRAO.mesa,
+          pix: document.getElementById("input-pix").value.trim() || "",
+          ativo: toggleLojaEl ? toggleLojaEl.classList.contains("ativo") : true,
+          pratos: pratosAdmin
+        };
+        salvarDadosLocal(dados);
+        if(supabaseClient.disponivel()){
+          try{ await supabaseClient.restaurante.salvar(dados); }catch(e){ console.warn("[Supabase] salvarDados(ativo) falhou:", e.message); }
+        }
+      }catch(e){ console.warn("[Admin] salvarDados ativo falhou:", e.message); }
+      return resultado;
+    };
+
+    // Carregar horários por dia da semana ao abrir formulário
+    const preencherFormularioOriginal = window.preencherFormulario;
+    window.preencherFormulario = function(){
+      preencherFormularioOriginal();
+      carregarHorarioSemana();
+      const d = carregarDados();
+      const ativo = d.ativo !== false;
+      aplicarEstadoLoja(ativo);
+      localStorage.setItem("petry3d_loja_ativa", ativo);
+    };
 
     // Uploads de logo e banner (substitui o arquivo anterior no Storage)
     async function handleUploadImagem(input, tipo){

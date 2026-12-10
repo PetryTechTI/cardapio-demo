@@ -51,6 +51,7 @@
       </div>
       <div class="status-pills" role="group" aria-label="Status do restaurante">
         <span class="pill-status pill-aberto" id="pill-aberto">Aberto agora</span>
+        <span class="pill-status pill-fechado" id="pill-fechado" style="display:none;">FECHADO NO MOMENTO</span>
         <div class="mesa-badge" id="mesa-badge" role="button" tabindex="0" aria-label="Mesa selecionada" style="display:none;">
           <span class="mesa-icon">🍽️</span>
           <span id="mesa-badge-texto">Mesa</span>
@@ -118,6 +119,7 @@
       </div>
       <div class="hero-preview">
         <div class="hero-halo"></div>
+        <div class="hero-reflection"></div>
         <model-viewer
           id="hero-model"
           src="assets/models/cheese_board.glb"
@@ -646,6 +648,29 @@
         model.style.display = 'none';
         fallback.style.display = 'block';
       });
+    })();
+
+    // Loja aberta/fechada — sincronizada com o painel admin via localStorage (petry3d_loja_ativa)
+    (function(){
+      const pillAberto = document.getElementById('pill-aberto');
+      const pillFechado = document.getElementById('pill-fechado');
+      const btnFinalizar = document.getElementById('btn-finalizar');
+      const infoHorario = document.getElementById('info-horario');
+      function aplicarEstadoLojaPublico(){
+        const salvo = localStorage.getItem('petry3d_loja_ativa');
+        const ativo = salvo === null ? true : salvo === 'true';
+        window.lojaAberta = ativo;
+        if(pillAberto && pillFechado){
+          pillAberto.style.display = ativo ? 'inline-flex' : 'none';
+          pillFechado.style.display = ativo ? 'none' : 'inline-flex';
+        }
+        if(infoHorario && !ativo){
+          infoHorario.textContent = 'Fechado no momento';
+        }
+        // O botão de finalizar pedido é re-avaliado em atualizarCarrinho() (carrinho.js)
+        if(btnFinalizar && !ativo) btnFinalizar.disabled = true;
+      }
+      aplicarEstadoLojaPublico();
     })();
   </script>
 </body>
