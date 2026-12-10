@@ -2,7 +2,7 @@ import http.server
 import os
 import socketserver
 
-PORT = int(os.environ.get("PORT", "8081"))
+PORT = int(os.environ.get("PORT", "8082"))
 
 class MyHandler(http.server.SimpleHTTPRequestHandler):
     extensions_map = {

@@ -1,0 +1,179 @@
+/* ============================================================================
+   TEMA DE CLIENTE — WHITELABEL "BURGER EMBER"
+   Paleta: fundo escuro profundo, brasa laranja e ouro quente (Dark & Gold).
+   Injetado dinamicamente via assets/js/core.js (injetarTemaCSS) quando
+   restaurante.tema_arquivo == "burger-ember.css", em:
+     <link rel="stylesheet" href="assets/css/themes/burger-ember.css">
+   Sobrepõe/acumula sobre assets/css/main.css usando as variáveis de
+   design-tokens.css (--gold, --bg, --surface, --text, --muted, --border,
+   --shadow, --radius, --transition, --brand-primary, etc.).
+   ============================================================================ */
+
+/* Raiz — tokens de elevação e brilho de brasa/lava */
+:root{
+  --wl-shadow-1: 0 4px 12px rgba(212,175,55,0.20);
+  --wl-shadow-2: 0 12px 32px rgba(212,175,55,0.30);
+  --wl-shadow-gold: 0 0 32px rgba(212,175,55,0.45);
+  --wl-shadow-ember: 0 0 40px rgba(230,83,34,0.35);
+  --wl-glass: rgba(255,140,90,0.06);
+  --wl-glass-border: rgba(212,175,55,0.25);
+  --wl-accent-ember: #e65322;
+  --wl-accent-gold: #d4af37;
+  --wl-transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+  --wl-ease-out: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* Fundo da página com profundidade de brasa */
+body{
+  background: var(--bg, #030302);
+  background-image:
+    radial-gradient(circle at 10% 20%, rgba(230,83,34,0.09) 0%, transparent 35%),
+    radial-gradient(circle at 90% 80%, rgba(212,175,55,0.05) 0%, transparent 40%),
+    linear-gradient(180deg, #0a0a06 0%, #030302 100%);
+  background-attachment: fixed;
+}
+
+/* Header sticky com glassmorphism de brasa */
+header{
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(8,6,4,0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border, #1a1a12);
+  box-shadow: var(--wl-shadow-1);
+}
+
+/* Barra de categorias em pílula deslizável */
+.filtro-bar{
+  display: flex;
+  gap: 8px;
+  padding: 10px 16px;
+  background: var(--surface, #0a0a08);
+  border-bottom: 1px solid var(--border, #1a1a12);
+}
+.filtro-select-wrap{
+  position: relative;
+}
+.filtro-select{
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: var(--radius, 24px);
+  border: 1px solid var(--border, #1a1a12);
+  background: var(--bg, #030302);
+  color: var(--text, #f5f5f0);
+  font-family: inherit;
+  font-size: 13px;
+  appearance: none;
+  transition: var(--transition);
+}
+.filtro-select:focus{
+  outline: none;
+  border-color: var(--wl-accent-ember);
+  box-shadow: 0 0 0 3px rgba(230,83,34,0.15);
+}
+
+/* Cards de prato com superfície em camadas e hover brasa/dourado */
+.prato-card,
+.pratos-grid > article,
+section.secao > div > div{
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius, 24px);
+  background: var(--surface, #0a0a08);
+  border: 1px solid var(--border, #1a1a12);
+  transition: var(--wl-transition);
+}
+.prato-card:hover,
+.pratos-grid > article:hover,
+section.secao > div > div:hover{
+  transform: translateY(-4px);
+  box-shadow: var(--wl-shadow-2), var(--wl-shadow-gold);
+  border-color: var(--wl-accent-ember);
+}
+
+/* Badge flutuante "3D/AR" */
+.prato-card::after,
+.pratos-grid > article::after{
+  content: "3D/AR";
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: #050505;
+  background: var(--wl-accent-ember);
+  padding: 4px 8px;
+  border-radius: 6px;
+  box-shadow: var(--wl-shadow-ember);
+}
+
+/* Preço em Playfair Display */
+.preco,
+.modal-preco,
+.viewer-preco,
+.pers-preco-base,
+#carrinho-total-valor{
+  font-family: 'Playfair Display', serif;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+/* Botão + Adicionar com animação de escala */
+.btn-add,
+button.btn-add,
+#btn-add-carrinho{
+  position: relative;
+  overflow: hidden;
+  transition: var(--wl-transition);
+}
+.btn-add:active,
+button.btn-add:active,
+#btn-add-carrinho:active{
+  transform: scale(0.95);
+}
+
+/* Overlay do viewer 3D imersivo */
+#viewer-overlay .viewer-wrapper{
+  background: radial-gradient(circle at center, #140a06 0%, #030302 70%);
+}
+#viewer-loading{
+  background: var(--wl-glass);
+  border: 1px solid var(--wl-glass-border);
+  border-radius: 16px;
+}
+
+/* Animações de micro-interação (brasa) */
+@keyframes wl-float{
+  0%{ transform: translateY(0); }
+  50%{ transform: translateY(-6px); }
+  100%{ transform: translateY(0); }
+}
+@keyframes wl-pulse{
+  0%{ box-shadow: 0 0 0 0 rgba(230,83,34,0.5); }
+  70%{ box-shadow: 0 0 0 14px rgba(230,83,34,0); }
+  100%{ box-shadow: 0 0 0 0 rgba(230,83,34,0); }
+}
+.wl-float{ animation: wl-float 4s ease-in-out infinite; }
+.wl-pulse{ animation: wl-pulse 2s infinite; }
+
+/* Esqueleto shimmer premium (reforço ao main.css) */
+.prato-skeleton .sk-img{
+  background: linear-gradient(90deg, var(--surface-2,#111) 0%, var(--wl-glass) 50%, var(--surface-2,#111) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+}
+@keyframes shimmer{
+  0%{ background-position: 200% 0; }
+  100%{ background-position: -200% 0; }
+}
+
+/* Acessibilidade: reduzir movimento */
+@media (prefers-reduced-motion: reduce){
+  .wl-float,.wl-pulse,.prato-card:hover{ animation: none; transform: none; }
+  .prato-skeleton .sk-img{ animation: none; }
+}

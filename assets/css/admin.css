@@ -711,3 +711,45 @@ header.scrolled {
   0%, 100% { opacity: 1; box-shadow: var(--glow-admin); }
   50% { opacity: 0.95; box-shadow: 0 0 55px rgba(212, 175, 55, 0.7); }
 }
+
+/* ── PLACAS DE MESA (QR Code para impressão) ────────────────────────────────── */
+.placas-controles { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:14px; }
+.chip-toggle { display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border:1px solid var(--border-admin); border-radius:10px; background:var(--surface-admin); color:var(--text-admin); cursor:pointer; font-size:13px; }
+.chip-toggle input{ margin:0; cursor:pointer; }
+.placa-mesa-unica, .placa-mesa-lote { display:flex; align-items:center; gap:10px; }
+.placa-mesa-unica label{ font-size:12px; color:var(--muted-admin); margin:0; white-space:nowrap; }
+.placa-mesa-unica input{ width:110px; padding:8px 10px; border-radius:10px; border:1px solid var(--border-admin); background:#000; color:var(--text-admin); font-size:13px; }
+.placa-mesa-lote p{ font-size:12px; color:var(--muted-admin); margin:0; }
+.placas-container { display:flex; flex-direction:column; gap:16px; }
+
+.placa-mesa {
+  width: 260px; padding: 18px 16px; border-radius: 18px; background: var(--surface-admin);
+  border: 1px solid var(--border-admin); box-shadow: var(--shadow-admin);
+  display:flex; flex-direction:column; align-items:center; gap:10px; flex-shrink:0;
+}
+.placa-nome { font-family: var(--font-family-display); font-size: 15px; font-weight: 800; color: var(--gold-admin); text-align:center; letter-spacing:0.4px; margin:0; }
+.placa-qr { width:130px; height:130px; background:#fff; border-radius:10px; padding:7px; box-shadow: 0 0 0 1px rgba(0,0,0,0.2); }
+.placa-mesa-num { font-size: 30px; font-weight: 900; color: var(--text-admin); line-height:1; letter-spacing: 3px; margin:0; }
+.placa-cta { font-size: 12px; color: var(--muted-admin); text-align:center; line-height:1.4; margin:0; }
+
+.placas-acoes { margin-top:14px; display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+
+/* Impressão limpa: oculta sidebar/header/controles, mostra apenas as placas */
+@media print {
+  .app, .app-body, main { background:#fff !important; color:#000 !important; }
+  aside, header, .placas-controles, .placas-acoes, #placas-aviso,
+  .btn-sair, .alert, #toast-admin, #sw-aviso { display:none !important; }
+  .section { padding:0 !important; margin:0 !important; border:none !important; box-shadow:none !important; background:#fff !important; }
+  .placas-container { gap: 10mm; }
+  .placa-mesa {
+    width: 100%; max-width: 170mm; height: auto; padding: 14mm 10mm;
+    border: 1px solid #000 !important; box-shadow: none !important; background:#fff !important;
+    break-inside: avoid; page-break-after: always; color:#000 !important;
+  }
+  .placa-mesa:last-child { page-break-after: auto; }
+  .placa-nome { color:#1a1a12 !important; -webkit-print-color-adjust: exact; }
+  .placa-mesa-num { color:#000 !important; }
+  .placa-cta { color:#333 !important; }
+  .placa-qr { background:#fff !important; border:1px solid #000 !important; }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

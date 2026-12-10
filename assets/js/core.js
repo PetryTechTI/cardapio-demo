@@ -20,6 +20,60 @@ const PRATOS_PADRAO = [
   { id:8, cat:"bebidas", nome:"Refrigerante Lata", preco:"R$ 6,00", tag:"", has3d:false, glb:"", dieta:"vegano", descricao:"Lata 350 ml gelada.", dimensao:"Lata 350 ml", imagem:"https://placehold.co/400x300/d4380d/ffffff?text=Refrigerante" },
 ];
 
+/* ============ NICHOS DE DEMONSTRAÇÃO (?r=burger, ?r=sushi) ============
+   Cardápios prontos para feiras e demos presenciais por nicho.
+   São usados quando não existem dados do restaurante no Supabase nem no
+   localStorage. Cada nicho traz nome/tema próprios (white-label) e cardápio
+   próprio, funcionando 100% offline — o Supabase é opcional e, quando há
+   dados do restaurante para o slug, eles prevalecem.
+*/
+const NICHOS_DEMO = {
+  burger: {
+    slug: "burger",
+    tema_arquivo: "burger-ember.css",
+    restaurante: {
+      nome: "Burgueria & Pizzaria Artesanal",
+      descricao: "Burgers smash, pizzas de fermentação natural e cerveja gelada. Veja cada prato em 3D na sua mesa.",
+      mesa: "Sua Mesa",
+      endereco: "Centro · Rua das Flores, 123",
+      enderecoMaps: "Centro, Rua das Flores, 123, São Paulo SP",
+      horario: "Ter a Dom · 18h às 00h",
+      telefone: "5511999999999"
+    },
+    pratos: [
+      { id:101, cat:"lanches", nome:"X-Smash Burger", preco:"R$ 34,00", tag:"mais-pedido", has3d:true, glb:"ham__cheese_sandwich.glb", dieta:"contem-gluten", descricao:"Carne smash 150g, queijo cheddar, cebola crocante e molho da casa.", dimensao:"Lanche 14 cm", imagem:"https://placehold.co/400x300/4a3728/ffffff?text=X-Smash+Burger", opcionais:[ { grupo:"Queijo extra", tipo:"checkbox", itens:[ { id:"queijo-extra", nome:"Queijo extra", preco:5 }, { id:"bacon-extra", nome:"Bacon extra", preco:6 } ] } ] },
+      { id:102, cat:"lanches", nome:"Burger Trufado", preco:"R$ 42,00", tag:"", has3d:true, glb:"assets/models/prato.glb", dieta:"contem-gluten", descricao:"Carne Angus, maionese de trufas, rúcula e queijo provolone.", dimensao:"Lanche 15 cm", imagem:"https://placehold.co/400x300/5d4037/ffffff?text=Burger+Trufado" },
+      { id:103, cat:"pizzas", nome:"Pizza Margherita", preco:"R$ 45,00", tag:"novo", has3d:true, glb:"assets/models/prato.glb", dieta:"vegetariano", descricao:"Molho de tomate, muçarela de búfala e manjericão fresco. Forno a lenha.", dimensao:"Diâmetro 30 cm", imagem:"https://placehold.co/400x300/8a2b0d/ffffff?text=Pizza+Margherita" },
+      { id:104, cat:"pizzas", nome:"Pizza Calabresa Especial", preco:"R$ 48,00", tag:"", has3d:true, glb:"assets/models/prato.glb", dieta:"contem-gluten", descricao:"Calabresa, cebola e queijo mussarela. Forno a lenha.", dimensao:"Diâmetro 30 cm", imagem:"https://placehold.co/400x300/8a2b0d/ffffff?text=Pizza+Calabresa" },
+      { id:105, cat:"lanches", nome:"Batata Rústica com Cheddar", preco:"R$ 18,00", tag:"", has3d:true, glb:"assets/models/prato.glb", dieta:"vegetariano", descricao:"Batatas assadas com molho cheddar e cebolinha.", dimensao:"Porção 250 g", imagem:"https://placehold.co/400x300/cd853f/ffffff?text=Batata+Rustica" },
+      { id:106, cat:"sobremesas", nome:"Brownie com Sorvete", preco:"R$ 16,00", tag:"", has3d:true, glb:"extra_chocolate_marshmallow_cupcake.glb", dieta:"vegetariano", descricao:"Brownie de chocolate meio-amargo com bola de sorvete de creme.", dimensao:"Porção 120 g", imagem:"https://placehold.co/400x300/3e2723/ffffff?text=Brownie+com+Sorvete" },
+      { id:107, cat:"bebidas", nome:"Refrigerante Lata", preco:"R$ 6,00", tag:"", has3d:false, glb:"", dieta:"vegano", descricao:"Lata 350 ml gelada.", dimensao:"Lata 350 ml", imagem:"https://placehold.co/400x300/d4380d/ffffff?text=Refrigerante" }
+    ]
+  },
+  sushi: {
+    slug: "sushi",
+    tema_arquivo: "sushi-obsidian.css",
+    restaurante: {
+      nome: "Restaurante Japonês",
+      descricao: "Combinados, temakis e hot rolls frescos preparados na hora. Veja cada peça em 3D antes de pedir.",
+      mesa: "Sua Mesa",
+      endereco: "Jardins · Av. Paulista, 1000",
+      enderecoMaps: "Jardins, Av. Paulista, 1000, São Paulo SP",
+      horario: "Ter a Dom · 12h às 23h",
+      telefone: "5511988888888"
+    },
+    pratos: [
+      { id:201, cat:"destaques", nome:"Combinado Sashimi Especial", preco:"R$ 68,00", tag:"mais-pedido", has3d:true, glb:"assets/models/prato.glb", dieta:"sem-lactose", descricao:"Seleção de sashimis de salmão, atum e peixe branco.", dimensao:"Prato 27 cm", imagem:"https://placehold.co/400x300/1a4a3a/ffffff?text=Combinado+Sashimi" },
+      { id:202, cat:"lanches", nome:"Temaki de Salmão", preco:"R$ 22,00", tag:"", has3d:true, glb:"assets/models/prato.glb", dieta:"sem-lactose", descricao:"Cone de alga nori com arroz, salmão e cream cheese.", dimensao:"1 unidade", imagem:"https://placehold.co/400x300/5d2e0c/ffffff?text=Temaki+Salmao" },
+      { id:203, cat:"lanches", nome:"Hot Roll Philadelphia", preco:"R$ 28,00", tag:"", has3d:true, glb:"assets/models/prato.glb", dieta:"contem-gluten", descricao:"Salmão, cream cheese e pepino empanados, finalizados com molho unagi.", dimensao:"8 unidades", imagem:"https://placehold.co/400x300/cd853f/ffffff?text=Hot+Roll" },
+      { id:204, cat:"pratos", nome:"Nigiri Misto", preco:"R$ 34,00", tag:"", has3d:true, glb:"assets/models/prato.glb", dieta:"sem-lactose", descricao:"6 unidades: salmão, atum, peixe branco e camarão.", dimensao:"6 peças", imagem:"https://placehold.co/400x300/1a4a3a/ffffff?text=Nigiri+Misto" },
+      { id:205, cat:"lanches", nome:"Harumaki de Legumes", preco:"R$ 18,00", tag:"", has3d:true, glb:"assets/models/prato.glb", dieta:"vegetariano", descricao:"Rolinhos primavera fritos com molho agridoce.", dimensao:"5 unidades", imagem:"https://placehold.co/400x300/8a2b0d/ffffff?text=Harumaki" },
+      { id:206, cat:"sobremesas", nome:"Mochi de Sorvete", preco:"R$ 14,00", tag:"", has3d:true, glb:"extra_chocolate_marshmallow_cupcake.glb", dieta:"vegetariano", descricao:"Mochi recheado com sorvete de frutas vermelhas.", dimensao:"2 unidades", imagem:"https://placehold.co/400x300/cd853f/ffffff?text=Mochi" },
+      { id:207, cat:"bebidas", nome:"Saquê Gelado", preco:"R$ 22,00", tag:"", has3d:false, glb:"", dieta:"vegano", descricao:"Saquê japonês servido gelado, 180 ml.", dimensao:"180 ml", imagem:"https://placehold.co/400x300/4a3728/ffffff?text=Saque+Gelado" }
+    ]
+  }
+};
+
 let RESTAURANTE = { ...RESTAURANTE_PADRAO };
 let PRATOS = [...PRATOS_PADRAO];
 let pratoSelecionado = null;
@@ -903,7 +957,18 @@ async function carregarDadosAdmin(slug){
       }
     }catch(e){ console.warn("[Supabase] carregarDadosAdmin fallback:", e.message); }
   }
-  // Fallback para localStorage
+  // Padrão por nicho de demonstração (?r=burger, ?r=sushi) — 100% offline.
+  // Quando há ?r= explícito para um nicho, ele vence sobre o cache localStorage.
+  const nicho = temParamR && NICHOS_DEMO[slugEfetivo];
+  if(nicho){
+    RESTAURANTE = { ...RESTAURANTE_PADRAO, ...nicho.restaurante, tema_arquivo: nicho.tema_arquivo };
+    PRATOS = nicho.pratos.map(p => ({ ...p }));
+    aplicarTituloEFavicon(RESTAURANTE);
+    if(RESTAURANTE.tema_arquivo) injetarTemaCSS(RESTAURANTE.tema_arquivo);
+    return true;
+  }
+
+  // Fallback para localStorage (cache do restaurante salvo no admin).
   try{
     const salvo = localStorage.getItem(CHAVE_ADMIN);
     if(!salvo) return false;
@@ -928,7 +993,9 @@ async function carregarDadosAdmin(slug){
       });
     }
     return true;
-  }catch(e){ return false; }
+  }catch(e){
+    return false;
+  }
 }
 function aplicarConfiguracao(){
   const nomeEl=document.getElementById("nome-restaurante"); const descEl=document.getElementById("desc-restaurante");
@@ -1073,16 +1140,25 @@ function aplicarTituloEFavicon(restaurante){
     link.href = favicon;
   }
 }
-// Injeta uma folha de tema customizada em assets/css/themes/<arquivo>.
+// Injeta (ou troca) a folha de tema customizada em assets/css/themes/<arquivo>.
+// Permite alternar entre nichos (?r=burger, ?r=sushi) sem recarregar a página.
 function injetarTemaCSS(temaArquivo){
-  if(!temaArquivo) return;
-  if(document.getElementById("link-tema-custom")) return;
-  const link = document.createElement("link");
-  link.id = "link-tema-custom";
-  link.rel = "stylesheet";
-  link.href = "assets/css/themes/" + temaArquivo;
-  document.head.appendChild(link);
-  WHITELABEL.temaLinkEl = link;
+  const link = document.getElementById("link-tema-custom");
+  if(!temaArquivo){
+    if(link) link.remove();
+    return;
+  }
+  if(link){
+    if(link.href.endsWith("assets/css/themes/" + temaArquivo)) return;
+    link.href = "assets/css/themes/" + temaArquivo;
+    return;
+  }
+  const l = document.createElement("link");
+  l.id = "link-tema-custom";
+  l.rel = "stylesheet";
+  l.href = "assets/css/themes/" + temaArquivo;
+  document.head.appendChild(l);
+  WHITELABEL.temaLinkEl = l;
 }
 // Exibe overlay de suspensão quando status_assinatura === "suspenso".
 function aplicarSuspensaoOverlay(restaurante){

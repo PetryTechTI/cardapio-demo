@@ -627,6 +627,8 @@
           <div class="page-title">QR Code do Cardápio</div>
           <div class="page-sub">Imprima e cole nas mesas. O cliente aponta a câmera e abre o cardápio 3D.</div>
         </div>
+
+        <!-- Link do cardápio (único) -->
         <div class="qr-head">
           <div class="qr-link">Link para colar nas mesas</div>
         </div>
@@ -638,6 +640,37 @@
             <button class="btn-copy" onclick="copiarLink()">Copiar link</button>
             <button class="btn-copy" onclick="baixarQR()">Baixar QR (PNG)</button>
           </div>
+        </div>
+
+        <!-- Gerador de Placas de Mesa -->
+        <div class="qr-head" style="margin-top:30px;">
+          <div class="qr-link">Placas de Mesa (para imprimir)</div>
+        </div>
+        <div class="placas-wrap">
+          <div class="placas-controles">
+            <label class="chip-toggle">
+              <input type="radio" name="modo-placa" value="unica" checked onclick="modoPlaca('unica')"> Única
+            </label>
+            <label class="chip-toggle">
+              <input type="radio" name="modo-placa" value="lote" onclick="modoPlaca('lote')"> Lote Mesa 1 a 10
+            </label>
+            <div class="placa-mesa-unica" id="mesa-unica-box">
+              <label>Número da mesa</label>
+              <input type="number" id="input-mesa-placa" min="1" max="99" value="1" placeholder="Ex: 5">
+            </div>
+            <div class="placa-mesa-lote" id="mesa-lote-box" style="display:none;">
+              <p style="color:var(--muted); font-size:12px; margin:0 0 8px 0;">Gera placas de Mesa 1 até Mesa 10 de uma vez.</p>
+            </div>
+            <button class="btn" onclick="gerarPlacas()">Gerar placas</button>
+          </div>
+
+          <div class="placas-container" id="placas-container"></div>
+
+          <div class="placas-acoes" style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <button class="btn-copy" onclick="baixarPNG()">Baixar PNG</button>
+            <button class="btn" onclick="imprimirPlacas()">Imprimir Placas</button>
+          </div>
+          <p id="placas-aviso" style="color:var(--muted); font-size:12px; margin-top:10px;"></p>
         </div>
       </section>
 
@@ -2517,6 +2550,103 @@
         link.href = canvas.toDataURL("image/png");
         link.click();
       }
+    }
+
+    /* ============ PLACAS DE MESA ============ */
+    const placaContainer = document.getElementById("placas-container");
+    const placaAviso = document.getElementById("placas-aviso");
+    const mesaUnicaBox = document.getElementById("mesa-unica-box");
+    const mesaLoteBox = document.getElementById("mesa-lote-box");
+    const inputMesaPlaca = document.getElementById("input-mesa-placa");
+
+    function modoPlaca(modo){
+      if(modo === "unica"){
+        mesaUnicaBox.style.display = "flex";
+        mesaLoteBox.style.display = "none";
+      } else {
+        mesaUnicaBox.style.display = "none";
+        mesaLoteBox.style.display = "block";
+      }
+      placaContainer.innerHTML = "";
+      placaAviso.textContent = "";
+    }
+
+    function placaBaseUrl(){
+      return window.location.origin + window.location.pathname.replace("admin.html","index.html");
+    }
+
+    function placaSlug(){
+      return window.RESTAURANTE_ATIVO_SLUG || "demo";
+    }
+
+    function placaNomeRestaurante(){
+      return (RESTAURANTE && RESTAURANTE.nome) || "Cardápio 3D";
+    }
+
+    function gerarPlacas(){
+      if(!placaContainer){ return; }
+      placaContainer.innerHTML = "";
+      placaAviso.textContent = "";
+      const slug = placaSlug();
+      const nome = placaNomeRestaurante();
+      const modo = document.querySelector('input[name="modo-placa"]:checked').value;
+      const mesas = modo === "unica"
+        ? [parseInt(inputMesaPlaca.value) || 1]
+        : [1,2,3,4,5,6,7,8,9,10];
+      if(mesas.some(m => !m || m < 1 || m > 99)){
+        placaAviso.textContent = "Informe um número de mesa válido (1 a 99).";
+        return;
+      }
+      mesas.forEach((mesa)=>{
+        const plate = document.createElement("div");
+        plate.className = "placa-mesa";
+        plate.id = "placa-mesa-"+mesa;
+        const qrUrl = placaBaseUrl()+"?r="+encodeURIComponent(slug)+"&mesa="+mesa;
+        plate.innerHTML =
+          '<div class="placa-nome">'+escapeHtml(nome)+'</div>'+
+          '<div class="placa-qr" id="qr-placa-'+mesa+'"></div>'+
+          '<div class="placa-mesa-num">Mesa '+mesa+'</div>'+
+          '<div class="placa-cta">Aponte a câmera e veja os pratos em 3D</div>';
+        placaContainer.appendChild(plate);
+        QRCode.toCanvas(document.getElementById("qr-placa-"+mesa), qrUrl, {
+          width: 150, margin: 2,
+          color: { dark: "#000000", light: "#ffffff" }
+        }, function(err){
+          if(err) console.error("[Placa] QR erro mesa "+mesa, err);
+        });
+      });
+      placaAviso.textContent = modo === "unica"
+        ? "Placa da Mesa "+mesas[0]+" gerada."
+        : "Placas de Mesa 1 a 10 geradas.";
+    }
+
+    function baixarPNG(){
+      const plates = placaContainer ? placaContainer.querySelectorAll(".placa-mesa") : [];
+      if(!plates.length){ mostrarToast("Gere as placas primeiro."); return; }
+      let i = 0;
+      function next(){
+        if(i >= plates.length){ mostrarToast("Download concluído ("+plates.length+" placa(s))."); return; }
+        const plate = plates[i];
+        const mesa = plate.id.replace("placa-mesa-","");
+        html2canvas(plate, { scale: 3, backgroundColor: "#ffffff", logging: false, useCORS: true }).then(function(canvas){
+          const link = document.createElement("a");
+          link.download = "placa-mesa-"+mesa+".png";
+          link.href = canvas.toDataURL("image/png");
+          link.click();
+          i++; setTimeout(next, 250);
+        }).catch(function(err){
+          console.error("[Placa] erro ao baixar mesa "+mesa, err);
+          i++; setTimeout(next, 250);
+        });
+      }
+      next();
+    }
+
+    function imprimirPlacas(){
+      if(!placaContainer || !placaContainer.querySelectorAll(".placa-mesa").length){
+        mostrarToast("Gere as placas primeiro."); return;
+      }
+      window.print();
     }
 
     /* ============ UPLOAD ============ */

@@ -5,7 +5,7 @@
       "name": "cardapio-demo",
       "runtimeExecutable": "python",
       "runtimeArgs": ["server.py"],
-      "port": 8081
+      "port": 8082
     },
     {
       "name": "cardapio-demo-attach",
