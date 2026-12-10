@@ -1001,6 +1001,27 @@ main { max-width: 1150px; margin: 0 auto; padding: 0 6% 90px; }
   gap: 12px; color: var(--muted); font-size: 13px; z-index: 5;
 }
 
+/* Barra de progresso ouro na base do viewer durante download do .glb */
+.viewer-progress {
+  position: absolute; bottom: 0; left: 0; right: 0; height: 4px;
+  background: rgba(255,255,255,0.12); z-index: 6;
+}
+.viewer-progress-bar { width: 100%; height: 100%; background: rgba(212,175,55,0.25); overflow: hidden; }
+.viewer-progress-fill { height: 100%; width: 0%; background: var(--gold); transition: width 0.08s ease; }
+
+/* Popover QR Code desktop — Ver em AR na Mesa */
+.viewer-qr-overlay { display:none; position:fixed; inset:0; background:rgba(5,5,5,0.7); backdrop-filter:blur(6px); z-index:900; align-items:center; justify-content:center; }
+.viewer-qr-panel {
+  position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); background:var(--surface);
+  border:1px solid var(--border-gold); border-radius:22px; padding:32px 28px; width:min(360px,92vw);
+  box-shadow:0 30px 80px rgba(0,0,0,0.8); z-index:901; text-align:center; animation:viewerUp 0.4s ease;
+}
+.viewer-qr-close { position:absolute; top:12px; right:14px; background:transparent; border:none; color:var(--muted); font-size:22px; cursor:pointer; line-height:1; }
+.viewer-qr-close:hover { color:var(--gold); }
+.viewer-qr-texto { font-family:var(--font-family-display); font-size:14px; color:var(--text); margin-bottom:16px; line-height:1.5; font-weight:700; }
+#viewer-qrcode { margin:0 auto 14px; }
+.viewer-qr-url { font-size:11px; color:var(--muted); word-break:break-all; padding-top:10px; border-top:1px solid var(--border); }
+
 /* ── SOBRE / CONTATO ─────────────────────────────────────────────────────── */
 .sobre {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));

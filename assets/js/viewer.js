@@ -20,9 +20,31 @@ const modalQtd=document.getElementById("modal-qtd");
 
 if(!window.isSecureContext){ setTimeout(()=>mostrarToast("AR requer HTTPS. Publique no GitHub Pages/Netlify/Vercel."),1500); }
 const tv=TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"];
-viewer.addEventListener("load",()=>{ loading.style.display="none"; arButton.disabled=false; arButton.textContent="◈ "+tv["ver-na-mesa"]; });
-viewer.addEventListener("error",()=>{ loading.innerHTML="<div style='font-size:24px;'>⚠️</div><div data-i18n='erro-carregar-3d'>Não foi possível carregar o modelo 3D.</div><div style='font-size:11px;' data-i18n='instrucao-glb'>Confirme se o arquivo prato.glb está na mesma pasta.</div>"; arButton.textContent=tv["modelo-indisponivel"]; aplicarIdioma(CONFIG.idioma); });
-const ua=navigator.userAgent; const isAndroid=/Android/i.test(ua);
+viewer.addEventListener("load",()=>{ loading.style.display="none"; progress.style.display="none"; progressFill.style.width="0%"; arButton.disabled=false; arButton.textContent="◈ "+tv["ver-na-mesa"]; });
+viewer.addEventListener("progress",(e)=>{ const pct=Math.round(((e&&e.detail&&e.detail.totalProgress)||0)*100); progress.style.display=pct<100?"block":"none"; progressFill.style.width=pct+"%"; });
+viewer.addEventListener("error",()=>{ loading.style.display="flex"; progress.style.display="none"; loading.innerHTML="<div style='font-size:24px;'>⚠️</div><div data-i18n='erro-carregar-3d'>Não foi possível carregar o modelo 3D.</div><div style='font-size:11px;' data-i18n='instrucao-glb'>Confirme se o arquivo prato.glb está na mesma pasta.</div>"; arButton.textContent=tv["modelo-indisponivel"]; aplicarIdioma(CONFIG.idioma); });
+const ua=navigator.userAgent; const isAndroid=/Android/i.test(ua); const isIOS=/iPad|iPhone|iPod/.test(ua); const isMobile=isAndroid||isIOS;
+const progress=document.getElementById("viewer-progress");
+const progressFill=document.querySelector(".viewer-progress-fill");
+const qrOverlay=document.getElementById("viewer-qr-overlay");
+const qrPanel=document.getElementById("viewer-qr-panel");
+const qrContainer=document.getElementById("viewer-qrcode");
+const qrUrlEl=document.getElementById("viewer-qr-url");
+
+function mostrarQrPopover(url){
+  qrUrlEl.textContent=url;
+  qrContainer.innerHTML="";
+  new QRCode(qrContainer,{ text:url, width:220, height:220 });
+  qrOverlay.style.display="flex"; qrPanel.style.display="block";
+  document.body.style.overflow="hidden";
+}
+function fecharQrPopover(){
+  qrOverlay.style.display="none"; qrPanel.style.display="none";
+  document.body.style.overflow="";
+}
+document.getElementById("fechar-qr").addEventListener("click",fecharQrPopover);
+qrOverlay.addEventListener("click",(e)=>{ if(e.target===qrOverlay) fecharQrPopover(); });
+
 function abrirSceneViewerAndroid(){
   const file=new URL(viewer.getAttribute("src"),window.location.href).href; const fallback=encodeURIComponent(window.location.href);
   const intent="intent://arvr.google.com/scene-viewer/1.0?file="+encodeURIComponent(file)+"&mode=ar_preferred&resizable=true#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url="+fallback+";end;";
@@ -30,6 +52,8 @@ function abrirSceneViewerAndroid(){
 }
 arButton.addEventListener("click",async()=>{
   const ar=TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"];
+  // Desktop (sem XR, não mobile iOS/Android): popover QR Code para projetar na mesa
+  if(!isMobile){ const dishUrl=new URL(window.location).href; mostrarQrPopover(dishUrl); return; }
   if(viewer.canActivateAR){ try{ await viewer.activateAR(); }catch(e){ console.error(e); if(isAndroid)abrirSceneViewerAndroid(); else mostrarToast(ar["toast-erro-ar"]); } return; }
   if(isAndroid&&window.isSecureContext)abrirSceneViewerAndroid(); else mostrarToast("AR funciona em celulares compatíveis via HTTPS.");
 });
@@ -43,6 +67,7 @@ function abrirViewer(p){
   const tViewer=TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"];
   loading.style.display="flex"; arButton.disabled=true; arButton.textContent=tViewer["carregando-3d"];
   viewerNome.textContent=p.nome; viewerPreco.textContent=p.preco;
+  viewer.poster=p.imagem||"";
   viewer.src=p.modelo_url||p.glb||"assets/models/prato.glb";
   const url=new URL(window.location); url.searchParams.set("prato",p.id); window.history.pushState({},"",url);
   document.body.style.overflow="hidden";

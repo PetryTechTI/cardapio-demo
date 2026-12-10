@@ -180,11 +180,13 @@
           exposure="1"
           ar
           ar-modes="webxr scene-viewer quick-look"
-          ar-scale="auto"
-          ar-placement="floor"
+          ar-scale="fixed"
           loading="eager"
           reveal="auto">
         </model-viewer>
+        <div class="viewer-progress" id="viewer-progress" style="display:none;">
+          <div class="viewer-progress-bar"><div class="viewer-progress-fill"></div></div>
+        </div>
         <div id="viewer-loading">
           <div class="viewer-loading-icone" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/></svg></div>
           <div data-i18n="carregando-3d">Carregando modelo 3D…</div>
@@ -202,6 +204,17 @@
         </div>
       </div>
     </div>
+
+<!-- QR Code popover desktop (Ver em AR na Mesa) -->
+<div id="viewer-qr-overlay" class="viewer-qr-overlay" onclick="fecharQrPopover()"></div>
+<div class="viewer-qr-panel" id="viewer-qr-panel">
+  <button class="viewer-qr-close" id="fechar-qr" onclick="fecharQrPopover()" aria-label="Fechar">✕</button>
+  <div class="viewer-qr-body">
+    <div class="viewer-qr-texto" data-i18n="qr-apontar-camera">Aponte a câmera do seu celular para projetar este prato em tamanho real na mesa</div>
+    <div id="viewer-qrcode"></div>
+    <div class="viewer-qr-url" id="viewer-qr-url"></div>
+  </div>
+</div>
 
   </main>
 

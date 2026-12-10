@@ -1,14 +1,6 @@
-const CACHE_NAME = "cardapio-petry-v8";
-const ASSETS = [
-  "./manifest.json",
-  "./assets/models/prato.glb"
-];
+const CACHE_NAME = "cardapio-petry-v9";
 
-// Força o novo SW a ativar imediatamente e tomar controle das páginas
 self.addEventListener("install", (e) => {
-  e.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
-  );
   self.skipWaiting();
 });
 
@@ -23,40 +15,53 @@ self.addEventListener("activate", (e) => {
   );
 });
 
+function putCache(req, resp){
+  if(!resp || resp.status !== 200 || req.method !== "GET") return;
+  caches.open(CACHE_NAME).then((c) => c.put(req, resp.clone())).catch(()=>{});
+}
+
+// Rede primeiro, cache como fallback off-line (HTML, CSS, JS).
+function redePrimeiro(req){
+  return fetch(req).then((resp) => {
+    putCache(req, resp);
+    return resp;
+  }).catch(() => caches.match(req).then((cached) => cached || new Response("", { status: 200, statusText: "offline" })));
+}
+
+// Cache primeiro, rede como preenchimento (.glb e imagens pesadas).
+function cachePrimeiro(req){
+  return caches.match(req).then((cached) => {
+    if (cached) return cached;
+    return fetch(req).then((resp) => {
+      putCache(req, resp);
+      return resp;
+    });
+  }).catch(() => fetch(req));
+}
+
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
+  // Ignora esquemas que nao são http(s) (ex.: chrome-extension).
+  if (url.protocol !== "http:" && url.protocol !== "https:") return;
 
-  // Documentos HTML (index.html, admin.html, admin-login.html): sempre rede primeiro.
-  // Isso evita que o SW sirva versões antigas em cache causando tela preta ou botões sem função.
-  if (e.request.destination === "document") {
-    e.respondWith(
-      fetch(e.request).then((resp) => {
-        // Clona e armazena na cache para uso offline futuro, mas serve a rede imediatamente
-        const respClone = resp.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(e.request, respClone));
-        return resp;
-      }).catch(() => {
-        // Falha na rede: tenta servir do cache como fallback
-        return caches.match(e.request);
-      })
-    );
+  const isHTML = e.request.destination === "document";
+  const isCSS  = e.request.destination === "style";
+  const isJS   = e.request.destination === "script";
+  const isGlb  = url.pathname.endsWith(".glb");
+  const isImagem = /\.(jpg|jpeg|png|webp|gif|svg|ico|avif)$/i.test(url.pathname);
+
+  // HTML / CSS / JS: network-first (sempre tenta a rede, cai no cache off-line).
+  if (isHTML || isCSS || isJS) {
+    e.respondWith(redePrimeiro(e.request));
     return;
   }
 
-  // Outros assets (CSS, JS, imagens, fontes): cache-first com rede como fallback
-  e.respondWith(
-    caches.match(e.request).then((resp) => {
-      if (resp) return resp;
-      return fetch(e.request).then((resp) => {
-        return caches.open(CACHE_NAME).then((cache) => {
-          cache.put(e.request, resp.clone());
-          return resp;
-        });
-      });
-    }).catch(() => {
-      if (e.request.destination === "document") {
-        return caches.match(e.request).then((cached) => cached || new Response("", { status: 200, statusText: "offline" }));
-      }
-    })
-  );
+  // .glb e imagens pesadas: cache-first.
+  if (isGlb || isImagem) {
+    e.respondWith(cachePrimeiro(e.request));
+    return;
+  }
+
+  // Demais requisicoes (manifest, fontes, API): rede primeiro com fallback no cache.
+  e.respondWith(redePrimeiro(e.request));
 });
