@@ -717,15 +717,24 @@ main { max-width: 1150px; margin: 0 auto; padding: 0 6% 90px; }
 }
 .placeholder-2d {
   width: 76px; height: 76px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.25) 0%, rgba(212, 175, 55, 0.5) 45%, rgba(163, 130, 71, 0.7) 100%);
   border: 2px solid var(--gold-dim);
-  box-shadow: 0 0 40px rgba(212, 175, 55, 0.45), inset 0 0 24px rgba(255, 255, 255, 0.25);
-  display: grid; place-items: center; font-size: 36px;
-  animation: float 5s ease-in-out infinite, girar3d 8s linear infinite;
-  position: relative;
-  cursor: pointer;
+  position: relative; overflow: hidden; cursor: pointer;
+  background: radial-gradient(circle at 50% 42%, #e3b84a, #b87a1e 52%, #5d2e0c 100%);
+  box-shadow: 0 0 30px rgba(212, 175, 55, 0.35), inset 0 0 14px rgba(0,0,0,0.4);
+  animation: float 5s ease-in-out infinite;
   transition: var(--transition-fast);
-  transform-style: preserve-3d;
+  display: flex; align-items: center; justify-content: center;
+}
+.placeholder-2d::before{
+  content:""; position:absolute; inset:18%; border-radius:50%;
+  background:rgba(255,255,255,0.30); filter:blur(5px); opacity:0.9;
+}
+.placeholder-2d::after{
+  content:""; position:absolute; top:40%; left:28%; width:26%; height:26%;
+  border-radius:50%; background:rgba(255,255,255,0.45);
+}
+.placeholder-2d:hover{
+  transform:scale(1.08); box-shadow:0 0 45px rgba(212, 175, 55, 0.55), inset 0 0 18px rgba(0,0,0,0.45);
 }
 .prato-imagem-real {
   width: 100%; height: 100%; object-fit: cover; display: block;

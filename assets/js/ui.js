@@ -62,7 +62,9 @@ function criarCard(p){
   const badgeDestaque = (p.tag==="mais-pedido" || p.tag==="novo") ? "<div class='badge-destaque'>"+tr(p.tag==="mais-pedido"?"tag-mais-pedido":"tag-novo")+"</div>" : "";
   const badgeDieta = p.dieta ? "<div class='badge-dieta'>"+escapeHtml(dietaLabel(p.dieta))+"</div>" : "";
   const tagSeguro = String(p.tag||"").replace(/[^a-z0-9-]/gi,"-");
-  const tagHtml=p.tag?`<span class="tag ${tagSeguro}">${escapeHtml(tagLabel(p.tag))}</span>`:"";
+  // mais-pedido e novo já aparecem como badgeDestaque (canto superior da foto),
+  // então não duplicam como tag na linha de meta do card.
+  const tagHtml=p.tag && p.tag!=="mais-pedido" && p.tag!=="novo" ? `<span class="tag ${tagSeguro}">${escapeHtml(tagLabel(p.tag))}</span>`:"";
   const shareText = encodeURIComponent(`${escapeHtml(p.nome)} — ${escapeHtml(p.preco)} · ${escapeHtml(RESTAURANTE.nome)}`);
   let nomeDisplay = escapeHtml(p.nome);
   if(buscaAtual){
@@ -574,4 +576,15 @@ if("serviceWorker" in navigator){
   processarURLInicial();
   await initComanda();
   initFooterBar();
+  // Hero: garante que o quadro de preview 3D nunca fique vazio/preto. Se o
+  // model-viewer não carregar o .glb, exibe a imagem de fallback (prato-hero.svg).
+  (function(){
+    const model=document.getElementById("hero-model");
+    const fallback=document.querySelector(".hero-fallback");
+    if(!model||!fallback) return;
+    const showModel=()=>{ model.style.display="block"; fallback.style.display="none"; };
+    const showFallback=()=>{ model.style.display="none"; fallback.style.display="block"; };
+    model.addEventListener("load",showModel);
+    model.addEventListener("error",showFallback);
+  })();
 })();
