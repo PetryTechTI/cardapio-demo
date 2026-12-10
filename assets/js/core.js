@@ -373,6 +373,8 @@ const TRADUCOES = {
     "toast-informe-endereco": "Informe o endereço de entrega",
     "toast-informe-bairro": "Informe o bairro",
     "toast-informe-horario": "Informe o horário de agendamento",
+    "btn-chamar-garcom": "Chamar Garçom",
+    "garcom-chamado": "Garçom chamado para a mesa",
     "toast-informe-mesa": "Informe o número da mesa",
     // Config admin modalidades
     "config-modalidades": "Modalidades de pedido",
@@ -583,6 +585,8 @@ const TRADUCOES = {
     "toast-informe-endereco": "Enter delivery address",
     "toast-informe-bairro": "Enter neighborhood",
     "toast-informe-horario": "Enter scheduled time",
+    "btn-chamar-garcom": "Call Waiter",
+    "garcom-chamado": "Waiter called for table",
     "toast-informe-mesa": "Enter table number",
     "config-modalidades": "Order Modalities",
     "config-aceita-delivery": "Accept Delivery",
@@ -792,6 +796,8 @@ const TRADUCOES = {
     "toast-informe-endereco": "Ingrese la dirección de entrega",
     "toast-informe-bairro": "Ingrese el barrio",
     "toast-informe-horario": "Ingrese la hora programada",
+    "btn-chamar-garcom": "Llamar Mesero",
+    "garcom-chamado": "Mesero llamado para la mesa",
     "toast-informe-mesa": "Ingrese el número de mesa",
     "config-modalidades": "Modalidades de Pedido",
     "config-aceita-delivery": "Aceptar Delivery",
@@ -1009,6 +1015,7 @@ async function carregarDadosAdmin(slug){
         if(dados.status_assinatura === "suspenso"){
           aplicarSuspensaoOverlay(dados);
         }
+        reaplicarEstadoLojaPublica();
         return true;
       }
     }catch(e){ console.warn("[Supabase] carregarDadosAdmin fallback:", e.message); }
@@ -1021,6 +1028,7 @@ async function carregarDadosAdmin(slug){
     PRATOS = nicho.pratos.map(p => ({ ...p }));
     aplicarTituloEFavicon(RESTAURANTE);
     if(RESTAURANTE.tema_arquivo) injetarTemaCSS(RESTAURANTE.tema_arquivo);
+    reaplicarEstadoLojaPublica();
     return true;
   }
 
@@ -1039,6 +1047,7 @@ async function carregarDadosAdmin(slug){
     if(d.horario) RESTAURANTE.horario = d.horario;
     if(d.telefone) RESTAURANTE.telefone = d.telefone;
     if(d.pix) RESTAURANTE.pix = d.pix;
+    if(d.pixTipo) RESTAURANTE.pixTipo = d.pixTipo;
     if(d.ativo !== undefined) RESTAURANTE.ativo = d.ativo;
     if(d.owner_id) RESTAURANTE.owner_id = d.owner_id;
     if(d.pratos && Array.isArray(d.pratos) && d.pratos.length){
@@ -1048,6 +1057,7 @@ async function carregarDadosAdmin(slug){
         return { ...padrao, ...p, imagem: p.imagem || padrao.imagem };
       });
     }
+    reaplicarEstadoLojaPublica();
     return true;
   }catch(e){
     return false;
@@ -1259,3 +1269,46 @@ function aplicarSuspensaoOverlay(restaurante){
   document.head.appendChild(estilo);
   document.body.appendChild(aviso);
 }
+
+/* ============ GATE DA LOJA: aberto/fechado + horário por dia da semana ============
+   Combina o master toggle do admin (petry3d_loja_ativa) com o horário do dia
+   corrente lido de RESTAURANTE.horario (formato admin: "Segunda: 24h; Terça: 24h; ...").
+   Usado no cardápio público para bloquear a finalização quando a loja está fechada.
+*/
+const DIAS_SEMANA = ["domingo","segunda","terca","quarta","quinta","sexta","sabado"];
+function lerTextoHorarioDiaSemana(){
+  const h = String(RESTAURANTE.horario || "");
+  const mapa = {};
+  h.split(";").forEach(p=>{ const m=p.match(/^([^:]+):\s*(.*)$/); if(m) mapa[m[1].trim().toLowerCase()] = m[2].trim(); });
+  const dia = DIAS_SEMANA[new Date().getDay()];
+  return mapa[dia] || "";
+}
+function textoHorarioIndicaFechado(texto){
+  const t = (texto||"").toLowerCase().trim();
+  if(!t) return false;   // sem config de horário: não bloqueia
+  if(t==="fechado") return true;
+  if(t==="24h" || t==="aberto" || t==="open") return false;
+  // intervalo tipo "12h–22h" / "12:00-22:00"
+  const m = t.match(/(\d{1,2})[:h]?(\d{2})?\s*[–—-]\s*(\d{1,2})[:h]?(\d{2})?/);
+  if(m){
+    const agora = new Date();
+    const hi=parseInt(m[1],10), mi=parseInt(m[2]||"0",10);
+    const hf=parseInt(m[3],10), mf=parseInt(m[4]||"0",10);
+    const inicio=new Date(); inicio.setHours(hi,mi,0,0);
+    const fim=new Date(); fim.setHours(hf,mf,0,0);
+    if(fim<=inicio) fim.setDate(fim.getDate()+1); // intervalo que passa da meia-noite
+    return agora < inicio || agora > fim;
+  }
+  return false;
+}
+function lojaEstaAberta(){
+  const salvo = localStorage.getItem("petry3d_loja_ativa");
+  const ativo = salvo === null ? true : salvo === "true";
+  if(!ativo) return false;
+  return !textoHorarioIndicaFechado(lerTextoHorarioDiaSemana());
+}
+window.lojaEstaAberta = lojaEstaAberta;
+function reaplicarEstadoLojaPublica(){
+  if(typeof window.aplicarEstadoLojaPublico === "function") window.aplicarEstadoLojaPublico();
+}
+window.reaplicarEstadoLojaPublica = reaplicarEstadoLojaPublica;

@@ -2680,3 +2680,61 @@ body.tema-claro .prato-skeleton .sk-qtd { background: var(--surface-2); }
   .viewer-wrapper { width: 96vw; height: 82vh; }
   .footer-item { font-size: 10px; padding: 6px 4px; }
 }
+
+/* ── Bloco 3 — Mesa vs Delivery, garçom, observações, estado da loja ── */
+.pill-status {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11px; font-weight: 800; letter-spacing: 0.3px;
+  padding: 6px 10px; border-radius: 20px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--muted); text-transform: uppercase;
+}
+.pill-aberto { color: var(--success); border-color: var(--success); background: rgba(46, 204, 113, 0.10); }
+.pill-fechado { color: var(--danger); border-color: var(--danger); background: rgba(231, 76, 60, 0.10); }
+
+/* Modalidade de pedido */
+.modalidade-opcoes { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.modalidade-btn {
+  flex: 1; min-width: 90px; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--bg); color: var(--muted);
+  font-size: 12px; font-weight: 800; cursor: pointer; transition: var(--transition-fast);
+  text-align: center; gap: 6px; display: inline-flex; align-items: center; justify-content: center;
+}
+.modalidade-btn:hover { border-color: var(--gold); color: var(--gold); background: var(--surface); }
+.modalidade-btn.active {
+  border-color: var(--gold); background: var(--gold); color: #040404; box-shadow: var(--gold-glow);
+}
+.modalidade-ajuda { margin-top: 6px; font-size: 11px; color: var(--muted); min-height: 14px; }
+
+/* Campos condicionais por modalidade */
+.campo-condicional { margin-top: 12px; padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); display: none; }
+.campo-condicional.visivel { display: block; }
+.campo-condicional label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.3px; color: var(--muted); font-weight: 700; margin-bottom: 6px; }
+.mesa-input { display: flex; align-items: center; gap: 8px; }
+.btn-garcom {
+  width: 100%; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--bg); color: var(--text); font-size: 12px; font-weight: 800;
+  cursor: pointer; transition: var(--transition-fast); display: inline-flex;
+  align-items: center; justify-content: center; gap: 6px;
+}
+.btn-garcom:hover { border-color: var(--gold); color: var(--gold); background: var(--surface); box-shadow: var(--elev-glow); }
+.btn-garcom:active { transform: scale(0.97); }
+
+/* Observações */
+.obs-input { margin-top: 12px; }
+#carrinho-obs { width: 100%; min-height: 56px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); padding: 10px 12px; resize: vertical; font: inherit; font-size: 13px; }
+#carrinho-obs:focus { outline: none; border-color: var(--gold); }
+
+/* Estado da loja aberta/fechada (pílulas no topo) */
+#info-horario { font-size: 11px; color: var(--muted); }
+
+/* Pix tipo linha (admin) e label (público) */
+.pix-tipo-row { display: flex; gap: 8px; align-items: flex-end; }
+.pix-tipo-row input { flex: 1; }
+.pix-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.3px; color: var(--muted); margin-bottom: 6px; }
+
+/* Mobile: refinamentos Bloco 3 */
+@media (max-width: 768px){
+  .modalidade-btn { min-width: unset; flex: 1 1 45%; }
+  .btn-garcom { padding: 9px 10px; font-size: 11px; }
+  #carrinho-obs { min-height: 48px; }
+}

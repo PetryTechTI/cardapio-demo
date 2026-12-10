@@ -53,7 +53,11 @@ function abrirPix(valor){
   const payload=chave?gerarPayloadPix(chave,valor,txid):"";
   pixValorEl.textContent=formatarPreco(valor);
   pixValorInstrucaoEl.textContent=formatarPreco(valor);
-  pixCodigoEl.textContent=chave?chave:"(Cadastre a Chave Pix no painel admin)";
+  const tipoPix = RESTAURANTE.pixTipo || "cpf";
+  const labelTipo = { cpf:"CPF", cnpj:"CNPJ", celular:"Celular", aleatoria:"Aleatória" }[tipoPix] || tipoPix;
+  const tipoEl = document.getElementById("pix-tipo-label");
+  if(tipoEl) tipoEl.textContent = chave ? ("Chave Pix · "+labelTipo) : "Chave Pix";
+  pixCodigoEl.textContent = chave ? chave : "(Cadastre a Chave Pix no painel admin)";
   pixQrEl.innerHTML="";
   if(payload&&window.QRCode){
     QRCode.toCanvas(pixQrEl,payload,{width:210,margin:2,color:{dark:"#000000",light:"#ffffff"}},()=>{});

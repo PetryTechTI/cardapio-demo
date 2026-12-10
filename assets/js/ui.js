@@ -341,7 +341,34 @@ function sortearPrato(){
 function processarURLInicial(){
   const params=new URLSearchParams(window.location.search); const id=params.get("prato");
   if(id){ const p=PRATOS.find(x=>x.id==id); if(p){ setTimeout(()=>(p.has3d?abrirViewer(p):abrirDetalhes(p)),300); } }
+  // Suporte a link direto de mesa: ?mesa=X preenche o número da mesa no carrinho (separação Mesa vs Delivery)
+  const mesa = params.get("mesa");
+  if(mesa){
+    const im=document.getElementById("carrinho-input-mesa");
+    if(im){ im.value=mesa; im.dispatchEvent(new Event("input")); }
+  }
 }
+
+/* ============ GATE: CHAMAR GARÇOM ============
+   Só está disponível quando há uma mesa informada (modalidade Mesa).
+   Registra a chamada no localStorage para o restaurante atender a mesa.
+*/
+window.chamarGarcom = function(){
+  const im=document.getElementById("carrinho-input-mesa");
+  const mesa = (im && im.value.trim()) || localStorage.getItem("petry3d_mesa") || "";
+  if(!mesa){
+    mostrarToast((TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"])["toast-informe-mesa"]);
+    if(im) im.focus();
+    return;
+  }
+  const chamada = { mesa, hora: new Date().toISOString(), status: "aguardando" };
+  let chamadas = [];
+  try{ chamadas = JSON.parse(localStorage.getItem("petry3d_chamadas_garcom")||"[]"); }catch(e){ chamadas = []; }
+  chamadas.push(chamada);
+  try{ localStorage.setItem("petry3d_chamadas_garcom", JSON.stringify(chamadas)); }catch(e){}
+  const t=TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"];
+  mostrarToast((t["garcom-chamado"]||"Garçom chamado")+" para a mesa "+mesa);
+};
 
 /* ============ CATEGORIA PERSISTENTE ============ */
 function carregarCategoria(){

@@ -504,8 +504,17 @@
             <input type="text" id="input-mesa" value="Sua Mesa">
           </div>
           <div class="form-group">
-            <label>Chave Pix (CPF/CNPJ/e-mail/celular)</label>
-            <input type="text" id="input-pix" value="" placeholder="Ex: 123.456.789-00">
+            <label>Chave Pix</label>
+            <div class="pix-tipo-row" style="display:flex; gap:8px; align-items:flex-end;">
+              <input type="text" id="input-pix" value="" placeholder="Ex: 123.456.789-00" style="flex:1;">
+              <select id="input-pix-tipo" style="width:140px; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:12px;">
+                <option value="cpf">CPF</option>
+                <option value="cnpj">CNPJ</option>
+                <option value="celular">Celular</option>
+                <option value="aleatoria">Aleatória</option>
+              </select>
+            </div>
+            <p style="font-size:11px; color:var(--muted); margin-top:6px;">Tipo da chave Pix cadastrada (exibido no cardápio do cliente ao pagar).</p>
           </div>
         </div>
         <button class="btn" id="btn-salvar-dados" onclick="salvarDados()">Salvar dados do restaurante</button>
@@ -1292,6 +1301,7 @@
       document.getElementById("input-telefone").value = d.telefone;
       document.getElementById("input-mesa").value = d.mesa;
       document.getElementById("input-pix").value = d.pix || "";
+      document.getElementById("input-pix-tipo").value = d.pixTipo || "cpf";
       document.getElementById("admin-nome") && (document.getElementById("admin-nome").textContent = d.nome);
       document.getElementById("admin-endereco") && (document.getElementById("admin-endereco").textContent = d.endereco);
       document.getElementById("admin-horario") && (document.getElementById("admin-horario").textContent = d.horario);
@@ -3092,6 +3102,7 @@
           telefone: document.getElementById("input-telefone").value.trim() || PADRAO.telefone,
           mesa: document.getElementById("input-mesa").value.trim() || PADRAO.mesa,
           pix: document.getElementById("input-pix").value.trim() || "",
+          pixTipo: document.getElementById("input-pix-tipo") ? document.getElementById("input-pix-tipo").value : "cpf",
           ativo: toggleLojaEl ? toggleLojaEl.classList.contains("ativo") : true,
           pratos: pratosAdmin
         };

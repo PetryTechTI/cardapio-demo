@@ -424,6 +424,7 @@
           <label data-i18n="label-numero-mesa">Número da mesa</label>
           <input type="number" id="carrinho-input-mesa" min="1" placeholder="Ex: 4" data-i18n-placeholder="placeholder-mesa">
         </div>
+        <button type="button" class="btn btn-garcom" id="btn-chamar-garcom" onclick="chamarGarcom()" data-i18n="btn-chamar-garcom">Chamar Garçom</button>
       </div>
       <div class="campo-condicional" id="campos-delivery">
         <div class="endereco-entrega">
@@ -616,7 +617,7 @@
       <div class="pix-valor"><span id="pix-valor-total">R$ 0,00</span></div>
       <div id="pix-qrcode"></div>
       <div class="pix-copia">
-        <div class="pix-label">Chave Pix</div>
+        <div class="pix-label" id="pix-tipo-label">Chave Pix</div>
         <div class="pix-codigo" id="pix-codigo">—</div>
         <button class="btn-copia-pix" id="btn-copia-pix">Copiar código Pix</button>
       </div>
@@ -679,25 +680,28 @@
     })();
 
     // Loja aberta/fechada — sincronizada com o painel admin via localStorage (petry3d_loja_ativa)
+    // e gating por horário do dia da semana (RESTAURANTE.horario, preenchido no admin).
     (function(){
       const pillAberto = document.getElementById('pill-aberto');
       const pillFechado = document.getElementById('pill-fechado');
       const btnFinalizar = document.getElementById('btn-finalizar');
       const infoHorario = document.getElementById('info-horario');
       function aplicarEstadoLojaPublico(){
-        const salvo = localStorage.getItem('petry3d_loja_ativa');
-        const ativo = salvo === null ? true : salvo === 'true';
+        const ativo = typeof window.lojaEstaAberta === "function"
+          ? window.lojaEstaAberta()
+          : (localStorage.getItem('petry3d_loja_ativa') === null ? true : localStorage.getItem('petry3d_loja_ativa') === 'true');
         window.lojaAberta = ativo;
         if(pillAberto && pillFechado){
           pillAberto.style.display = ativo ? 'inline-flex' : 'none';
           pillFechado.style.display = ativo ? 'none' : 'inline-flex';
         }
-        if(infoHorario && !ativo){
-          infoHorario.textContent = 'Fechado no momento';
+        if(infoHorario){
+          infoHorario.textContent = ativo ? '' : 'Fechado no momento';
         }
         // O botão de finalizar pedido é re-avaliado em atualizarCarrinho() (carrinho.js)
         if(btnFinalizar && !ativo) btnFinalizar.disabled = true;
       }
+      window.aplicarEstadoLojaPublico = aplicarEstadoLojaPublico;
       aplicarEstadoLojaPublico();
     })();
   </script>
