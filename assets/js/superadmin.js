@@ -166,6 +166,39 @@ function chipLabel(status){
   }
 }
 
+/* ---------- helpers: trial, senha, kit de acesso ---------- */
+function diasRestantesTrial(r){
+  if(r.status !== "trial" || !r.dataVencimento) return 0;
+  const hoje = new Date(); hoje.setHours(0,0,0,0);
+  const venc = new Date(r.dataVencimento); venc.setHours(0,0,0,0);
+  return Math.max(0, Math.ceil((venc - hoje)/(1000*60*60*24)));
+}
+function gerarSenhaForte(len=12){
+  const chars="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*";
+  let s=""; for(let i=0;i<len;i++) s+=chars.charAt(Math.floor(Math.random()*chars.length));
+  return s;
+}
+function preencherSenhaForte(){
+  const el = document.getElementById("sa-senha") || document.getElementById("sa-ed-senha");
+  if(el){ el.value = gerarSenhaForte(); mostrarToast("Senha forte gerada", "info"); }
+}
+function copiarKitAcesso(r){
+  const kit = [
+    "🍽️ Cardápio Petry 3D — Kit de acesso",
+    "",
+    "Restaurante: " + r.nome,
+    "Slug: " + r.slug,
+    "Cardápio público: index.html?r=" + r.slug,
+    "Painel admin: admin.html?r=" + r.slug,
+    "E-mail do dono: " + (r.emailDono||"—"),
+    "Senha: definida no cadastro do dono",
+    "",
+    "Acesse o painel admin para gerenciar cardápio, mesas, comandas e pedidos."
+  ].join("\n");
+  navigator.clipboard.writeText(kit).then(()=>mostrarToast("Kit de acesso copiado! Cole no WhatsApp do dono.", "sucesso"))
+  .catch(()=>mostrarToast("Não foi possível copiar o kit", "erro"));
+}
+
 /* ---------- busca/filtro ---------- */
 function aplicarFiltro(texto){
   filtroAtivo = (texto || "").trim().toLowerCase();
@@ -196,6 +229,20 @@ function renderVisao(){
   document.getElementById("sa-suspensos").textContent = susp;
   document.getElementById("sa-mrr").textContent = formatarMoeda(mrr);
   document.getElementById("sa-ativos-pagos").textContent = ativosPagos.length;
+
+  // Alertas: trials vencendo (<= 7 dias) e inadimplentes
+  const alertasEl = document.getElementById("sa-alertas");
+  if(alertasEl){
+    const vencendo = restaurantesFiltrados().filter(r => r.status === "trial" && diasRestantesTrial(r) <= 7 && diasRestantesTrial(r) > 0);
+    const expirados = restaurantesFiltrados().filter(r => r.status === "trial" && diasRestantesTrial(r) === 0);
+    const partes = [];
+    if(vencendo.length) partes.push("⚠ " + vencendo.length + " trial(es) vencendo em " + vencendo.map(r=>diasRestantesTrial(r)+"d ("+escapeHtml(r.nome)+")").join(", "));
+    if(expirados.length) partes.push("𔒃 " + expirados.length + " trial(es) expirado(s): " + expirados.map(r=>escapeHtml(r.nome)).join(", "));
+    if(inad) partes.push("𒑘 " + inad + " inadimplente(s)");
+    alertasEl.textContent = partes.length ? partes.join(" · ") : "Sem alertas pendentes.";
+    alertasEl.style.color = partes.length ? "var(--sa-inadimplente)" : "var(--muted-admin)";
+    alertasEl.style.fontWeight = partes.length ? "700" : "400";
+  }
 }
 
 function renderListaSecao(){
@@ -219,13 +266,22 @@ function renderListaSecao(){
         <td style="font-family:'Courier New',Courier,monospace; font-size:12px; color:var(--muted-admin);">${escapeHtml(r.slug)}</td>
         <td style="font-size:12px; color:var(--text-admin);">${dominioLink}</td>
         <td><span class="tag-chip ${chipClass(r.status)}">${chipLabel(r.status)}</span></td>
-        <td style="font-size:12px; color:var(--muted-admin);">${formatarData(r.dataVencimento)}</td>
+        <td style="font-size:12px; color:var(--muted-admin);">
+          ${formatarData(r.dataVencimento)}
+          ${r.status === "trial" ? "<br><span style='font-size:10px; color:var(--sa-trial); font-weight:800;'>Trial: " + diasRestantesTrial(r) + " dia(s)</span>" : ""}
+        </td>
         <td style="font-size:12px; font-variant-numeric:tabular-nums; color:var(--text-admin);">${formatarMoeda(r.valor)}</td>
         <td style="font-size:12px; font-variant-numeric:tabular-nums; color:var(--muted-admin);">${r.status === "ativo" ? formatarMoeda(r.valor) : "—"}</td>
         <td style="text-align:right;">
           <a href="index.html?r=${encodeURIComponent(r.slug)}" target="_blank" class="acao" title="Cardápio">Cardápio</a>
           <a href="admin.html?r=${encodeURIComponent(r.slug)}" target="_blank" class="acao" title="Editar cardápio">Editar</a>
           <span class="acao" onclick="abrirModalEditar(${r.id})" title="Configurações">⚙</span>
+          <div style="display:flex; gap:4px; flex-wrap:wrap; margin-top:6px;">
+            ${r.status === "trial" ? `<button class="acao btn-sm" onclick="acaoRapida('ativo')" title="Ativo +30d" style="color:var(--gold-admin);">Ativo +30d</button>` : ""}
+            ${r.status === "ativo" ? `<button class="acao btn-sm" onclick="acaoRapida('inadimplente')" title="Inadimplente" style="color:var(--sa-inadimplente);">Inadimplente</button>` : ""}
+            ${(r.status === "inadimplente" || r.status === "suspenso") ? `<button class="acao btn-sm" onclick="acaoRapida('ativo')" title="Reativar / Ativo +30d" style="color:var(--success-admin);">Reativar</button>` : ""}
+            ${r.status !== "suspenso" ? `<button class="acao btn-sm" onclick="acaoRapida('suspenso')" title="Suspender" style="color:var(--sa-suspenso);">Suspender</button>` : ""}
+          </div>
           <button class="acao" onclick="excluirRestaurante(${r.id})" title="Excluir restaurante" style="color:var(--error-admin); cursor:pointer;">🗑️</button>
         </td>
       </tr>
@@ -245,17 +301,27 @@ function renderFinanceiro(){
   document.getElementById("fin-trial").textContent = trial;
   document.getElementById("fin-inadimplentes").textContent = inad;
   document.getElementById("fin-suspensos").textContent = susp;
+  const mrrPotencial = lista.filter(r => r.status === "trial").reduce((acc, r) => acc + r.valor, 0);
+  document.getElementById("fin-mrr-potencial").textContent = formatarMoeda(mrrPotencial);
   const tbody = document.getElementById("tbody-financeiro");
   if(!tbody) return;
-  tbody.innerHTML = lista.map(r => `
+  tbody.innerHTML = lista.map(r => {
+    const telefone = r.telefone ? encodeURIComponent(r.telefone.replace(/\D/g,"")) : "";
+    const msg = encodeURIComponent("Olá " + escapeHtml(r.nome) + "! Seu plano do Cardápio Petry 3D está pendente. Regularize para continuar usando o cardápio e o PDV. Obrigado!");
+    const waUrl = telefone ? ("https://wa.me/"+telefone+"?text="+msg) : "#";
+    return `
     <tr>
       <td style="font-weight:700; color:var(--text-admin);">${escapeHtml(r.nome)}</td>
       <td style="font-size:12px; color:var(--muted-admin);">${r.status}</td>
       <td style="font-size:12px; font-variant-numeric:tabular-nums; color:var(--text-admin);">${formatarMoeda(r.valor)}</td>
       <td><span class="tag-chip ${chipClass(r.status)}">${chipLabel(r.status)}</span></td>
       <td style="font-size:12px; color:var(--muted-admin);">${formatarData(r.dataVencimento)}</td>
+      <td style="text-align:right;">
+        ${telefone ? `<a href="${waUrl}" target="_blank" class="acao" title="Cobrar via WhatsApp">💬 Cobrar</a>` : `<span class="acao" style="color:var(--muted-admin);">—</span>`}
+      </td>
     </tr>
-  `).join("");
+  `;
+  }).join("");
 }
 
 /* ---------- white-label / temas ---------- */
@@ -264,6 +330,51 @@ function renderWhitelabel(){
   // Os inputs estão no HTML; a leitura/salva persiste via localStorage quando Supabase estiver offline.
   const temaSalvo = localStorage.getItem("petry3d_wl_tema") || "escuro";
   document.getElementById("wl-tema-padrao").value = temaSalvo;
+
+  // Lista de temas disponíveis em assets/css/themes/
+  const temas = [
+    { arquivo: "escuro",        nome: "Escuro (Dark & Gold)", desc: "Padrão da plataforma. Fundo profundo com brilho dourado." },
+    { arquivo: "bistro-dourado", nome: "Bistro Dourado", desc: "Ouro quente, âmbar e fundo escuro profundo." },
+    { arquivo: "burger-ember",  nome: "Burger Ember", desc: "Brasa laranja e ouro quente (Dark & Gold)." },
+    { arquivo: "sushi-obsidian",nome: "Sushi Obsidian", desc: "Obsidiana escura, verde esmeralda e azul profundo." }
+  ];
+  const listaEl = document.getElementById("wl-lista-temas");
+  if(listaEl){
+    listaEl.innerHTML = temas.map(t => `
+      <div style="display:flex; align-items:center; gap:12px; padding:10px 14px; border:1px solid var(--border-admin); border-radius:12px; background:var(--surface-admin); margin-bottom:8px;">
+        <div style="flex:1;">
+          <div style="font-weight:800; color:var(--text-admin);">${escapeHtml(t.nome)}</div>
+          <div style="font-size:11px; color:var(--muted-admin);">${escapeHtml(t.desc)}</div>
+          <div style="font-size:11px; font-family:'Courier New',Courier,monospace; color:var(--gold-admin); margin-top:4px;">assets/css/themes/${t.arquivo}.css</div>
+        </div>
+        <button class="btn btn-sm btn-outline" onclick="copiarTexto('assets/css/themes/${t.arquivo}.css')" style="font-size:11px; padding:6px 10px;">Copiar caminho</button>
+        <button class="btn btn-sm" style="font-size:11px; padding:6px 10px; background:var(--gold-admin); color:#040404;" onclick="aplicarTemaPreview('${t.arquivo}')">Aplicar preview</button>
+      </div>
+    `).join("");
+  }
+
+  // Instrução CNAME / DNS para domínios customizados
+  const dnsEl = document.getElementById("wl-dns-instrucao");
+  if(dnsEl){
+    dnsEl.innerHTML = `
+      <div style="padding:14px 18px; border:1px solid var(--border-admin); border-radius:12px; background:var(--surface-admin); margin-top:14px;">
+        <div style="font-weight:800; color:var(--gold-admin); margin-bottom:6px;">🔗 Domínio customizado (CNAME / DNS)</div>
+        <div style="font-size:12px; color:var(--muted-admin); line-height:1.6; margin-bottom:8px;">
+          Para whitelabel de um restaurante, crie um registro <b>CNAME</b> no DNS do domínio do cliente (ex: <code>cardapio.seumarca.com.br</code>) apontando para o endereço alvo da plataforma (ex: <code>seu-app.vercel.app</code> ou o domínio do GitHub Pages).
+        </div>
+        <div style="font-size:12px; color:var(--muted-admin); line-height:1.6;">
+          Depois, informe o domínio no cadastro/edição do restaurante (campo "Domínio customizado") e salve. O cardápio público será servido sob esse domínio com o tema selecionado.
+        </div>
+      </div>`;
+  }
+}
+
+function copiarTexto(texto){
+  navigator.clipboard.writeText(texto).then(()=>mostrarToast("Copiado: "+texto, "sucesso")).catch(()=>mostrarToast("Não foi possível copiar", "erro"));
+}
+
+function aplicarTemaPreview(arquivo){
+  mostrarToast("Tema preview: " + arquivo + " (aplicado ao cardápio do restaurante ao salvar)", "info");
 }
 
 /* ---------- navegação por abas ---------- */
@@ -496,9 +607,32 @@ function escapeHtml(texto){
   return div.innerHTML;
 }
 
+/* ---------- drawer sidebar mobile (super-admin) ---------- */
+function toggleDrawerSA(){
+  const sidebar=document.getElementById("sidebar-admin");
+  const backdrop=document.getElementById("drawer-backdrop-sa");
+  const aberto = sidebar && sidebar.classList.contains("aberto");
+  if(aberto){ fecharDrawerSA(); } else { abrirDrawerSA(); }
+}
+function abrirDrawerSA(){
+  const sidebar=document.getElementById("sidebar-admin");
+  const backdrop=document.getElementById("drawer-backdrop-sa");
+  if(sidebar) sidebar.classList.add("aberto");
+  if(backdrop) backdrop.classList.add("aberto");
+  document.body.classList.add("drawer-aberto");
+}
+function fecharDrawerSA(){
+  const sidebar=document.getElementById("sidebar-admin");
+  const backdrop=document.getElementById("drawer-backdrop-sa");
+  if(sidebar) sidebar.classList.remove("aberto");
+  if(backdrop) backdrop.classList.remove("aberto");
+  document.body.classList.remove("drawer-aberto");
+}
+
 /* ---------- bootstrap (executa ao carregar o script) ---------- */
 document.addEventListener("DOMContentLoaded", () => {
   iniciarSuperAdmin();
+  document.addEventListener("keydown",(e)=>{ if(e.key==="Escape") fecharDrawerSA(); });
 });
 
 // Exponibiliza funções chamadas via onclick no HTML
@@ -522,3 +656,6 @@ window.abrirSecao = abrirSecao;
 window.vincularNav = vincularNav;
 window.renderFinanceiro = renderFinanceiro;
 window.renderWhitelabel = renderWhitelabel;
+window.toggleDrawerSA = toggleDrawerSA;
+window.abrirDrawerSA = abrirDrawerSA;
+window.fecharDrawerSA = fecharDrawerSA;

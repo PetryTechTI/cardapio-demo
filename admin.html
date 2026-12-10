@@ -2909,7 +2909,8 @@
       if(!container) return;
       const t = document.createElement("div");
       t.className = "toast-admin " + tipo;
-      t.innerHTML = `<span class="icone">${tipo==="sucesso"?"✓":tipo==="erro"?"✕":"ℹ"}</span><span class="msg">${escapeHtml(texto)}</span>`;
+      const iconeMap = { sucesso:"✓", erro:"✕", alerta:"𔔣", info:"ℹ" };
+      t.innerHTML = `<span class="icone">${iconeMap[tipo]||"ℹ"}</span><span class="msg">${escapeHtml(texto)}</span>`;
       container.appendChild(t);
       t.classList.add("mostrar");
       setTimeout(()=>{
@@ -2931,9 +2932,98 @@
       if(ativa && ativa.id === "sec-pedidos"){ renderPedidos(); }
     }
     window.addEventListener("storage", (e)=>{
-      // O cardápio do cliente grava petry3d_pedidos em outra aba; aqui avisamos o admin.
+      // O cardápio do cliente grava em outra aba; aqui avisamos o admin em tempo real.
       if(e.key === "petry3d_pedidos" && e.newValue){ notificarNovoPedido(); }
+      if(e.key === "petry3d_chamadas_garcom" || e.key === "petry3d_comandas"){
+        verificarAoVivo();
+      }
     });
+
+    /* -------- Som discreto via Web Audio API (sem arquivo mp3 externo) -------- */
+    let contextoAudio = null;
+    function garantirContextoAudio(){
+      if(!contextoAudio && typeof AudioContext !== "undefined"){
+        try{ contextoAudio = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ contextoAudio = null; }
+      }
+      return contextoAudio;
+    }
+    function tocarSomAlerta(){
+      try{
+        const ctx = garantirContextoAudio();
+        if(!ctx) return;
+        const agora = ctx.currentTime;
+        const osc1 = ctx.createOscillator(); const g1 = ctx.createGain();
+        const osc2 = ctx.createOscillator(); const g2 = ctx.createGain();
+        osc1.type="sine"; osc2.type="sine";
+        osc1.frequency.setValueAtTime(932, agora);
+        osc2.frequency.setValueAtTime(1245, agora);
+        g1.gain.setValueAtTime(0.14, agora); g1.gain.exponentialRampToValueAtTime(0.001, agora+0.4);
+        g2.gain.setValueAtTime(0.14, agora); g2.gain.exponentialRampToValueAtTime(0.001, agora+0.4);
+        osc1.connect(g1); osc2.connect(g2); g1.connect(ctx.destination); g2.connect(ctx.destination);
+        osc1.start(agora); osc2.start(agora);
+        osc1.stop(agora+0.4); osc2.stop(agora+0.4);
+      }catch(e){ /* som não crítico */ }
+    }
+
+    /* -------- Alerta ao vivo: novo pedido, conta pedida e chamado de garçom -------- */
+    function mostrarAlertaAoVivo(texto){
+      tocarSomAlerta();
+      mostrarToast(texto, "alerta");
+      const ativa = document.querySelector(".section.ativa");
+      if(ativa && (ativa.id==="sec-visao" || ativa.id==="sec-pedidos")) renderVisao();
+      if(ativa && ativa.id==="sec-comandas") renderComandas();
+      if(ativa && ativa.id==="sec-mesas") renderMesas();
+    }
+
+    let aoVivo = { pedidos: 0, chamadas: 0, contas: [] };
+    function lerContagemPedidos(){
+      try{ const l=JSON.parse(localStorage.getItem(CHAVE_PEDIDOS)||"[]"); return Array.isArray(l)?l.length:0; }catch(e){ return 0; }
+    }
+    function lerChamadasGarcom(){
+      try{ return JSON.parse(localStorage.getItem("petry3d_chamadas_garcom")||"[]"); }catch(e){ return []; }
+    }
+    function lerContasPedidas(){
+      try{
+        const l=JSON.parse(localStorage.getItem("petry3d_comandas")||"[]");
+        return Array.isArray(l)?l.filter(c=>c.status==="fechamento_solicitado"):[];
+      }catch(e){ return []; }
+    }
+    function verificarAoVivo(){
+      const np = lerContagemPedidos();
+      if(np > aoVivo.pedidos && aoVivo.pedidos > 0) mostrarAlertaAoVivo("Novo pedido recebido!");
+      aoVivo.pedidos = np;
+
+      const chamadas = lerChamadasGarcom();
+      if(chamadas.length > aoVivo.chamadas && aoVivo.chamadas > 0){
+        const ultima = chamadas[chamadas.length-1]||{};
+        mostrarAlertaAoVivo("Chamado de garçom para a mesa " + (ultima.mesa||"—") + "!");
+      }
+      aoVivo.chamadas = chamadas.length;
+
+      const contas = lerContasPedidas();
+      contas.filter(c=>!aoVivo.contas.includes(c.id)).forEach(c=>{
+        mostrarAlertaAoVivo("Conta pedida na mesa " + (c.mesa||"—") + "!");
+      });
+      aoVivo.contas = contas.map(c=>c.id);
+    }
+
+    function iniciarAlertaAoVivo(){
+      aoVivo.pedidos = lerContagemPedidos();
+      aoVivo.chamadas = lerChamadasGarcom().length;
+      aoVivo.contas = lerContasPedidas().map(c=>c.id);
+      // Polling de fallback (funciona sem credenciais do Supabase)
+      setInterval(verificarAoVivo, 4000);
+      // Realtime Supabase quando disponível
+      if(supabaseClient.disponivel()){
+        try{
+          const sb = supabaseClient.cliente();
+          const canal = sb.channel("admin-ao-vivo-"+(window.RESTAURANTE_ATIVO_ID||"default"));
+          canal.on("postgres_changes", { event: "INSERT", schema: "public", table: "pedidos" }, verificarAoVivo);
+          canal.on("postgres_changes", { event: "*", schema: "public", table: "comandas" }, verificarAoVivo);
+          canal.subscribe();
+        }catch(e){ console.warn("[Alerta ao vivo] realtime indisponível:", e.message); }
+      }
+    }
 
     // Inicializa Supabase (se credenciais configuradas) e carrega dados do restaurante ativo
     async function inicializarAdmin(){
@@ -3012,6 +3102,7 @@
       await carregarIdentidadeVisual();
       preencherFormulario();
       renderVisao();
+      iniciarAlertaAoVivo();
 
       // Atualiza título da página com o nome do restaurante
       const tituloEl = document.getElementById("pagina-titulo");

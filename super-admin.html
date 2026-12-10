@@ -140,7 +140,7 @@
 
   <!-- ============ PAINEL SUPER ADMIN ============ -->
   <div id="app" class="app">
-    <aside>
+    <aside id="sidebar-admin">
       <div class="aside-top">
         <div class="logo">SUPER<span>ADMIN</span></div>
       </div>
@@ -156,9 +156,13 @@
         <button class="btn-sair" onclick="sairSuperAdmin()">→ Sair</button>
       </div>
     </aside>
+    <div class="drawer-backdrop drawer-backdrop-sa" id="drawer-backdrop-sa" onclick="fecharDrawerSA()"></div>
     <div class="app-body">
     <header>
       <div class="header-left">
+        <button class="btn-drawer" id="btn-drawer-sa" aria-label="Abrir menu" onclick="toggleDrawerSA()">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="7" x2="21" y2="7"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="17" x2="21" y2="17"/></svg>
+        </button>
         <div id="pagina-titulo">Visão Geral</div>
       </div>
       <div class="header-actions">
@@ -234,6 +238,14 @@
           <div class="form-group" style="min-width:260px;">
             <label>Ações rápidas</label>
             <button class="btn" onclick="abrirModalNovo()">+ Novo Restaurante Enterprise</button>
+          </div>
+        </div>
+
+        <!-- Alertas ao vivo: trials vencendo e inadimplentes -->
+        <div class="row" style="margin-top:26px;">
+          <div class="form-group" style="min-width:340px;">
+            <label>Alertas</label>
+            <div id="sa-alertas" style="font-size:12px; color:var(--muted-admin); line-height:1.6;">—</div>
           </div>
         </div>
       </section>
@@ -313,6 +325,13 @@
             <div class="valor" id="fin-suspensos">0</div>
             <p>Contas bloqueadas</p>
           </div>
+          <div class="card card-stat" style="border-top-color:var(--sa-trial);">
+            <div class="stat-head">
+              <div class="stat-label">MRR potencial (trial)</div>
+            </div>
+            <div class="valor" id="fin-mrr-potencial">R$ 0,00</div>
+            <p>Receita se todos os trials converterem</p>
+          </div>
         </div>
         <div class="tabela-wrap" style="margin-top:26px;">
           <table class="tabela">
@@ -351,6 +370,12 @@
           </div>
           <button class="btn" onclick="mostrarToast('Configurações de white-label salvas', 'sucesso')">Salvar configurações</button>
         </div>
+
+        <div class="form-group" style="margin-top:24px;">
+          <label style="font-size:13px; font-weight:800; color:var(--text-admin);">Temas disponíveis (assets/css/themes/)</label>
+          <div id="wl-lista-temas"></div>
+        </div>
+        <div id="wl-dns-instrucao"></div>
       </section>
     </main>
 

@@ -228,6 +228,7 @@ main { flex: 1 1 auto; max-width: none; margin: 0; padding: 32px; overflow-y: au
 .toast-admin.sucesso { background: linear-gradient(180deg, var(--surface-admin), var(--surface-2-admin)); border-color: var(--success-admin); color: var(--success-admin); }
 .toast-admin.erro { border-color: var(--error-admin); color: var(--error-admin); }
 .toast-admin.info { border-color: var(--gold-admin); color: var(--gold-admin); }
+.toast-admin.alerta { border-color: var(--gold-admin) !important; color: var(--gold-admin) !important; box-shadow: 0 0 30px rgba(212,175,55,0.55); }
 .toast-admin .icone {
   font-size: 20px; flex-shrink: 0; filter: drop-shadow(0 0 8px currentColor);
 }
