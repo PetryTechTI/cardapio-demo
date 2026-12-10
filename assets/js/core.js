@@ -106,9 +106,18 @@ let CONFIG = {
   aceitaDelivery: true,
   aceitaRetirada: true,
   aceitaMesa: true,
+  aceitaGarcom: true,  // exibe o botão "Chamar Garçom" no modo Mesa
   tempoPreparoEstimado: 30,   // minutos
   horaAbertura: "",           // "HH:MM"
-  horaFechamento: ""          // "HH:MM"
+  horaFechamento: "",         // "HH:MM"
+  // Taxa de serviço (+10%) no Split Bill da Mesa
+  servicoDisponible: true,    // opção "+10% serviço" disponível no painel da comanda
+  servicoPadraoAtivo: true,   // já vem ativa por padrão
+  // Visibilidade de seções do cardápio público
+  mostrarReserva: true,       // exibe/oculta "Reservar mesa"
+  mostrarFiltroPreco: true,   // exibe/oculta o filtro de preço
+  // Bairros e taxas de entrega (Delivery): [{ nome, taxa }]
+  bairros: []
 };
 
 /* ============ WHITELABEL — domínios customizados, assinatura e temas ============ */
@@ -1191,11 +1200,28 @@ async function carregarIdentidadeVisual(restauranteId){
     CONFIG.aceitaDelivery = cfg.aceita_delivery !== false;
     CONFIG.aceitaRetirada = cfg.aceita_retirada !== false;
     CONFIG.aceitaMesa = cfg.aceita_mesa !== false;
+    CONFIG.aceitaGarcom = cfg.aceita_garcom !== false;
+    CONFIG.servicoDisponible = cfg.servico_disponible !== false;
+    CONFIG.servicoPadraoAtivo = cfg.servico_padrao_ativo !== false;
+    CONFIG.mostrarReserva = cfg.mostrar_reserva !== false;
+    CONFIG.mostrarFiltroPreco = cfg.mostrar_filtro_preco !== false;
     if(cfg.tempo_preparo_estimado != null) CONFIG.tempoPreparoEstimado = Number(cfg.tempo_preparo_estimado) || 30;
     if(cfg.hora_abertura != null) CONFIG.horaAbertura = String(cfg.hora_abertura);
     if(cfg.hora_fechamento != null) CONFIG.horaFechamento = String(cfg.hora_fechamento);
+    if(Array.isArray(cfg.bairros)) CONFIG.bairros = cfg.bairros;
   }
+  aplicarVisibilidadeSecoes();
   return cfg||null;
+}
+function aplicarVisibilidadeSecoes(){
+  const filtroPreco=document.querySelector(".filtro-preco");
+  if(filtroPreco) filtroPreco.style.display = CONFIG.mostrarFiltroPreco ? "" : "none";
+  const reservaLink=document.querySelector('a[onclick*="abrirReserva"]');
+  if(reservaLink) reservaLink.style.display = CONFIG.mostrarReserva ? "" : "none";
+  const reservaOverlay=document.getElementById("reserva-overlay");
+  if(reservaOverlay) reservaOverlay.style.display = CONFIG.mostrarReserva ? "" : "none";
+  const reservaCard=document.getElementById("reserva-card");
+  if(reservaCard) reservaCard.style.display = CONFIG.mostrarReserva ? "" : "none";
 }
 async function aplicarIdentidadeVisual(restauranteId){
   const cfg = await carregarIdentidadeVisual(restauranteId);

@@ -139,7 +139,7 @@ do $$
 declare tbl text;
 begin
   for tbl in select unnest(array[
-    'restaurante','pedidos','comandas','mesas','cupons',
+    'restaurante','pedidos','comandas','chamados_garcom','mesas','cupons',
     'configuracao','favoritos','avaliacoes'
   ]) loop
     execute format('grant select, insert, update, delete on table public.%I to anon, authenticated', tbl);
@@ -153,7 +153,7 @@ do $$
 declare tbl text;
 begin
   for tbl in select unnest(array[
-    'restaurante','pedidos','comandas','mesas','cupons',
+    'restaurante','pedidos','comandas','chamados_garcom','mesas','cupons',
     'configuracao','favoritos','avaliacoes'
   ]) loop
     execute format('alter table public.%I enable row level security', tbl);
@@ -226,6 +226,23 @@ create policy comandas_delete_por_restaurante on public.comandas
   );
 
 -- ------------------------------------------------------------
+-- 5b. POLITICAS - chamados_garcom (cliente insere; restaurante lê/atualiza)
+-- ------------------------------------------------------------
+drop policy if exists chamados_garcom_select on public.chamados_garcom;
+create policy chamados_garcom_select on public.chamados_garcom
+  for select using (
+    current_setting('app.restaurante_id', true) is not null
+  );
+drop policy if exists chamados_garcom_insert on public.chamados_garcom;
+create policy chamados_garcom_insert on public.chamados_garcom
+  for insert with check (true);
+drop policy if exists chamados_garcom_update on public.chamados_garcom;
+create policy chamados_garcom_update on public.chamados_garcom
+  for update using (
+    current_setting('app.restaurante_id', true) is not null
+  );
+
+-- ------------------------------------------------------------
 -- 6. Tabela public.superadmins - dona da SaaS (idempotente)
 -- ------------------------------------------------------------
 create table if not exists public.superadmins (
@@ -283,7 +300,7 @@ do $$
 declare tbl text;
 begin
   for tbl in select unnest(array[
-    'restaurante','pedidos','comandas','mesas','cupons',
+    'restaurante','pedidos','comandas','chamados_garcom','mesas','cupons',
     'configuracao','favoritos','avaliacoes'
   ]) loop
     execute format($f$

@@ -336,6 +336,11 @@ header.header-oculto { transform: translateY(-100%); }
   border-color: rgba(212,175,55,0.4);
   transform: translateY(-1px);
 }
+.mesa-badge.fixo-topo{
+  position:fixed; top:12px; left:50%; transform:translateX(-50%); z-index:1050;
+  background:linear-gradient(135deg,var(--gold),#b8860b); color:#040404;
+  border:1px solid rgba(255,255,255,0.3); box-shadow:0 8px 24px rgba(212,175,55,0.35);
+}
 .mesa-icon { font-size: 12px; filter: drop-shadow(0 0 8px rgba(197, 160, 89, 0.35)); }
 
 /* Bloco centro: busca */

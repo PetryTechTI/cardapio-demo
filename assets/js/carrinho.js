@@ -121,13 +121,14 @@ function atualizarCarrinho(){
     else desconto=cupomAplicado.valor;
     desconto=Math.min(desconto,subtotal);
   }
-  const total=subtotal-desconto;
+  const total=subtotal-desconto+taxaEntrega;
   subtotalEl.textContent=formatarPreco(subtotal);
   carrinhoDescontoEl.textContent="- "+formatarPreco(desconto);
   carrinhoDescontoEl.style.color=desconto>0?"var(--success)":"";
   totalEl.textContent=t["resumo-total-label"]+" "+formatarPreco(total);
   mesaCarrinhoEl.textContent=mesaSelecionada||"Não informada";
   btnFinalizar.disabled=!mesaSelecionada||mesaSelecionada.trim()==="";
+  mostrarTaxaEntregaUI();
   // Loja fechada (painel admin): bloqueia finalização do pedido
   if(typeof window.lojaAberta !== "undefined" && !window.lojaAberta) btnFinalizar.disabled = true;
   // Mantém o consumo da comanda sincronizado com o carrinho (modo mesa)
@@ -194,12 +195,13 @@ const mesaEl=document.getElementById("mesa-badge");
 
 function sincronizarMesaHeader(){
   const tm=TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"];
-  if(mesaSelecionada&&mesaSelecionada.trim()!==""){
+  const ativo = !!mesaSelecionada&&mesaSelecionada.trim()!=="";
+  if(ativo){
     if(mesaTexto) mesaTexto.textContent=tm["label-mesa"]+" "+mesaSelecionada;
-    if(mesaEl) mesaEl.style.display="inline-flex";
+    if(mesaEl){ mesaEl.style.display="inline-flex"; mesaEl.classList.add("fixo-topo"); }
   }else{
     if(mesaTexto) mesaTexto.textContent=tm["mesa-texto"];
-    if(mesaEl) mesaEl.style.display="none";
+    if(mesaEl){ mesaEl.style.display="none"; mesaEl.classList.remove("fixo-topo"); }
   }
 }
 function abrirInputMesa(){
@@ -307,6 +309,7 @@ document.getElementById("btn-ok-confirmacao").addEventListener("click",()=>{
 let modalidadeSelecionada = "mesa";   // "delivery" | "retirada" | "mesa"
 let enderecoEntrega = "";
 let bairroEntrega = "";
+let taxaEntrega = 0;
 let horarioAgendamento = "";
 
 const btnModalidadeMesa=document.getElementById("modalidade-mesa");
@@ -364,9 +367,44 @@ if(btnModalidadeMesa) btnModalidadeMesa.addEventListener("click",()=>selecionarM
 if(btnModalidadeDelivery) btnModalidadeDelivery.addEventListener("click",()=>selecionarModalidade("delivery"));
 if(btnModalidadeRetirada) btnModalidadeRetirada.addEventListener("click",()=>selecionarModalidade("retirada"));
 if(inputEndereco) inputEndereco.addEventListener("input",()=>{ enderecoEntrega=inputEndereco.value.trim(); atualizarEstadoFinalizar(); });
-if(inputBairro) inputBairro.addEventListener("input",()=>{ bairroEntrega=inputBairro.value.trim(); atualizarEstadoFinalizar(); });
+const selectBairro=document.getElementById("carrinho-select-bairro");
+if(selectBairro){
+  selectBairro.addEventListener("change",()=>{
+    const valor=selectBairro.value;
+    bairroEntrega=valor;
+    // Busca a taxa do bairro selecionado em CONFIG.bairros
+    const b=(Array.isArray(CONFIG.bairros)?CONFIG.bairros:[]).find(x=>x.nome===valor);
+    taxaEntrega = b ? Number(b.taxa||0) : 0;
+    atualizarEstadoFinalizar();
+    atualizarCarrinho(); // re-render resumo com taxa
+    mostrarTaxaEntregaUI();
+  });
+}
 if(inputHorario) inputHorario.addEventListener("input",()=>{ horarioAgendamento=inputHorario.value.trim(); atualizarEstadoFinalizar(); });
-function initModalidade(){ selecionarModalidade(modalidadeSelecionada); }
+function montarBairroSelect(){
+  const sel=document.getElementById("carrinho-select-bairro");
+  if(!sel) return;
+  const bairros=Array.isArray(CONFIG.bairros)?CONFIG.bairros:[];
+  sel.innerHTML='<option value="">'+(TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"])["label-escolha-bairro"]||"Escolha o bairro"+"</option>";
+  bairros.forEach(b=>{
+    const opt=document.createElement("option");
+    opt.value=b.nome;
+    opt.textContent=b.nome+(b.taxa?` (${formatarPreco(Number(b.taxa))})`:"");
+    sel.appendChild(opt);
+  });
+}
+function mostrarTaxaEntregaUI(){
+  const el=document.getElementById("carrinho-taxa-entrega");
+  if(!el) return;
+  if(modalidadeSelecionada==="delivery" && taxaEntrega>0){
+    el.innerHTML=`<span style="color:var(--gold);font-weight:800;">Taxa de entrega (${bairroEntrega}): + ${formatarPreco(taxaEntrega)}</span>`;
+  } else if(modalidadeSelecionada==="delivery" && bairroEntrega){
+    el.innerHTML=`<span style="color:var(--muted);font-size:12px;">Taxa de entrega (${bairroEntrega}): R$ 0,00</span>`;
+  } else {
+    el.innerHTML="";
+  }
+}
+function initModalidade(){ selecionarModalidade(modalidadeSelecionada); montarBairroSelect(); mostrarTaxaEntregaUI(); }
 initModalidade();
 const btnAddCarrinho=document.getElementById("btn-add-carrinho");
 btnAddCarrinho.addEventListener("click",()=>{ if(!pratoSelecionado) return; const qtd=parseInt(document.getElementById("modal-qtd").value,10)||1; adicionarAoCarrinho(pratoSelecionado,qtd); });
@@ -400,7 +438,7 @@ function montarMensagemWhatsApp(){
     else desconto=cupomAplicado.valor;
     desconto=Math.min(desconto,subtotal);
   }
-  const total=subtotal-desconto;
+  const total=subtotal-desconto+taxaEntrega;
   const mesa=mesaSelecionada||"Não informada";
   const obs=document.getElementById("carrinho-obs").value.trim();
   const formaEl=document.getElementById("forma-pagamento");
@@ -412,7 +450,10 @@ function montarMensagemWhatsApp(){
     return linha;
   }).join("\n");
   let detalhesModalidade=`*Mesa:* ${mesa}\n`;
-  if(modalidadeSelecionada==="delivery") detalhesModalidade=`*Endereço:* ${enderecoEntrega||"—"}\n*Bairro:* ${bairroEntrega||"—"}\n`;
+  if(modalidadeSelecionada==="delivery"){
+    detalhesModalidade=`*Endereço:* ${enderecoEntrega||"—"}\n*Bairro:* ${bairroEntrega||"—"}\n`;
+    if(taxaEntrega>0) detalhesModalidade+=`*Taxa de entrega:* ${formatarPreco(taxaEntrega)}\n`;
+  }
   else if(modalidadeSelecionada==="retirada") detalhesModalidade=`*Horário:* ${horarioAgendamento||"—"}\n`;
   const msg=`*Novo Pedido – ${RESTAURANTE && RESTAURANTE.nome ? RESTAURANTE.nome : 'Petry 3D'}*\n\n*Modalidade:* ${modalidadeLabel(modalidadeSelecionada)}\n${detalhesModalidade}*Itens:*\n${itens}\n\n*Forma de pagamento:* ${forma}\n${cupomAplicado?`*Cupom:* ${cupomAplicado.codigo} (-${formatarPreco(desconto)})\n`:""}*Subtotal:* ${formatarPreco(subtotal)}\n*Total:* ${formatarPreco(total)}\n${obs?`*Obs:* ${obs}\n`:""}\n*Enviado via Cardápio Digital 3D*`;
   return msg;

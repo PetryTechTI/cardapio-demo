@@ -336,10 +336,22 @@ function processarURLInicial(){
 }
 
 /* ============ GATE: CHAMAR GARÇOM ============
-   Só está disponível quando há uma mesa informada (modalidade Mesa).
-   Registra a chamada no localStorage para o restaurante atender a mesa.
+   Só está disponível quando há uma mesa informada (modalidade Mesa) e
+   CONFIG.aceitaGarcom estiver ligado. Registra o chamado no Supabase
+   (tabela chamados_garcom, com Realtime) e, se o banco estiver indisponível,
+   cai no localStorage e abre o WhatsApp da mesa como fallback.
 */
-window.chamarGarcom = function(){
+window.chamarGarcom = async function(){
+  if(CONFIG.aceitaGarcom === false){
+    mostrarToast((TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"])["garcom-desativado"]||"Chamar Garçom está desativado neste restaurante.");
+    return;
+  }
+  // Cooldown de 45s
+  if(window.cooldownGarcomAtivo && window.cooldownGarcomAtivo()){
+    const s = window.segundosRestanteGarcom ? window.segundosRestanteGarcom() : 45;
+    mostrarToast("Aguarde "+s+"s antes de chamar o garçom novamente.");
+    return;
+  }
   const im=document.getElementById("carrinho-input-mesa");
   const mesa = (im && im.value.trim()) || localStorage.getItem("petry3d_mesa") || "";
   if(!mesa){
@@ -347,14 +359,61 @@ window.chamarGarcom = function(){
     if(im) im.focus();
     return;
   }
+  // Desabilita botão com contagem regressiva
+  _aplicarCooldownBotao("btn-chamar-garcom", 45);
   const chamada = { mesa, hora: new Date().toISOString(), status: "aguardando" };
-  let chamadas = [];
-  try{ chamadas = JSON.parse(localStorage.getItem("petry3d_chamadas_garcom")||"[]"); }catch(e){ chamadas = []; }
-  chamadas.push(chamada);
-  try{ localStorage.setItem("petry3d_chamadas_garcom", JSON.stringify(chamadas)); }catch(e){}
-  const t=TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"];
-  mostrarToast((t["garcom-chamado"]||"Garçom chamado")+" para a mesa "+mesa);
+  let salvo = false;
+  // Tenta Supabase primeiro
+  if(typeof window.supabaseClient !== "undefined" && window.supabaseClient.disponivel()){
+    try{
+      salvo = await window.supabaseClient.chamadosGarcom.salvar({
+        restaurante_id: (RESTAURANTE&&RESTAURANTE.id)||null,
+        slug: (RESTAURANTE&&RESTAURANTE.slug)||"demo",
+        mesa: mesa,
+        nome_cliente: ""
+      });
+    }catch(e){ console.warn("[Garcom] Supabase salvar falhou:", e.message); }
+  }
+  if(!salvo){
+    // Fallback localStorage
+    let chamadas = [];
+    try{ chamadas = JSON.parse(localStorage.getItem("petry3d_chamadas_garcom")||"[]"); }catch(e){ chamadas = []; }
+    chamadas.push(chamada);
+    try{ localStorage.setItem("petry3d_chamadas_garcom", JSON.stringify(chamadas)); }catch(e){}
+    // Fallback WhatsApp da mesa
+    const tel=(RESTAURANTE&&RESTAURANTE.telefone)?String(RESTAURANTE.telefone).replace(/\D/g,""):"";
+    const t=TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"];
+    let msg=`*Chamado de Garçom — ${RESTAURANTE&&RESTAURANTE.nome?RESTAURANTE.nome:"Petry 3D"}*\n\n*Mesa:* ${escapeHtml(mesa)}\nO cliente chamou o garçom.`;
+    if(tel){
+      window.open(`https://wa.me/${tel}?text=${encodeURIComponent(msg)}`,"_blank");
+    }
+    mostrarToast((t["garcom-chamado"]||"Garçom chamado")+" para a mesa "+mesa+" (via WhatsApp)");
+  } else {
+    const t=TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"];
+    mostrarToast((t["garcom-chamado"]||"Garçom chamado")+" para a mesa "+mesa);
+  }
+  window.iniciarCooldownGarcom();
 };
+
+/* Aplica contagem regressiva de cooldown em um botão (Chamar Garçom / Pedir a Conta). */
+function _aplicarCooldownBotao(idBotao, segundos){
+  const btn=document.getElementById(idBotao);
+  if(!btn) return;
+  let restante=segundos;
+  const textoOriginal=btn.textContent;
+  btn.disabled=true;
+  const atualizar=()=>{
+    btn.textContent=`Aguarde ${restante}s`;
+    restante--;
+    if(restante<0){
+      btn.textContent=textoOriginal;
+      btn.disabled=false;
+      return;
+    }
+    setTimeout(atualizar,1000);
+  };
+  atualizar();
+}
 
 /* ============ CATEGORIA PERSISTENTE ============ */
 function carregarCategoria(){

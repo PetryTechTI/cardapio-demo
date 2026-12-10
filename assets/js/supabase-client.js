@@ -615,6 +615,62 @@ async function supabaseSalvarConfig(config, restauranteId){
   }
 }
 
+/* -------- CHAMADOS GARÇOM -------- */
+async function supabaseSalvarChamadoGarcom(chamado){
+  if(!supabaseDisponivel) return false;
+  try{
+    const payload = {
+      restaurante_id: chamado.restaurante_id || null,
+      slug: chamado.slug || "",
+      mesa: chamado.mesa || "",
+      nome_cliente: chamado.nome_cliente || "",
+      status: "aguardando",
+      criado_em: new Date().toISOString()
+    };
+    const { error } = await supabaseInstance.from("chamados_garcom").insert([payload]);
+    if(error) throw error;
+    return true;
+  }catch(e){
+    console.warn("[Supabase] salvarChamadoGarcom falhou:", e.message);
+    return false;
+  }
+}
+
+async function supabaseCarregarChamadosGarcom(restauranteId){
+  if(!supabaseDisponivel) return null;
+  try{
+    let query = supabaseInstance.from("chamados_garcom").select("*").order("criado_em", { ascending: false });
+    if(restauranteId){
+      query = query.eq("restaurante_id", restauranteId);
+    }
+    const { data, error } = await query;
+    if(error) throw error;
+    return Array.isArray(data) ? data : [];
+  }catch(e){
+    console.warn("[Supabase] carregarChamadosGarcom falhou:", e.message);
+    return null;
+  }
+}
+
+async function supabaseAtualizarStatusChamadoGarcom(id, status, restauranteId){
+  if(!supabaseDisponivel) return false;
+  try{
+    let query = supabaseInstance
+      .from("chamados_garcom")
+      .update({ status, atualizado_em: new Date().toISOString(), ...(status==="atendido"?{ atendido_em: new Date().toISOString()}:{}) })
+      .eq("id", id);
+    if(restauranteId){
+      query = query.eq("restaurante_id", restauranteId);
+    }
+    const { error } = await query;
+    if(error) throw error;
+    return true;
+  }catch(e){
+    console.warn("[Supabase] atualizarStatusChamadoGarcom falhou:", e.message);
+    return false;
+  }
+}
+
 /* ============ EXPORTAÇÃO GLOBAL ============ */
 window.supabaseClient = {
   init: initSupabase,
@@ -633,5 +689,10 @@ window.supabaseClient = {
     alternarAprovacao: supabaseAlternarAprovacaoAvaliacao,
     remover: supabaseRemoverAvaliacao
   },
-  configuracao: { carregar: supabaseCarregarConfig, salvar: supabaseSalvarConfig }
+  configuracao: { carregar: supabaseCarregarConfig, salvar: supabaseSalvarConfig },
+  chamadosGarcom: {
+    salvar: supabaseSalvarChamadoGarcom,
+    carregar: supabaseCarregarChamadosGarcom,
+    atualizarStatus: supabaseAtualizarStatusChamadoGarcom
+  }
 };

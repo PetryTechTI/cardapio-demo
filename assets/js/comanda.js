@@ -18,6 +18,10 @@
 /* ── Estado ── */
 let comandaAtiva = null;        // { id, codigo_comanda, mesa, nome_cliente, pin, status, consumo_total, restaurante_id, slug }
 let modoMesa = false;           // true quando acessado via ?mesa=
+let servicoAtivo = CONFIG.servicoPadraoAtivo !== false;   // +10% serviço no split (padrão do CONFIG)
+let cooldownGarcom = 0;         // timestamp (ms) de expiração do cooldown "Chamar Garçom"
+let cooldownConta = 0;          // timestamp (ms) de expiração do cooldown "Pedir a Conta"
+const COOLDOWN_MS = 45 * 1000;  // 45 segundos
 
 const CHAVE_COMANDAS = "petry3d_comandas";
 const CHAVE_COMANDA_ATIVA = "petry3d_comanda_ativa";
@@ -379,6 +383,13 @@ function criarPainelComanda(){
         </div>
         <div style="font-size:11.5px; color:var(--muted); margin-top:6px;">${C("porPessoa")}</div>
         <div id="split-resultado" style="font-size:14px; font-weight:800; color:var(--gold); margin-top:6px; min-height:20px;">—</div>
+        <div style="margin-top:10px; display:flex; align-items:center; gap:10px;">
+          <label style="display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text); font-weight:700; cursor:pointer;">
+            <input type="checkbox" id="toggle-servico" style="accent-color:var(--gold); width:18px; height:18px;">
+            <span>+10% Serviço</span>
+          </label>
+          <span id="split-servico-valor" style="font-size:12px; color:var(--gold); font-weight:800;">+ R$ 0,00</span>
+        </div>
       </div>
       <div style="margin:14px 0 6px; border-top:1px solid var(--border); padding-top:8px;">
         <div style="font-size:12px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:0.6px; margin-bottom:8px;">${C("consumo")}</div>
@@ -413,6 +424,15 @@ function criarPainelComanda(){
   });
   document.getElementById("split-add-pessoa").addEventListener("click", adicionarPessoaConsumo);
   document.getElementById("split-item-nome").addEventListener("keydown",(e)=>{ if(e.key==="Enter") adicionarPessoaConsumo(); });
+  // switch +10% serviço
+  const toggleServico=document.getElementById("toggle-servico");
+  if(toggleServico){
+    toggleServico.checked = servicoAtivo;
+    toggleServico.addEventListener("change",()=>{
+      servicoAtivo = toggleServico.checked;
+      calcularSplitIgual(document.querySelector("#comanda-panel .split-btn.ativo")?.dataset.n ? parseInt(document.querySelector("#comanda-panel .split-btn.ativo").dataset.n,10) : 2);
+    });
+  }
 }
 function fecharPainelComanda(){
   const el=document.getElementById("comanda-panel");
@@ -475,8 +495,15 @@ function renderItensComanda(){
 function calcularSplitIgual(n){
   if(!n||n<1) n=1;
   const total=Number((comandaAtiva&&comandaAtiva.consumo_total)||0);
-  const cada=total/n;
+  const servico = servicoAtivo ? total * 0.10 : 0;
+  const totalComServico = total + servico;
+  const cada=totalComServico/n;
   document.getElementById("split-resultado").textContent = `${C("igual").replace("{n}",n)}: ${formatarPreco(cada)} ${C("porPessoa")}`;
+  const servicoEl=document.getElementById("split-servico-valor");
+  if(servicoEl){
+    servicoEl.textContent = servicoAtivo ? `+ ${formatarPreco(servico)} serviço` : "+ R$ 0,00";
+    servicoEl.style.color = servicoAtivo ? "var(--gold)" : "var(--muted)";
+  }
 }
 function renderSplitConsumo(){
   const container=document.getElementById("split-consumo-lista");
@@ -545,6 +572,12 @@ function atualizarConsumoComanda(){
 /* ── Pedir a Conta ── */
 async function pedirConta(){
   if(!comandaAtiva) return;
+  // Cooldown de 45s
+  if(cooldownConta > Date.now()){
+    const s = Math.max(0, Math.ceil((cooldownConta - Date.now())/1000));
+    mostrarToast("Aguarde "+s+"s antes de solicitar a conta novamente.");
+    return;
+  }
   const btn=document.getElementById("comanda-btn-pedir-conta");
   if(comandaAtiva.fechamento_solicitado) return;
   btn.disabled=true; btn.textContent="Enviando…";
@@ -565,6 +598,27 @@ async function pedirConta(){
     btn.disabled=false; btn.textContent=C("btnPedirConta");
     mostrarToast("Não foi possível solicitar a conta.");
   }
+  window.iniciarCooldownConta();
+  _aplicarCooldownBotaoComanda(btn);
+}
+
+/* Aplica contagem regressiva no botão Pedir a Conta (painel da comanda). */
+function _aplicarCooldownBotaoComanda(btn){
+  if(!btn) return;
+  let restante=45;
+  const textoOriginal=btn.textContent;
+  btn.disabled=true;
+  const atualizar=()=>{
+    btn.textContent=`Aguarde ${restante}s`;
+    restante--;
+    if(restante<0){
+      btn.textContent = (comandaAtiva&&comandaAtiva.fechamento_solicitado) ? "Conta solicitada ✓" : C("btnPedirConta");
+      btn.disabled = !!(comandaAtiva&&comandaAtiva.fechamento_solicitado);
+      return;
+    }
+    setTimeout(atualizar,1000);
+  };
+  atualizar();
 }
 
 /* ── FAB (botão flutuante) ── */
@@ -649,3 +703,10 @@ window.comandaAtiva=comandaAtiva;
 window.abrirPainelComanda=abrirPainelComanda;
 window.desativarComanda=desativarComanda;
 window.atualizarConsumoComanda=atualizarConsumoComanda;
+/* Helpers de cooldown (usados por ui.js e pelo próprio comanda.js) */
+window.cooldownGarcomAtivo = () => cooldownGarcom > Date.now();
+window.segundosRestanteGarcom = () => Math.max(0, Math.ceil((cooldownGarcom - Date.now())/1000));
+window.iniciarCooldownGarcom = () => { cooldownGarcom = Date.now() + COOLDOWN_MS; };
+window.cooldownContaAtivo = () => cooldownConta > Date.now();
+window.segundosRestanteConta = () => Math.max(0, Math.ceil((cooldownConta - Date.now())/1000));
+window.iniciarCooldownConta = () => { cooldownConta = Date.now() + COOLDOWN_MS; };
