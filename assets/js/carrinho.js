@@ -141,6 +141,8 @@ function atualizarCarrinho(){
 window.alterarQtd=function(idx,delta){ carrinho[idx].qtd+=delta; if(carrinho[idx].qtd<=0) carrinho.splice(idx,1); atualizarCarrinho(); mostrarToast((TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"])["toast-carrinho-atualizado"]); };
 window.removerItem=function(idx){ const r=carrinho.splice(idx,1)[0]; atualizarCarrinho(); mostrarToast(r.nome+" removido"); };
 function adicionarAoCarrinho(p,qtd,opcionais,obs){
+  const ar2=TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"];
+  if(p.esgotadoHoje === true){ mostrarToast(ar2["toast-prato-esgotado"]||"Este prato está esgotado hoje."); return; }
   const precoNumero=parseFloat(p.preco.replace("R$","").replace(".","").replace(",","."));
   const ex=carrinho.find(i=>i.id===p.id);
   if(ex){ ex.qtd+=qtd; } else carrinho.push({id:p.id,nome:p.nome,precoNumero,qtd,opcionais:opcionais||[],observacao:obs||""});
@@ -163,7 +165,7 @@ function addQtdRapido(id,delta){
 function adicionarRapido(id){
   const ar2=TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"];
   const p=PRATOS.find(x=>x.id===id);
-  if(!p||p.disponivel===false){ mostrarToast(ar2["toast-prato-indisponivel"]); return; }
+  if(!p||p.disponivel===false||p.esgotadoHoje===true){ mostrarToast(ar2["toast-prato-indisponivel"]); return; }
   const qtd=qtdRapido[id]||1;
   adicionarAoCarrinho(p,qtd);
   qtdRapido[id]=1;

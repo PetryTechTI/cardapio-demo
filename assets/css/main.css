@@ -881,6 +881,24 @@ main { max-width: 1150px; margin: 0 auto; padding: 0 6% 90px; }
   text-transform: uppercase; border: 1px solid rgba(212, 175, 55, 0.3);
   z-index: 2;
 }
+.badge-esgotado-hoje {
+  position: absolute; top: 16px; right: 16px;
+  background: rgba(163, 130, 71, 0.25); color: #d4af37;
+  font-family: var(--font-family-display); font-size: 10px; font-weight: 800;
+  padding: 6px 14px; border-radius: 10px; letter-spacing: 1.5px;
+  text-transform: uppercase; border: 1px solid rgba(212, 175, 55, 0.4);
+  z-index: 2;
+}
+.pratos-grid .prato-card.esgotado-hoje,
+.pratos-grid.layout-lista .prato-card.esgotado-hoje {
+  opacity: 0.55;
+  filter: grayscale(0.6);
+  pointer-events: auto;
+}
+.pratos-grid .prato-card.esgotado-hoje .prato-imagem-real,
+.pratos-grid.layout-lista .prato-card.esgotado-hoje .prato-imagem-real {
+  opacity: 0.6;
+}
 .badge-destaque {
   position: absolute; top: 16px; left: 16px;
   background: linear-gradient(135deg, var(--gold-dim), #5c4628);

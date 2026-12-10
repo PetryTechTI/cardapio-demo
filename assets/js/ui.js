@@ -54,10 +54,13 @@ function criarCard(p){
   card.style.animationDelay=(Math.random()*0.15)+"s";
   const modo2d = document.body.classList.contains("modo-2d");
   const indisponivel = p.disponivel===false;
+  const esgotadoHoje = p.esgotadoHoje === true;
   let badgeTopRight = "";
-  if(indisponivel) badgeTopRight = "<div class='badge-indisponivel'>"+tr("indisponivel")+"</div>";
+  if(esgotadoHoje) badgeTopRight = "<div class='badge-esgotado-hoje'>"+tr("esgotado-hoje")+"</div>";
+  else if(indisponivel) badgeTopRight = "<div class='badge-indisponivel'>"+tr("indisponivel")+"</div>";
   else if(p.has3d && !modo2d) badgeTopRight = "<div class='badge-3d'>3D</div>";
   else if(!p.imagem) badgeTopRight = "<div class='badge-sem3d'>"+tr("sem-3d")+"</div>";
+  if(esgotadoHoje) card.classList.add("esgotado-hoje");
   const badgeDestaque = (p.tag==="mais-pedido" || p.tag==="novo") ? "<span class='tag-destaque'>"+tr(p.tag==="mais-pedido"?"tag-mais-pedido":"tag-novo")+"</span>" : "";
   const badgeDieta = p.dieta ? "<div class='badge-dieta'>"+escapeHtml(dietaLabel(p.dieta))+"</div>" : "";
   const tagSeguro = String(p.tag||"").replace(/[^a-z0-9-]/gi,"-");
@@ -182,6 +185,7 @@ let qtdPers = 1;
 function abrirPersonalizacao(id){
   pratoPers = PRATOS.find(x=>x.id==id);
   if(!pratoPers){ mostrarToast((TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"])["toast-prato-nao-encontrado"]); return; }
+  if(pratoPers.esgotadoHoje === true){ mostrarToast((TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"])["toast-prato-esgotado"]||"Este prato está esgotado hoje."); return; }
   const overlay=document.getElementById("personalizacao-overlay"); const panel=document.getElementById("modal-personalizacao");
   if(!overlay||!panel) return;
   const imgEl=document.getElementById("pers-imagem"); const ph=document.getElementById("pers-placeholder");
