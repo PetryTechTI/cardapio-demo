@@ -10,6 +10,32 @@ let editandoId = null;
 let filtroAtivo = ""; // texto de busca/filtro (nome, slug ou status)
 let secaoAtual = "visao";
 
+/* ---------- cardápios modelo (nichos) ---------- */
+const PRATOS_MODELO = {
+  bistro: [
+    { id: 1, cat: "destaques", nome: "Moqueca de Peixe", preco: "R$ 68,00", tag: "mais-pedido", has3d: true, glb: "prato.glb", dieta: "sem-lactose", descricao: "Peixe fresco com leite de coco, dendê e farofa de banana. Acompanha arroz e pirão.", dimensao: "Prato 27 cm", imagem: "" },
+    { id: 2, cat: "pratos", nome: "Salmão Grelhado", preco: "R$ 54,00", tag: "", has3d: true, glb: "prato.glb", dieta: "sem-lactose", descricao: "Salmão ao molho de maracujá com legumes grelhados e arroz branco.", dimensao: "Prato 26 cm", imagem: "" },
+    { id: 3, cat: "pratos", nome: "Risoto de Frutos do Mar", preco: "R$ 62,00", tag: "", has3d: true, glb: "prato.glb", dieta: "contem-gluten", descricao: "Arbóreo com camarão, lula e mexilhões ao molho de bisque.", dimensao: "Prato 27 cm", imagem: "" },
+    { id: 4, cat: "pratos", nome: "Polvo à Lagareiro", preco: "R$ 74,00", tag: "", has3d: true, glb: "prato.glb", dieta: "sem-lactose", descricao: "Polvo ao forno com batata a murro, alho, azeite e coentro.", dimensao: "Prato 28 cm", imagem: "" },
+    { id: 5, cat: "sobremesas", nome: "Petit Gateau de Chocolate", preco: "R$ 22,00", tag: "", has3d: false, glb: "", dieta: "contem-gluten", descricao: "Bolo quente com centro cremoso, servido com sorvete de creme.", dimensao: "Porção 120 ml", imagem: "" }
+  ],
+  burger: [
+    { id: 1, cat: "lanches", nome: "X-Bacon", preco: "R$ 28,00", tag: "", has3d: true, glb: "ham__cheese_sandwich.glb", dieta: "contem-gluten", descricao: "Carne 150g, queijo prato, bacon crocante e molho especial.", dimensao: "Lanche 14 cm", imagem: "" },
+    { id: 2, cat: "lanches", nome: "X-Tudo", preco: "R$ 34,00", tag: "mais-pedido", has3d: true, glb: "ham__cheese_sandwich.glb", dieta: "contem-gluten", descricao: "Carne 150g, queijo, presunto, ovo, bacon, alface, tomate e maionese.", dimensao: "Lanche 16 cm", imagem: "" },
+    { id: 3, cat: "pizzas", nome: "Pizza Margherita", preco: "R$ 42,00", tag: "novo", has3d: true, glb: "prato.glb", dieta: "vegetariano", descricao: "Molho de tomate, muçarela de búfala e manjericão fresco. Forno a lenha.", dimensao: "Diâmetro 30 cm", imagem: "" },
+    { id: 4, cat: "pizzas", nome: "Pizza Calabresa", preco: "R$ 44,00", tag: "", has3d: false, glb: "", dieta: "contem-gluten", descricao: "Calabresa, cebola e queijo mussarela. Forno a lenha.", dimensao: "Diâmetro 30 cm", imagem: "" },
+    { id: 5, cat: "pizzas", nome: "Pizza Quatro Queijos", preco: "R$ 48,00", tag: "", has3d: false, glb: "", dieta: "vegetariano", descricao: "Mussarela, gorgonzola, parmesão e catupiry. Forno a lenha.", dimensao: "Diâmetro 30 cm", imagem: "" },
+    { id: 6, cat: "bebidas", nome: "Refrigerante Lata", preco: "R$ 6,00", tag: "", has3d: false, glb: "", dieta: "vegano", descricao: "Lata 350 ml gelada.", dimensao: "Lata 350 ml", imagem: "" }
+  ],
+  sushi: [
+    { id: 1, cat: "destaques", nome: "Sashimi Misto", preco: "R$ 58,00", tag: "mais-pedido", has3d: true, glb: "prato.glb", dieta: "sem-lactose", descricao: "Seleção de peixes frescos crus em lâminas, com shoyo e gengibre.", dimensao: "Prato 24 cm", imagem: "" },
+    { id: 2, cat: "pratos", nome: "Combo Sushi 12 peças", preco: "R$ 42,00", tag: "", has3d: true, glb: "extra_chocolate_marshmallow_cupcake.glb", dieta: "", descricao: "Sushi de salmão, atum e camarão com shoyo.", dimensao: "Porção 12 peças", imagem: "" },
+    { id: 3, cat: "pratos", nome: "Hot Roll", preco: "R$ 34,00", tag: "", has3d: false, glb: "", dieta: "contem-gluten", descricao: "Salmão, cream cheese e pepino empanado, ao molho tarê.", dimensao: "Porção 8 peças", imagem: "" },
+    { id: 4, cat: "pratos", nome: "Temaki de Salmão", preco: "R$ 26,00", tag: "", has3d: false, glb: "", dieta: "", descricao: "Cone de alga com arroz, salmão e cream cheese.", dimensao: "Unidade", imagem: "" },
+    { id: 5, cat: "pratos", nome: "Lamen Tonkotsu", preco: "R$ 38,00", tag: "", has3d: false, glb: "", dieta: "contem-gluten", descricao: "Caldo de suíno por 12h, macarrão, ovo, cebolinha e nori.", dimensao: "Tigela 900 ml", imagem: "" }
+  ]
+};
+
 /* ---------- toast ---------- */
 function mostrarToast(texto, tipo = "info"){
   let t = document.getElementById("toast-sa");
@@ -197,6 +223,108 @@ function copiarKitAcesso(r){
   ].join("\n");
   navigator.clipboard.writeText(kit).then(()=>mostrarToast("Kit de acesso copiado! Cole no WhatsApp do dono.", "sucesso"))
   .catch(()=>mostrarToast("Não foi possível copiar o kit", "erro"));
+}
+
+/* ---------- diagnóstico de saúde do sistema (SuperAdmin) ---------- */
+async function executarDiagnosticoSA(){
+  const statusEl = document.getElementById("sa-diagnostico-status");
+  const detalheEl = document.getElementById("sa-diagnostico-detalhe");
+  if(!statusEl || !detalheEl) return;
+  statusEl.textContent = "Executando...";
+  statusEl.style.color = "var(--sa-trial)";
+  detalheEl.innerHTML = "";
+
+  const sb = typeof supabaseClient.disponivel === "function" && supabaseClient.disponivel()
+    ? supabaseClient.cliente() : null;
+  if(!sb){
+    renderDiagnostico([
+      { nome: "Conexão Supabase", ok: false, erro: "Supabase não disponível (config.js não carregado ou sem credenciais)." },
+    ]);
+    return;
+  }
+
+  const testes = [
+    { nome: "Conexão Supabase", fn: async () => {
+      if(!sb) throw new Error("Supabase indisponível");
+      const { error } = await sb.from("restaurante").select("id").limit(1);
+      if(error) throw error;
+    }},
+    { nome: "RPC is_superadmin()", fn: async () => {
+      if(!sb) throw new Error("Supabase indisponível");
+      const { data, error } = await sb.rpc("is_superadmin");
+      if(error) throw error;
+      if(data !== true) throw new Error("RPC is_superadmin() não retornou true.");
+    }},
+    { nome: "Leitura (RLS+GRANT): restaurante", fn: async () => {
+      if(!sb) throw new Error("Supabase indisponível");
+      const { error } = await sb.from("restaurante").select("id").limit(1);
+      if(error) throw error;
+    }},
+    { nome: "Leitura (RLS+GRANT): comandas", fn: async () => {
+      if(!sb) throw new Error("Supabase indisponível");
+      const { error } = await sb.from("comandas").select("id").limit(1);
+      if(error) throw error;
+    }},
+    { nome: "Leitura (RLS+GRANT): pedidos", fn: async () => {
+      if(!sb) throw new Error("Supabase indisponível");
+      const { error } = await sb.from("pedidos").select("id").limit(1);
+      if(error) throw error;
+    }},
+    { nome: "Leitura (RLS+GRANT): chamados_garcom", fn: async () => {
+      if(!sb) throw new Error("Supabase indisponível");
+      const { error } = await sb.from("chamados_garcom").select("id").limit(1);
+      if(error) throw error;
+    }},
+    { nome: "Acesso Storage/buckets", fn: async () => {
+      if(!sb) throw new Error("Supabase indisponível");
+      const { data, error } = await sb.storage.listBuckets();
+      if(error) throw error;
+    }}
+  ];
+
+  const resultados = [];
+  let todosOk = true;
+  for (const t of testes) {
+    try {
+      await t.fn();
+      resultados.push({ nome: t.nome, ok: true });
+    } catch (e) {
+      todosOk = false;
+      resultados.push({ nome: t.nome, ok: false, erro: e.message });
+    }
+  }
+  renderDiagnostico(resultados, todosOk);
+}
+
+function renderDiagnostico(resultados, todosOk){
+  const statusEl = document.getElementById("sa-diagnostico-status");
+  const detalheEl = document.getElementById("sa-diagnostico-detalhe");
+  if(!statusEl || !detalheEl) return;
+
+  const linhas = resultados.map(r => {
+    const ok = r.ok;
+    const cor = ok ? "var(--success-admin)" : "var(--sa-suspenso)";
+    const icone = ok ? "✓" : "⚠";
+    const msg = ok ? "OK" : "Atenção: " + (r.erro || "falhou");
+    return `<div style="margin:4px 0; display:flex; align-items:center; gap:8px;">
+      <span style="color:${cor}; font-weight:800;">${icone}</span>
+      <span style="color:var(--text-admin);">${escapeHtml(r.nome)}:</span>
+      <span style="color:${cor}; font-weight:700;">${escapeHtml(msg)}</span>
+    </div>`;
+  }).join("");
+
+  let resumo = "";
+  if (todosOk) {
+    resumo = "Todos os testes passaram — sistema saudável.";
+    statusEl.textContent = "Sistema saudável";
+    statusEl.style.color = "var(--success-admin)";
+  } else {
+    resumo = "Atenção: falhas detectadas no diagnóstico.";
+    statusEl.textContent = "Atenção — falhas detectadas";
+    statusEl.style.color = "var(--sa-suspenso)";
+    resumo += " <b>Dica:</b> se houver falhas de conexão, RPC, leitura (RLS/GRANT) ou Storage, rode o script <b>sql/supabase_unlock.sql</b> no SQL Editor do Supabase e repita o diagnóstico.";
+  }
+  detalheEl.innerHTML = linhas + "<div style='margin-top:8px; padding-top:8px; border-top:1px solid var(--glass-border-admin); font-size:12px;'>" + resumo + "</div>";
 }
 
 /* ---------- busca/filtro ---------- */
@@ -422,6 +550,7 @@ function abrirModalNovo(){
   document.getElementById("sa-dominio").value = "";
   document.getElementById("sa-status").value = "trial";
   document.getElementById("sa-valor").value = "350";
+  document.getElementById("sa-modelo-cardapio").value = "vazio";
 }
 function fecharModalNovo(){ document.getElementById("modal-novo").style.display = "none"; }
 
@@ -436,6 +565,7 @@ async function cadastrarRestaurante(){
   const senha = document.getElementById("sa-senha").value.trim();
   const status = document.getElementById("sa-status").value;
   const valor = parseFloat(document.getElementById("sa-valor").value || 0);
+  const modeloCardapio = document.getElementById("sa-modelo-cardapio").value;
 
   if (!nome || !slug) { mostrarToast("Nome e slug são obrigatórios", "erro"); return; }
   if (!/^[a-z0-9-]+$/.test(slug)) { mostrarToast("Slug inválido (use apenas letras, números e hífens)", "erro"); return; }
@@ -463,15 +593,20 @@ async function cadastrarRestaurante(){
     }
   }
 
+  const pratosIniciais = modeloCardapio !== "vazio" && Array.isArray(PRATOS_MODELO[modeloCardapio])
+    ? PRATOS_MODELO[modeloCardapio].map((p, i) => ({ ...p, id: i + 1 }))
+    : [];
+
   const novo = {
     id: Date.now(), slug, nome, telefone, pix, emailDono, dominio, tema, status,
-    ativo: status !== "suspenso", dataVencimento, valor, owner_id: ownerId, created_at: agora
+    ativo: status !== "suspenso", dataVencimento, valor, owner_id: ownerId, created_at: agora,
+    pratos: pratosIniciais
   };
 
   if (supabaseClient.disponivel()) {
     try {
       await supabaseClient.restaurante.salvar({
-        id: novo.id, slug, nome, telefone, mesa: "", pix, pratos: [], owner_id: ownerId,
+        id: novo.id, slug, nome, telefone, mesa: "", pix, pratos: novo.pratos, owner_id: ownerId,
         dominio_customizado: dominio || null, tema,
         status_assinatura: status,
         data_vencimento: dataVencimento,
@@ -656,6 +791,7 @@ window.abrirSecao = abrirSecao;
 window.vincularNav = vincularNav;
 window.renderFinanceiro = renderFinanceiro;
 window.renderWhitelabel = renderWhitelabel;
+window.executarDiagnosticoSA = executarDiagnosticoSA;
 window.toggleDrawerSA = toggleDrawerSA;
 window.abrirDrawerSA = abrirDrawerSA;
 window.fecharDrawerSA = fecharDrawerSA;

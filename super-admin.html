@@ -248,6 +248,21 @@
             <div id="sa-alertas" style="font-size:12px; color:var(--muted-admin); line-height:1.6;">—</div>
           </div>
         </div>
+
+        <!-- Saúde do Sistema (diagnóstico da plataforma Supabase) -->
+        <div class="row" style="margin-top:26px;">
+          <div class="form-group" style="min-width:520px;">
+            <label style="font-weight:800; color:var(--text-admin);">Saúde do Sistema</label>
+            <div style="display:flex; gap:8px; align-items:center; margin-top:6px; flex-wrap:wrap;">
+              <button class="btn" onclick="executarDiagnosticoSA()">Executar diagnóstico</button>
+              <span id="sa-diagnostico-status" style="font-size:12px; color:var(--muted-admin); font-weight:700;">Não executado</span>
+            </div>
+            <div id="sa-diagnostico-detalhe" style="margin-top:8px; font-size:12px; line-height:1.5; color:var(--muted-admin);"></div>
+            <p style="font-size:11px; color:var(--muted-admin); margin-top:6px;">
+              Testa conexão Supabase, RPC is_superadmin(), leitura (RLS + GRANT) de restaurante/comandas/pedidos/chamados_garcom e acesso a Storage/buckets.
+            </p>
+          </div>
+        </div>
       </section>
 
       <!-- Restaurantes -->
@@ -442,6 +457,18 @@
               <option value="escuro">Escuro</option>
               <option value="claro">Claro</option>
             </select>
+          </div>
+          <div class="form-group">
+            <label>Popular cardápio com modelo inicial</label>
+            <select id="sa-modelo-cardapio">
+              <option value="vazio">Vazio (começar do zero)</option>
+              <option value="bistro">Bistrô &amp; Frutos do Mar</option>
+              <option value="burger">Hamburgueria &amp; Pizzaria</option>
+              <option value="sushi">Restaurante Japonês</option>
+            </select>
+            <p style="font-size:11px; color:var(--muted-admin); margin-top:4px;">
+              Insere pratos iniciais do nicho escolhido no cardápio do novo restaurante.
+            </p>
           </div>
           <div class="form-group">
             <label>Senha de acesso do dono (Supabase Auth)</label>

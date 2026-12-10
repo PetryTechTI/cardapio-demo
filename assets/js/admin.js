@@ -2069,6 +2069,10 @@ async function inicializarAdmin(){
   if(tituloEl && RESTAURANTE){
     tituloEl.textContent = RESTAURANTE.nome || "Visão Geral";
   }
+
+  // Régua de cobrança: banner discreto quando a assinatura está inadimplente.
+  // Inadimplente NÃO bloqueia o cardápio público (apenas 'suspenso' bloqueia em core.js).
+  atualizarBannerInadimplente();
 }
 
 inicializarAdmin();
@@ -2157,6 +2161,18 @@ function aplicarEstadoLoja(aberto){
     }
   }
 }
+
+// Régua de cobrança: exibe/oculta banner de inadimplência no topo do painel do dono.
+function atualizarBannerInadimplente(){
+  const banner = document.getElementById("banner-inadimplente");
+  if(!banner) return;
+  if(RESTAURANTE && RESTAURANTE.status_assinatura === "inadimplente"){
+    banner.style.display = "flex";
+  } else {
+    banner.style.display = "none";
+  }
+}
+
 if(toggleLojaEl){
   toggleLojaEl.addEventListener("click",function(){
     const ativo = !toggleLojaEl.classList.contains("ativo");
