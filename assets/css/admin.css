@@ -242,7 +242,11 @@ main { flex: 1 1 auto; max-width: none; margin: 0; padding: 32px; overflow-y: au
   padding: 28px 26px; margin-bottom: 28px; display: none;
   transition: var(--transition-admin);
 }
-.section.ativa { display: block; }
+.section.ativa { display: block; animation: secaoFadeIn 0.32s cubic-bezier(0.4, 0, 0.2, 1); }
+@keyframes secaoFadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 .section h2 {
   font-family: var(--font-family-display); font-size: 19px; font-weight: 800;
   margin-bottom: 20px; color: var(--gold-admin); display: flex; align-items: center; gap: 10px;

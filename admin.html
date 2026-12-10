@@ -1178,17 +1178,21 @@
       document.getElementById("pagina-titulo").textContent =
         {"visao":"Visão Geral","cardapio":"Cardápio","pedidos":"Pedidos","mesas":"Mesas","comandas":"Comandas","cupons":"Cupons","dados":"Dados","identidade-visual":"Identidade Visual","qr":"QR Code","backup":"Backup","relatorios":"Relatórios","estatisticas":"Estatísticas e Métricas","avaliacoes":"Avaliações & NPS"}[sec]||sec;
 
-      if(sec==="visao") renderVisao();
-      if(sec==="cardapio") renderTabelaPratos();
-      if(sec==="pedidos") renderPedidos();
-      if(sec==="mesas") renderMesas();
-      if(sec==="comandas") renderComandas();
-      if(sec==="cupons") renderCupons();
-      if(sec==="dados") preencherFormulario();
-      if(sec==="qr") atualizarLink();
-      if(sec==="relatorios") renderRelatorios();
-      if(sec==="estatisticas") renderEstatisticas();
-      if(sec==="avaliacoes") renderAvaliacoes();
+      try {
+        if(sec==="visao") renderVisao();
+        if(sec==="cardapio") renderTabelaPratos();
+        if(sec==="pedidos") renderPedidos();
+        if(sec==="mesas") renderMesas();
+        if(sec==="comandas") renderComandas();
+        if(sec==="cupons") renderCupons();
+        if(sec==="dados") preencherFormulario();
+        if(sec==="qr") atualizarLink();
+        if(sec==="relatorios") renderRelatorios();
+        if(sec==="estatisticas") renderEstatisticas();
+        if(sec==="avaliacoes") renderAvaliacoes();
+      } catch(e){
+        console.warn("[Admin] abrirSecao("+sec+") falhou:", e.message);
+      }
     }
     function abrirCardapio(){ location.href="index.html"; }
 

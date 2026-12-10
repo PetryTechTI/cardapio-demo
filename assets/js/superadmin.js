@@ -8,6 +8,7 @@ let restaurantes = [];
 const CHAVE_LISTA = "petry3d_superadmin_restaurantes";
 let editandoId = null;
 let filtroAtivo = ""; // texto de busca/filtro (nome, slug ou status)
+let secaoAtual = "visao";
 
 /* ---------- toast ---------- */
 function mostrarToast(texto, tipo = "info"){
@@ -75,6 +76,7 @@ async function iniciarSuperAdmin(){
   }
   gate.style.display = "none";
   app.style.display = "grid";
+  vincularNav();
   iniciarPainel();
 }
 
@@ -229,6 +231,33 @@ function renderListaSecao(){
       </tr>
     `;
   }).join("");
+}
+
+/* ---------- navegação por abas ---------- */
+function abrirSecao(sec){
+  secaoAtual = sec;
+  document.querySelectorAll("section.section").forEach(s=>s.classList.remove("ativa"));
+  const el = document.getElementById("sec-"+sec);
+  if(el) el.classList.add("ativa");
+  document.querySelectorAll("nav a").forEach(a=>a.classList.remove("ativa"));
+  const ativo = document.querySelector(`nav a[data-sec="${sec}"]`);
+  if(ativo) ativo.classList.add("ativa");
+  const tit = document.getElementById("pagina-titulo");
+  if(tit) tit.textContent = sec==="visao" ? "Visão Geral" : sec==="restaurantes" ? "Restaurantes" : sec;
+  try {
+    if(sec==="visao") renderVisao();
+    if(sec==="restaurantes") renderListaSecao();
+  } catch(e){
+    console.warn("[SuperAdmin] abrirSecao("+sec+") falhou:", e.message);
+  }
+}
+function vincularNav(){
+  document.querySelectorAll("aside nav a").forEach(a=>{
+    a.addEventListener("click", (e)=>{
+      e.preventDefault();
+      abrirSecao(a.dataset.sec);
+    });
+  });
 }
 
 function salvarListaLocal(){
@@ -454,3 +483,5 @@ window.acaoRapida = acaoRapida;
 window.salvarEdicao = salvarEdicao;
 window.excluirRestaurante = excluirRestaurante;
 window.mostrarToast = mostrarToast;
+window.abrirSecao = abrirSecao;
+window.vincularNav = vincularNav;
