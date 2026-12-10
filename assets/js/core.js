@@ -851,7 +851,11 @@ function aplicarIdioma(idioma){
   // Elementos com id — só aplica em elementos "folha" (sem filhos elementos)
   // para não apagar a estrutura de containers como as secoes (secao-destaques, etc.),
   // cujos titulos ja sao traduzidos pelo loop data-i18n nos h2 filhos.
+  // Elementos com id — só aplica em elementos "folha" (sem filhos elementos).
+  // nome-restaurante e desc-restaurante são white-label (aplicarConfiguracao)
+  // e não devem ser sobrescritos pela tradução genérica.
   Object.keys(t).forEach(key=>{
+    if(key==="nome-restaurante"||key==="desc-restaurante") return;
     const el=document.getElementById(key);
     if(el && el.children.length===0) el.textContent=t[key];
   });
@@ -882,7 +886,13 @@ function aplicarIdioma(idioma){
   // Elementos com data-i18n (textContent) e data-i18n-placeholder (placeholder)
   document.querySelectorAll("[data-i18n]").forEach(el=>{
     const key=el.dataset.i18n;
-    if(t[key]) el.textContent=t[key];
+    let texto=t[key];
+    if(!texto) return;
+    // White-label: assinatura do rodapé usa o nome do restaurante
+    if(key==="footer-brand"){
+      texto=texto.replace(/Petry|PETRY/g, RESTAURANTE.nome||"Petry");
+    }
+    el.textContent=texto;
   });
   document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{
     const key=el.dataset.i18nPlaceholder;
@@ -1025,6 +1035,23 @@ function aplicarConfiguracao(){
       entradaLogoEl.appendChild(span3D);
     }
     span3D.textContent = "3D";
+  }
+  // Logo do header: preserva a estrutura "NOME<span>3D</span>" e white-label com RESTAURANTE.nome
+  const logoHeaderEl=document.getElementById("logo-header");
+  if(logoHeaderEl){
+    let nomeNode = logoHeaderEl.firstChild;
+    if(!nomeNode || nomeNode.nodeType !== Node.TEXT_NODE){
+      nomeNode = document.createTextNode("");
+      logoHeaderEl.insertBefore(nomeNode, logoHeaderEl.firstChild);
+    }
+    nomeNode.textContent = RESTAURANTE.nome || "Cardápio 3D";
+    let logoSpan3D = logoHeaderEl.querySelector("span");
+    if(!logoSpan3D){
+      logoSpan3D = document.createElement("span");
+      logoSpan3D.textContent = "3D";
+      logoHeaderEl.appendChild(logoSpan3D);
+    }
+    logoSpan3D.textContent = "3D";
   }
   if(mesaEl) mesaEl.textContent=RESTAURANTE.mesa;
   if(enderecoEl) enderecoEl.textContent=RESTAURANTE.endereco;

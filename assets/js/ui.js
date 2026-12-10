@@ -151,7 +151,6 @@ function renderizarExec(categoria="todos",busca=""){
       secao.style.display=""; algo=true;
     }
   });
-  document.querySelectorAll(".secao").forEach(s=>{ if(s.style.display!=="none") s.classList.add("visible"); });
   if(!algo){
     const g=document.getElementById("grid-destaques"); if(g){
       g.innerHTML="<div class='estado-vazio' style='grid-column:1/-1;'><p data-i18n='sem-pratos'>Nenhum prato encontrado.</p><p style='font-size:12px;' data-i18n='sem-pratos-sub'>Ajuste os filtros ou volte mais tarde.</p></div>";
@@ -347,14 +346,29 @@ document.querySelectorAll('.pill[data-cat]').forEach(pill=>{
   });
 });
 buscaEl.addEventListener("input",()=>{ renderizar(getCategoriaAtiva(),buscaEl.value.trim()); });
-if(selPreco){
-  selPreco.addEventListener("change",()=>{
-    filtroPreco=selPreco.value;
-    ordenacao="";
-    renderizar(getCategoriaAtiva(),buscaEl.value.trim());
-    window.scrollTo({top:0,behavior:"smooth"});
+/* ============ PREÇO: dropdown custom (Dark & Gold) ============ */
+const btnPreco=document.querySelector('.filtro-select-btn[data-filtro="preco"]');
+const listPreco=document.querySelector('.filtro-select-list');
+const displayPreco=document.querySelector('.filtro-select-display');
+function abrirListaPreco(){ if(listPreco){ listPreco.classList.add('shown'); listPreco.setAttribute('open',''); } if(btnPreco) btnPreco.setAttribute('aria-expanded','true'); }
+function fecharListaPreco(){ if(listPreco){ listPreco.classList.remove('shown'); listPreco.removeAttribute('open'); } if(btnPreco) btnPreco.setAttribute('aria-expanded','false'); }
+if(btnPreco&&listPreco&&displayPreco){
+  btnPreco.addEventListener("click",(e)=>{ e.stopPropagation(); listPreco.classList.contains('shown')?fecharListaPreco():abrirListaPreco(); });
+  listPreco.querySelectorAll('button[role="option"]').forEach(opt=>{
+    opt.addEventListener("click",()=>{
+      filtroPreco=opt.value;
+      ordenacao="";
+      displayPreco.textContent=opt.textContent.trim();
+      listPreco.querySelectorAll('button[role="option"]').forEach(o=>o.classList.toggle('active',o===opt));
+      fecharListaPreco();
+      renderizar(getCategoriaAtiva(),buscaEl.value.trim());
+      window.scrollTo({top:0,behavior:"smooth"});
+    });
   });
 }
+document.addEventListener("click",(e)=>{
+  if(listPreco&&listPreco.classList.contains('shown')&&!btnPreco.contains(e.target)&&!listPreco.contains(e.target)) fecharListaPreco();
+});
 if(selOrd){
   selOrd.addEventListener("change",()=>{
     ordenacao=selOrd.value;
@@ -535,6 +549,24 @@ if("serviceWorker" in navigator){
   });
 }
 
+/* ============ SCROLL REVEAL (IntersectionObserver com fallback) ============ */
+function initScrollReveal(){
+  const targets=document.querySelectorAll(".secao");
+  if(window.IntersectionObserver){
+    const io=new IntersectionObserver((entries)=>{
+      entries.forEach(entry=>{
+        if(entry.isIntersecting){
+          entry.target.classList.add("visible");
+          io.unobserve(entry.target);
+        }
+      });
+    },{ threshold:0.05, rootMargin:"0px 0px -100px 0px" });
+    targets.forEach(el=>io.observe(el));
+  }else{
+    targets.forEach(el=>el.classList.add("visible"));
+  }
+}
+
 /* ============ INIT ============ */
 (async()=>{
   await supabaseClient.init();
@@ -576,6 +608,7 @@ if("serviceWorker" in navigator){
   processarURLInicial();
   await initComanda();
   initFooterBar();
+  initScrollReveal();
   // Hero: garante que o quadro de preview 3D nunca fique vazio/preto. Se o
   // model-viewer não carregar o .glb, exibe a imagem de fallback (prato-hero.svg).
   (function(){

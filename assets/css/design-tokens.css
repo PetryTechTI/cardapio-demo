@@ -11,7 +11,7 @@ html {
   text-rendering: optimizeLegibility;
 }
 body {
-  background: var(--bg-custom);
+  background: var(--bg-gradient);
   color: var(--text);
   font-family: var(--font-family-base);
   font-weight: 400;
@@ -39,6 +39,7 @@ img, picture, video, model-viewer { display: block; max-width: 100%; height: aut
 
   /* Superfícies */
   --bg: #030302;
+  --bg-gradient: linear-gradient(180deg, #030302 0%, #0a0a08 30%, #12100a 60%, #1a140a 100%);
   --surface: #0a0a08;
   --surface-2: #12120f;
   --glass: rgba(255, 255, 255, 0.02);
@@ -94,6 +95,7 @@ img, picture, video, model-viewer { display: block; max-width: 100%; height: aut
 /* ── Tema claro (premium cream + dourado nobre) ──────────────────────────── */
 body.tema-claro {
   --bg: #faf7f1;
+  --bg-gradient: #faf7f1;
   --surface: #ffffff;
   --surface-2: #f2ede0;
   --text: #2a2418;

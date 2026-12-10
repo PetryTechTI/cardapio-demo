@@ -98,13 +98,17 @@
     <div class="filtro-sep"></div>
     <div class="filtro-grupo filtro-preco">
       <span class="filtro-grupo-label" data-i18n="label-preco">Preço</span>
-      <div class="filtro-select-wrap">
-        <select class="filtro-select" data-filtro="preco">
-          <option value="" data-i18n="filtro-todos-precos">Todos os preços</option>
-          <option value="maximo-30" data-preco="maximo-30">Até R$ 30</option>
-          <option value="30-60" data-preco="30-60">R$ 30–60</option>
-          <option value="acima-60" data-preco="acima-60">Acima de R$ 60</option>
-        </select>
+      <div class="filtro-select-wrap custom-select" aria-label="Preço">
+        <button class="filtro-select-btn" type="button" data-filtro="preco" aria-expanded="false" aria-haspopup="listbox">
+          <span class="filtro-select-display" data-i18n="filtro-todos-precos">Todos os preços</span>
+          <span class="filtro-select-arrow">▾</span>
+        </button>
+        <div class="filtro-select-list" role="listbox" style="display:none;">
+          <button type="button" role="option" value="" data-preco="todos" data-i18n="filtro-todos-precos">Todos os preços</button>
+          <button type="button" role="option" value="maximo-30" data-preco="maximo-30" data-i18n="filtro-maximo-30">Até R$ 30</button>
+          <button type="button" role="option" value="30-60" data-preco="30-60" data-i18n="filtro-30-60">R$ 30–60</button>
+          <button type="button" role="option" value="acima-60" data-preco="acima-60" data-i18n="filtro-acima-60">Acima de R$ 60</button>
+        </div>
       </div>
     </div>
   </div>
