@@ -58,14 +58,10 @@ function criarCard(p){
   if(indisponivel) badgeTopRight = "<div class='badge-indisponivel'>"+tr("indisponivel")+"</div>";
   else if(p.has3d && !modo2d) badgeTopRight = "<div class='badge-3d'>3D</div>";
   else if(!p.imagem) badgeTopRight = "<div class='badge-sem3d'>"+tr("sem-3d")+"</div>";
-  const dica3d=(p.has3d && !modo2d)?"<div class='dica-3d'>🔍 Girar 360°</div>":"";
   const badgeDestaque = (p.tag==="mais-pedido" || p.tag==="novo") ? "<div class='badge-destaque'>"+tr(p.tag==="mais-pedido"?"tag-mais-pedido":"tag-novo")+"</div>" : "";
   const badgeDieta = p.dieta ? "<div class='badge-dieta'>"+escapeHtml(dietaLabel(p.dieta))+"</div>" : "";
   const tagSeguro = String(p.tag||"").replace(/[^a-z0-9-]/gi,"-");
-  // mais-pedido e novo já aparecem como badgeDestaque (canto superior da foto),
-  // então não duplicam como tag na linha de meta do card.
   const tagHtml=p.tag && p.tag!=="mais-pedido" && p.tag!=="novo" ? `<span class="tag ${tagSeguro}">${escapeHtml(tagLabel(p.tag))}</span>`:"";
-  const shareText = encodeURIComponent(`${escapeHtml(p.nome)} — ${escapeHtml(p.preco)} · ${escapeHtml(RESTAURANTE.nome)}`);
   let nomeDisplay = escapeHtml(p.nome);
   if(buscaAtual){
     const t=normalizarTexto(buscaAtual);
@@ -81,42 +77,20 @@ function criarCard(p){
   const imagemSegura = p.imagem && (imgStr.startsWith("http") || imgStr.startsWith("/") || imgStr.startsWith(".")) ? imgStr : "";
   const imgHtml = p.imagem && imagemSegura
     ? `<img class="prato-imagem-real" src="${escapeHtml(imagemSegura)}" alt="${escapeHtml(p.nome)}" loading="lazy" decoding="async" onload="this.classList.add('loaded')">`
-    : `<div class="placeholder-2d">${modo2d?'🍽️':'🍽️'}</div>`;
+    : `<div class="placeholder-2d" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/></svg></div>`;
+  const dietaLin = p.dieta ? `<div class="prato-dieta-small">${escapeHtml(dietaLabel(p.dieta))}</div>` : "";
   card.innerHTML=`
-    <div class="prato-img">${badgeTopRight}${badgeDestaque}${badgeDieta}${dica3d}${imgHtml}</div>
     <div class="prato-info">
       <div class="prato-meta">${tagHtml}</div>
       <div class="prato-nome">${nomeDestacado}</div>
       <div class="prato-preco">${p.preco}</div>
       ${estrelasHtml(p.id,"estrelas-pequena")}
       ${p.dimensao?`<div class="prato-dimensao">${p.dimensao}</div>`:""}
-      <div class="acoes-prato">
-        ${p.has3d && !modo2d?`<button class="btn-3d" type="button" data-i18n="ver-3d">Ver em 3D</button>`:`<button class="btn-3d" type="button" disabled data-i18n="${modo2d?'modo-2d':'sem-3d'}">${modo2d?'Modo 2D':'Sem 3D'}</button>`}
-        <button class="btn-detalhes" type="button" data-i18n="detalhes">Detalhes</button>
-        <button class="btn-favorito ${isFavorito(p.id)?'ativo':''}" type="button" data-fav-id="${p.id}" onclick="toggleFavorito(${p.id})">${isFavorito(p.id)?'♥':'♡'}</button>
-        <button class="btn-compartilhar" type="button" onclick="compartilharPrato(${p.id})" title="Compartilhar prato">🔗</button>
-      </div>
-      <div class="acoes-rapidas">
-        <div class="qtd-controle">
-          <button class="btn-qtd-rapido" type="button" onclick="addQtdRapido(${p.id},-1)" data-i18n="qtd-menos">−</button>
-          <span class="num-qtd-rapido" id="qtd-rapido-${p.id}">1</span>
-          <button class="btn-qtd-rapido" type="button" onclick="addQtdRapido(${p.id},1)" data-i18n="qtd-mais">+</button>
-        </div>
-        <button class="btn-add-rapido${indisponivel?' desativado':''}" type="button" ${indisponivel?'disabled':''} onclick="${indisponivel?'':`abrirPersonalizacao(${p.id})`}" data-i18n="${indisponivel?'indisponivel':'adicionar'}">${indisponivel?'Indisponível':'Adicionar'}</button>
-      </div>
-    </div>`;
-  const pratoImg=card.querySelector(".prato-img");
-  pratoImg.addEventListener("click",(e)=>{ e.stopPropagation();
-    if(modo2d){ abrirDetalhes(p); }
-    else if(p.has3d) { abrirViewer(p); }
-    else { mostrarToast(tc["toast-modelo-nao-disponivel"]); }
-  });
-  card.querySelector(".btn-3d").addEventListener("click",(e)=>{ e.stopPropagation();
-    if(modo2d){ mostrarToast(tc["toast-modo-2d-ativo"]); }
-    else if(p.has3d) { abrirViewer(p); }
-    else { mostrarToast(tc["toast-modelo-nao-disponivel"]); }
-  });
-  card.querySelector(".btn-detalhes").addEventListener("click",(e)=>{ e.stopPropagation();
+      ${dietaLin}
+    </div>
+    <div class="prato-img">${badgeTopRight}${badgeDestaque}${badgeDieta}${imgHtml}</div>`;
+  // Card inteiro clicável: abre o modal completo (bottom sheet no mobile, modal no desktop).
+  card.addEventListener("click",()=>{
     if(window.innerWidth<=768){ abrirBottomSheet(p); }
     else { abrirDetalhes(p); }
   });

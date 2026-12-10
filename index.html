@@ -36,7 +36,7 @@
   <!-- Entrada premium -->
   <div id="entrada">
     <div class="entrada-card">
-      <div class="entrada-icone">🍽️</div>
+      <div class="entrada-icone" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/></svg></div>
       <div class="entrada-logo" id="entrada-logo">PETRY<span>3D</span></div>
       <div class="entrada-tagline" id="entrada-tagline">Cardápio 3D/AR + Máquina Neural</div>
       <div class="entrada-sub" id="entrada-sub">Seu restaurante, em nova dimensão.</div>
@@ -53,7 +53,7 @@
         <span class="pill-status pill-aberto" id="pill-aberto">Aberto agora</span>
         <span class="pill-status pill-fechado" id="pill-fechado" style="display:none;">FECHADO NO MOMENTO</span>
         <div class="mesa-badge" id="mesa-badge" role="button" tabindex="0" aria-label="Mesa selecionada" style="display:none;">
-          <span class="mesa-icon">🍽️</span>
+          <span class="mesa-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/></svg></span>
           <span id="mesa-badge-texto">Mesa</span>
         </div>
         <!-- Mesa input inline (aparece ao clicar na badge) -->
@@ -67,16 +67,16 @@
     <div class="busca"><input type="text" id="busca" placeholder="Buscar prato…" data-i18n-placeholder="placeholder-busca"></div>
     <div class="header-direita">
       <div class="carrinho-header" id="carrinho-header" title="Carrinho">
-        <span class="carrinho-icone">🛒</span>
+        <span class="carrinho-icone" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h14a2 2 0 0 0 2-1.58l2.66-12.42h2"/></svg></span>
         <span class="carrinho-label" data-i18n="carrinho-label">Carrinho</span>
         <span class="carrinho-contador" id="carrinho-contador">0</span>
       </div>
       <button class="btn-comanda" id="btn-comanda" title="Comanda da Mesa" style="display:none;" aria-label="Comanda da Mesa" onclick="abrirPainelComanda()">
-        <span class="comanda-icone">🧾</span>
+        <span class="comanda-icone" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg></span>
         <span class="comanda-label">Ver Comanda</span>
       </button>
       <button class="btn-infos" id="btn-infos" title="Reserva / Histórico" aria-label="Reserva e Histórico" onclick="abrirInfos()">
-        <span class="infos-icone">📋</span>
+        <span class="infos-icone" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></span>
         <span class="infos-label">Reserva / Histórico</span>
       </button>
     </div>
@@ -119,7 +119,7 @@
       <div class="hero-info">
         <h1 id="nome-restaurante">Petry</h1>
         <p id="desc-restaurante">Experiência gastronômica premium. Veja cada prato em três dimensões na sua mesa, com realidade aumentada — sem instalar nada.</p>
-        <button class="btn-surpresa" id="btn-surpresa" type="button" data-i18n="btn-surpresa">🎲 Surpreenda-me</button>
+        <button class="btn-surpresa" id="btn-surpresa" type="button" data-i18n="btn-surpresa">Surpreenda-me</button>
       </div>
       <div class="hero-preview">
         <div class="hero-halo"></div>
@@ -148,11 +148,11 @@
   <!-- Painel Informações (Reserva, Histórico) -->
   <div id="infos-overlay" class="infos-overlay" onclick="fecharInfos()"></div>
   <div id="infos-panel" class="infos-panel">
-    <button class="btn-fechar-infos" id="btn-fechar-infos" onclick="fecharInfos()">✕</button>
+    <button class="btn-fechar-infos" id="btn-fechar-infos" onclick="fecharInfos()" aria-label="Fechar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     <h2 data-i18n="infos-titulo">Reserva / Histórico</h2>
     <div class="infos-lista">
-      <a href="#" class="info-item" onclick="abrirReserva(); fecharInfos();" data-i18n="info-reserva">📅 Reservar mesa</a>
-      <a href="#" class="info-item" onclick="abrirHistorico(); fecharInfos();" data-i18n="info-historico">🧾 Meus pedidos</a>
+      <a href="#" class="info-item" onclick="abrirReserva(); fecharInfos();" data-i18n="info-reserva">Reservar mesa</a>
+      <a href="#" class="info-item" onclick="abrirHistorico(); fecharInfos();" data-i18n="info-historico">Meus pedidos</a>
     </div>
   </div>
 
@@ -166,7 +166,7 @@
 
     <!-- Viewer 3D overlay -->
     <div id="viewer-overlay">
-      <button class="viewer-close" id="fechar-viewer">✕</button>
+      <button class="viewer-close" id="fechar-viewer" aria-label="Fechar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       <div class="viewer-wrapper">
         <model-viewer
           id="dish"
@@ -186,7 +186,7 @@
           reveal="auto">
         </model-viewer>
         <div id="viewer-loading">
-          <div style="font-size:24px;">🍽️</div>
+          <div class="viewer-loading-icone" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/></svg></div>
           <div data-i18n="carregando-3d">Carregando modelo 3D…</div>
           <div class="skeleton-row" style="width:60%;margin:10px auto 4px;"></div>
           <div class="skeleton-row" style="width:40%;margin:4px auto;"></div>
@@ -198,7 +198,7 @@
         </div>
         <div class="viewer-actions">
           <button class="btn-ar" id="arButton" type="button" disabled data-i18n="ver-na-mesa">◈ Ver na minha mesa</button>
-          <button class="btn-fechar-viewer" id="fechar-viewer-botao">✕</button>
+          <button class="btn-fechar-viewer" id="fechar-viewer-botao" aria-label="Fechar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
         </div>
       </div>
     </div>
@@ -236,15 +236,15 @@
   </section>
 
   <footer>
-    <span data-i18n="footer-brand">PETRY 3D © 2026 · Cardápio Digital Premium ·</span> <a href="admin.html" target="_blank" style="color:var(--gold);">Painel Admin</a>
+    <span data-i18n="footer-brand">PETRY 3D © 2026 · Cardápio Digital Premium ·</span>
   </footer>
 
-  <button id="voltar-topo" title="Voltar ao topo">↑</button>
+  <button id="voltar-topo" title="Voltar ao topo" aria-label="Voltar ao topo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg></button>
 
   <!-- Modal Detalhes -->
   <div id="modal-detalhes">
     <div class="modal-content">
-      <button class="modal-close" id="fechar-modal">✕</button>
+      <button class="modal-close" id="fechar-modal" aria-label="Fechar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       <div class="modal-img" id="modal-img-container">
         <div class="placeholder-3d">🍽️</div>
         <img class="modal-imagem-real" id="modal-imagem-real" src="" alt="" style="display:none;">
@@ -276,11 +276,11 @@
   <div id="bottom-sheet-overlay" class="bottom-sheet-overlay" onclick="fecharBottomSheet()"></div>
   <div class="bottom-sheet" id="bottom-sheet">
     <div class="bottom-sheet-handle"></div>
-    <button class="bottom-sheet-close" id="fechar-bottom-sheet" onclick="fecharBottomSheet()">✕</button>
+    <button class="bottom-sheet-close" id="fechar-bottom-sheet" onclick="fecharBottomSheet()" aria-label="Fechar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     <div class="bottom-sheet-content">
       <div class="bottom-sheet-img" id="bottom-sheet-img">
         <img class="bottom-sheet-imagem-real" id="bottom-sheet-imagem-real" src="" alt="" style="display:none;">
-        <div class="placeholder-2d" id="bottom-sheet-placeholder">🍽️</div>
+        <div class="placeholder-2d" id="bottom-sheet-placeholder" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/></svg></div>
         <div class="bottom-sheet-badge" id="bottom-sheet-badge">3D</div>
       </div>
       <div class="bottom-sheet-info">
@@ -299,7 +299,7 @@
   <!-- Modal Reserva de Mesa -->
   <div id="reserva-overlay" class="reserva-overlay"></div>
   <div class="reserva-card" id="reserva-card">
-    <button class="reserva-fechar" id="btn-fechar-reserva" onclick="fecharReserva()">✕</button>
+    <button class="reserva-fechar" id="btn-fechar-reserva" onclick="fecharReserva()" aria-label="Fechar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     <div class="reserva-header">
       <h2>Reservar Mesa</h2>
       <p style="color:var(--muted); font-size:13px;">Escolha data, horário e número de pessoas.</p>
@@ -345,7 +345,7 @@
   <!-- Tela de confirmação -->
   <div id="confirmacao-overlay">
     <div class="confirmacao-card">
-      <div class="confirmacao-icone">✓</div>
+      <div class="confirmacao-icone" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
       <h2 id="confirmacao-titulo">Pedido enviado!</h2>
       <p id="confirmacao-texto">Resumo copiado para a área de transferência.</p>
       <button class="btn btn-ok" id="btn-ok-confirmacao">Ok, voltar ao cardápio</button>
@@ -368,7 +368,7 @@
   <div id="avaliacao-pos-venda-overlay" onclick="fecharTelaAposVenda()"></div>
   <div class="avaliacao-pos-venda-card" id="avaliacao-pos-venda-card">
     <div class="avaliacao-pos-venda-header">
-      <div class="avaliacao-pos-venda-icone">🍽️</div>
+      <div class="avaliacao-pos-venda-icone" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/></svg></div>
       <h2 id="avaliacao-pos-venda-titulo">Quanto você recomendaria o <span id="avaliacao-pos-venda-nome"></span>?</h2>
       <p id="avaliacao-pos-venda-sub">Sua nota ajuda outros clientes a conhecer este restaurante.</p>
     </div>
@@ -383,7 +383,7 @@
       <button class="btn btn-ok" id="btn-enviar-pos-venda" type="button" disabled>Enviar Avaliação</button>
     </div>
     <div id="nps-sucesso" class="nps-sucesso" style="display:none;">
-      <div class="sucesso-icone">✓</div>
+      <div class="sucesso-icone" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
       <h3>Obrigado pela sua avaliação!</h3>
       <p>Ajude outros clientes a nos encontrar:</p>
       <button class="btn btn-ok" id="btn-compartilhar-whatsapp" type="button">Compartilhar no WhatsApp</button>
@@ -411,9 +411,9 @@
       <div class="modalidade-grupo">
         <label data-i18n="label-modalidade">Modalidade</label>
         <div class="modalidade-opcoes">
-          <button type="button" class="modalidade-btn active" id="modalidade-mesa" data-modalidade="mesa">🪑 Mesa</button>
-          <button type="button" class="modalidade-btn" id="modalidade-delivery" data-modalidade="delivery">🛵 Delivery</button>
-          <button type="button" class="modalidade-btn" id="modalidade-retirada" data-modalidade="retirada">🛍️ Retirada</button>
+          <button type="button" class="modalidade-btn active" id="modalidade-mesa" data-modalidade="mesa">Mesa</button>
+          <button type="button" class="modalidade-btn" id="modalidade-delivery" data-modalidade="delivery">Delivery</button>
+          <button type="button" class="modalidade-btn" id="modalidade-retirada" data-modalidade="retirada">Retirada</button>
         </div>
         <div class="modalidade-ajuda" id="modalidade-ajuda"></div>
       </div>
@@ -465,9 +465,9 @@
         </select>
       </div>
       <button class="btn-finalizar" id="btn-finalizar" disabled>Resumo do Pedido</button>
-      <button class="btn-outline" id="btn-whatsapp-pedido" style="margin-top:10px;width:100%;">📱 Enviar pelo WhatsApp</button>
-      <button class="btn-outline" id="btn-pdf-pedido" style="margin-top:10px;width:100%;">📄 Imprimir / Gerar PDF</button>
-      <button class="btn-outline" id="btn-pdf-comanda" style="margin-top:8px;width:100%;">🧾 Comanda Cozinha</button>
+      <button class="btn-outline" id="btn-whatsapp-pedido" style="margin-top:10px;width:100%;">Enviar pelo WhatsApp</button>
+      <button class="btn-outline" id="btn-pdf-pedido" style="margin-top:10px;width:100%;">Imprimir / Gerar PDF</button>
+      <button class="btn-outline" id="btn-pdf-comanda" style="margin-top:8px;width:100%;">Comanda Cozinha</button>
       <button class="btn-limpar" id="btn-limpar-carrinho" type="button">Limpar carrinho</button>
     </div>
     </div>
@@ -486,7 +486,7 @@
       <li data-i18n="termo-item-5">Em caso de dúvidas, entre em contato pelo telefone do restaurante.</li>
     </ul>
     <div class="termo-destaque">
-      <strong data-i18n="termo-destaque-titulo">🏢 Petry — Cardápio Digital 3D</strong><br>
+      <strong data-i18n="termo-destaque-titulo">Petry — Cardápio Digital 3D</strong><br>
       <span data-i18n="termo-endereco">Cabo Frio · Rua da Abobrinha, 7 · Aberto 24h / 7 dias</span><br>
       Chave Pix cadastrada no painel admin.
     </div>
@@ -496,7 +496,7 @@
   <!-- Modal Configurações -->
   <div id="config-overlay" onclick="fecharConfig()"></div>
   <div id="config-panel">
-    <h2 data-i18n="configuracoes">⚙️ Configurações</h2>
+    <h2 data-i18n="configuracoes">Configurações</h2>
     <div class="config-grupo">
       <span class="config-label" data-i18n="config-label-aparencia">Aparência</span>
       <div class="config-item">
