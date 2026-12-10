@@ -907,6 +907,52 @@ function tr(key){ return (TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"])[key]||ke
 function tagLabel(t,idioma){ const tt=(TRADUCOES[idioma||CONFIG.idioma]||TRADUCOES["pt-BR"]); if(t==="exclusivo")return tt["tag-exclusivo"]||"Exclusivo"; if(t==="mais-pedido")return tt["tag-mais-pedido"]||"Mais pedido"; if(t==="novo")return tt["tag-novo"]||"Novo"; return t; }
 function dietaLabel(d,idioma){ const tt=(TRADUCOES[idioma||CONFIG.idioma]||TRADUCOES["pt-BR"]); if(d==="vegetariano")return tt["dieta-vegetariano"]||"Vegetariano"; if(d==="vegano")return tt["dieta-vegano"]||"Vegano"; if(d==="sem-lactose")return tt["dieta-sem-lactose"]||"Sem lactose"; if(d==="sem-gluten")return tt["dieta-sem-gluten"]||"Sem glúten"; if(d==="contem-gluten")return tt["dieta-contem-gluten"]||"Contém glúten"; return d; }
 
+/* ============ BUSCA: normalização NFD + tolerância a digitação ============ */
+/** Remove acentos/diacríticos, lowercases e colapsa espaços. */
+function normalizarTexto(texto){
+  return String(texto||"")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** Distância de Levenshtein simplificada (usada para tolerância a digitação). */
+function distanciaLevenshtein(a,b){
+  const m=a.length, n=b.length;
+  if(m===0) return n; if(n===0) return m;
+  const prev=[], curr=[];
+  for(let j=0;j<=n;j++) prev[j]=j;
+  for(let i=1;i<=m;i++){
+    curr[0]=i;
+    for(let j=1;j<=n;j++){
+      curr[j]=a[i-1]===b[j-1] ? prev[j-1] : 1+Math.min(prev[j], curr[j-1], prev[j-1]);
+    }
+    [prev,curr]=[curr,prev];
+  }
+  return prev[n];
+}
+
+/** Retorna true se o prato corresponde ao termo de busca:
+ *  - correspondência exata normalizada (contém), ou
+ *  - tolerância a digitação: alguma palavra do nome está dentro de editar-distância <=2 do termo.
+ */
+function pratoCorrespondeBusca(p, termo){
+  if(!termo) return true;
+  const t=normalizarTexto(termo);
+  const nome=normalizarTexto(p.nome);
+  if(nome.includes(t)) return true;
+  // Tolerância a digitação: palavra a palavra com distância <= 2 (termo curto) ou <= 3 (termo longo)
+  const limite = t.length<=3 ? 1 : t.length<=6 ? 2 : 3;
+  const palavras = nome.split(/\s+/);
+  for(const palavra of palavras){
+    if(distanciaLevenshtein(palavra, t)<=limite) return true;
+    if(distanciaLevenshtein(t, palavra)<=limite) return true;
+  }
+  return false;
+}
+
 /* ============ TOAST ============ */
 function mostrarToast(texto,tipo="sucesso"){
   const toast=document.getElementById("toast"); const toastTexto=document.getElementById("toast-texto"); const toastIcone=document.getElementById("toast-icone");

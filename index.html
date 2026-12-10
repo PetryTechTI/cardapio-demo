@@ -272,6 +272,30 @@
     </div>
   </div>
 
+  <!-- Bottom Sheet Detalhes (mobile) -->
+  <div id="bottom-sheet-overlay" class="bottom-sheet-overlay" onclick="fecharBottomSheet()"></div>
+  <div class="bottom-sheet" id="bottom-sheet">
+    <div class="bottom-sheet-handle"></div>
+    <button class="bottom-sheet-close" id="fechar-bottom-sheet" onclick="fecharBottomSheet()">✕</button>
+    <div class="bottom-sheet-content">
+      <div class="bottom-sheet-img" id="bottom-sheet-img">
+        <img class="bottom-sheet-imagem-real" id="bottom-sheet-imagem-real" src="" alt="" style="display:none;">
+        <div class="placeholder-2d" id="bottom-sheet-placeholder">🍽️</div>
+        <div class="bottom-sheet-badge" id="bottom-sheet-badge">3D</div>
+      </div>
+      <div class="bottom-sheet-info">
+        <div class="bottom-sheet-tags" id="bottom-sheet-tags"></div>
+        <span class="bottom-sheet-dieta" id="bottom-sheet-dieta"></span>
+        <h2 class="bottom-sheet-nome" id="bottom-sheet-nome">Nome do prato</h2>
+        <p class="bottom-sheet-preco" id="bottom-sheet-preco">R$ 0,00</p>
+        <p class="bottom-sheet-desc" id="bottom-sheet-desc">Descrição do prato.</p>
+        <div class="bottom-sheet-acoes">
+          <button class="btn btn-add" id="bottom-sheet-add-carrinho">Adicionar ao carrinho</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal Reserva de Mesa -->
   <div id="reserva-overlay" class="reserva-overlay"></div>
   <div class="reserva-card" id="reserva-card">

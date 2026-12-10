@@ -68,7 +68,9 @@ function criarCard(p){
   const shareText = encodeURIComponent(`${escapeHtml(p.nome)} — ${escapeHtml(p.preco)} · ${escapeHtml(RESTAURANTE.nome)}`);
   let nomeDisplay = escapeHtml(p.nome);
   if(buscaAtual){
-    const idx = nomeDisplay.toLowerCase().indexOf(String(buscaAtual).toLowerCase());
+    const t=normalizarTexto(buscaAtual);
+    const n=normalizarTexto(nomeDisplay);
+    const idx=n.indexOf(t);
     if(idx>=0){
       const trecho = nomeDisplay.slice(idx, idx+String(buscaAtual).length);
       nomeDisplay = nomeDisplay.slice(0,idx) + '<mark>'+trecho+'</mark>' + nomeDisplay.slice(idx+String(buscaAtual).length);
@@ -114,8 +116,45 @@ function criarCard(p){
     else if(p.has3d) { abrirViewer(p); }
     else { mostrarToast(tc["toast-modelo-nao-disponivel"]); }
   });
-  card.querySelector(".btn-detalhes").addEventListener("click",(e)=>{ e.stopPropagation(); abrirDetalhes(p); });
+  card.querySelector(".btn-detalhes").addEventListener("click",(e)=>{ e.stopPropagation();
+    if(window.innerWidth<=768){ abrirBottomSheet(p); }
+    else { abrirDetalhes(p); }
+  });
   return card;
+}
+
+/* ============ BOTTOM SHEET DETALHES (mobile) ============ */
+function abrirBottomSheet(p){
+  pratoSelecionado=p;
+  const nomeEl=document.getElementById("bottom-sheet-nome");
+  const precoEl=document.getElementById("bottom-sheet-preco");
+  const descEl=document.getElementById("bottom-sheet-desc");
+  const tagsEl=document.getElementById("bottom-sheet-tags");
+  const dietaEl=document.getElementById("bottom-sheet-dieta");
+  const badgeEl=document.getElementById("bottom-sheet-badge");
+  const imgReal=document.getElementById("bottom-sheet-imagem-real");
+  const placeholder=document.getElementById("bottom-sheet-placeholder");
+  const imgContainer=document.getElementById("bottom-sheet-img");
+  if(nomeEl) nomeEl.textContent=p.nome;
+  if(precoEl) precoEl.textContent=p.preco;
+  if(descEl) descEl.textContent=p.descricao||"";
+  if(badgeEl){ badgeEl.textContent=p.has3d?"3D":""; badgeEl.style.display=p.has3d?"block":"none"; }
+  tagsEl.innerHTML=""; if(p.tag){ const t=document.createElement("span"); t.className="tag "+p.tag; t.textContent=tagLabel(p.tag); tagsEl.appendChild(t); }
+  if(dietaEl){ dietaEl.textContent=p.dieta?escapeHtml(dietaLabel(p.dieta)):""; dietaEl.style.display=p.dieta?"inline-block":"none"; }
+  if(p.imagem){ imgReal.src=p.imagem; imgReal.style.display="block"; placeholder.style.display="none"; imgReal.onload=()=>imgReal.classList.add("loaded"); }
+  else { imgReal.style.display="none"; placeholder.style.display="block"; }
+  const overlay=document.getElementById("bottom-sheet-overlay");
+  const sheet=document.getElementById("bottom-sheet");
+  if(overlay) overlay.classList.add("ativo");
+  if(sheet) sheet.classList.add("ativo");
+  document.body.style.overflow="hidden";
+}
+function fecharBottomSheet(){
+  const overlay=document.getElementById("bottom-sheet-overlay");
+  const sheet=document.getElementById("bottom-sheet");
+  if(overlay) overlay.classList.remove("ativo");
+  if(sheet) sheet.classList.remove("ativo");
+  document.body.style.overflow="";
 }
 
 function renderizar(categoria="todos",busca=""){
@@ -143,7 +182,7 @@ function renderizarExec(categoria="todos",busca=""){
   const lista=ordenarPratos(PRATOS.filter(p=>passaFiltroPreco(p)&&passaFiltroDieta(p)));
   lista.forEach((p,i)=>{
     const mc=(categoria==="todos"||p.cat===categoria);
-    const mb=busca===""||p.nome.toLowerCase().includes(busca.toLowerCase());
+    const mb=pratoCorrespondeBusca(p, busca);
     if(!mc||!mb) return;
     const grid=document.getElementById("grid-"+p.cat); const secao=document.getElementById("secao-"+p.cat);
     if(grid&&secao){
@@ -283,7 +322,7 @@ function sortearPrato(){
   const busca = buscaEl ? buscaEl.value.trim() : "";
   const candidatos = PRATOS.filter(p=>{
     const mc = (cat==="todos" || p.cat===cat);
-    const mb = (busca==="" || p.nome.toLowerCase().includes(busca.toLowerCase()));
+    const mb = pratoCorrespondeBusca(p, busca);
     const disp = p.disponivel!==false;
     return mc && mb && disp;
   });
@@ -394,6 +433,19 @@ if(btnFecharPers) btnFecharPers.addEventListener("click",fecharPersonalizacao);
 if(btnFecharPersTexto) btnFecharPersTexto.addEventListener("click",fecharPersonalizacao);
 if(btnConfirmarPers) btnConfirmarPers.addEventListener("click",confirmarPersonalizacao);
 if(personalizacaoOverlay) personalizacaoOverlay.addEventListener("click",fecharPersonalizacao);
+
+/* ============ BOTTOM SHEET (listeners) ============ */
+const bottomSheetOverlay=document.getElementById("bottom-sheet-overlay");
+const btnFecharBottomSheet=document.getElementById("fechar-bottom-sheet");
+const btnBottomSheetAdd=document.getElementById("bottom-sheet-add-carrinho");
+if(btnFecharBottomSheet) btnFecharBottomSheet.addEventListener("click",fecharBottomSheet);
+if(bottomSheetOverlay) bottomSheetOverlay.addEventListener("click",fecharBottomSheet);
+if(btnBottomSheetAdd) btnBottomSheetAdd.addEventListener("click",()=>{
+  if(!pratoSelecionado) return;
+  adicionarAoCarrinho(pratoSelecionado,1);
+  fecharBottomSheet();
+});
+
 document.addEventListener("keydown",(e)=>{
   if(e.key==="Escape" && personalizacaoOverlay && personalizacaoOverlay.classList.contains("shown")) fecharPersonalizacao();
 });

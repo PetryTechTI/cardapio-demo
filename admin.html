@@ -78,7 +78,7 @@
 <body>
 
   <div class="app">
-    <aside>
+    <aside id="sidebar-admin">
       <div class="aside-top">
         <div class="logo">PETRY<span>3D</span></div>
         <div class="toggle-loja-wrap" style="margin-top:14px; padding:12px; background:var(--surface); border:1px solid var(--border); border-radius:14px; text-align:center;">
@@ -113,10 +113,14 @@
         <button class="btn-sair" onclick="fazerLogout()">→ Sair do painel</button>
       </div>
     </aside>
+    <div class="drawer-backdrop" id="drawer-backdrop" onclick="fecharDrawer()"></div>
 
     <div class="app-body">
       <header>
         <div class="header-left">
+          <button class="btn-drawer" id="btn-drawer" aria-label="Abrir menu" onclick="toggleDrawer()">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="7" x2="21" y2="7"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="17" x2="21" y2="17"/></svg>
+          </button>
           <div id="pagina-titulo">Visão Geral</div>
         </div>
       <div class="header-actions">
@@ -1029,6 +1033,29 @@
       location.href = "admin-login.html";
     }
 
+    /* ============ DRAWER SIDEBAR MOBILE ============ */
+    function toggleDrawer(){
+      const sidebar=document.getElementById("sidebar-admin");
+      const backdrop=document.getElementById("drawer-backdrop");
+      const aberto = sidebar && sidebar.classList.contains("aberto");
+      if(aberto){ fecharDrawer(); } else { abrirDrawer(); }
+    }
+    function abrirDrawer(){
+      const sidebar=document.getElementById("sidebar-admin");
+      const backdrop=document.getElementById("drawer-backdrop");
+      if(sidebar) sidebar.classList.add("aberto");
+      if(backdrop) backdrop.classList.add("aberto");
+      document.body.classList.add("drawer-aberto");
+    }
+    function fecharDrawer(){
+      const sidebar=document.getElementById("sidebar-admin");
+      const backdrop=document.getElementById("drawer-backdrop");
+      if(sidebar) sidebar.classList.remove("aberto");
+      if(backdrop) backdrop.classList.remove("aberto");
+      document.body.classList.remove("drawer-aberto");
+    }
+    document.addEventListener("keydown",(e)=>{ if(e.key==="Escape") fecharDrawer(); });
+
     /* ============ ESTADO ============ */
     const CHAVE = "petry3d_admin";
     const CHAVE_PEDIDOS = "petry3d_pedidos";
@@ -1224,6 +1251,7 @@
         e.preventDefault();
         const sec = a.dataset.sec;
         abrirSecao(sec);
+        fecharDrawer();
       });
     });
     function abrirSecao(sec){
