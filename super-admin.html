@@ -145,8 +145,10 @@
         <div class="logo">SUPER<span>ADMIN</span></div>
       </div>
       <nav>
-        <a href="#" class="ativa" data-sec="visao"><span class="icone">🌐</span>Visão Geral</a>
-        <a href="#" data-sec="restaurantes"><span class="icone">🏢</span>Restaurantes</a>
+        <a href="#" class="ativa" data-sec="visao"><span class="icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect></svg></span>Visão Geral</a>
+        <a href="#" data-sec="restaurantes"><span class="icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><polyline points="1 11 7 9 13 7"></polyline></svg></span>Restaurantes</a>
+        <a href="#" data-sec="financeiro"><span class="icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg></span>Financeiro &amp; Cobrança</a>
+        <a href="#" data-sec="whitelabel"><span class="icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg></span>White-Label &amp; Temas</a>
       </nav>
       <div class="aside-bottom">
         <div style="font-size:11px; color:var(--muted-admin); margin-bottom:10px;
@@ -154,7 +156,7 @@
         <button class="btn-sair" onclick="sairSuperAdmin()">→ Sair</button>
       </div>
     </aside>
-
+    <div class="app-body">
     <header>
       <div class="header-left">
         <div id="pagina-titulo">Visão Geral</div>
@@ -275,11 +277,87 @@
           </button>
         </div>
       </section>
+
+      <!-- Financeiro & Cobrança -->
+      <section id="sec-financeiro" class="section">
+        <div class="page-head">
+          <div class="page-title">Financeiro &amp; Cobrança</div>
+          <div class="page-sub">Receitas, planos e inadimplência da base de clientes.</div>
+        </div>
+        <div class="grid sa-kpi">
+          <div class="card card-stat" style="border-top-color:var(--gold-admin);">
+            <div class="stat-head">
+              <div class="stat-label">MRR</div>
+            </div>
+            <div class="valor" id="fin-mrr">R$ 0,00</div>
+            <p>Receita mensal recorrente</p>
+          </div>
+          <div class="card card-stat" style="border-top-color:var(--sa-trial);">
+            <div class="stat-head">
+              <div class="stat-label">Em trial</div>
+            </div>
+            <div class="valor" id="fin-trial">0</div>
+            <p>Clientes em teste</p>
+          </div>
+          <div class="card card-stat" style="border-top-color:var(--sa-inadimplente);">
+            <div class="stat-head">
+              <div class="stat-label">Inadimplentes</div>
+            </div>
+            <div class="valor" id="fin-inadimplentes">0</div>
+            <p>Assinaturas vencidas</p>
+          </div>
+          <div class="card card-stat" style="border-top-color:var(--sa-suspenso);">
+            <div class="stat-head">
+              <div class="stat-label">Suspensos</div>
+            </div>
+            <div class="valor" id="fin-suspensos">0</div>
+            <p>Contas bloqueadas</p>
+          </div>
+        </div>
+        <div class="tabela-wrap" style="margin-top:26px;">
+          <table class="tabela">
+            <thead>
+              <tr>
+                <th>Restaurante</th>
+                <th>Plano</th>
+                <th>Valor mensal</th>
+                <th>Status</th>
+                <th>Vencimento</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-financeiro"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- White-Label & Temas -->
+      <section id="sec-whitelabel" class="section">
+        <div class="page-head">
+          <div class="page-title">White-Label &amp; Temas</div>
+          <div class="page-sub">Personalize domínio, tema e aparência dos cardápios públicos.</div>
+        </div>
+        <div class="row" style="margin-top:20px;">
+          <div class="form-group" style="min-width:320px;">
+            <label>Tema padrão dos cardápios</label>
+            <select id="wl-tema-padrao" style="width:100%; padding:10px 14px; border:1px solid var(--border-admin); border-radius:12px; background:var(--surface-admin); color:var(--text-admin);">
+              <option value="escuro">Escuro (Dark &amp; Gold)</option>
+              <option value="claro">Claro</option>
+            </select>
+          </div>
+          <div class="form-group" style="min-width:320px;">
+            <label>Domínio customizado padrão</label>
+            <input type="text" id="wl-dominio-padrao" placeholder="Ex: cardapio.seumarca.com.br" style="width:100%; padding:10px 14px; border:1px solid var(--border-admin); border-radius:12px; background:var(--surface-admin); color:var(--text-admin);">
+            <p style="font-size:11px; color:var(--muted-admin); margin-top:4px;">Aplicado a novos restaurantes</p>
+          </div>
+          <button class="btn" onclick="mostrarToast('Configurações de white-label salvas', 'sucesso')">Salvar configurações</button>
+        </div>
+      </section>
     </main>
 
     <footer>
       Super Admin · Cardápio Petry 3D — Gerenciamento centralizado de clientes enterprise.
     </footer>
+    </div>
   </div>
 
   <!-- ============ MODAL: NOVO RESTAURANTE ============ -->

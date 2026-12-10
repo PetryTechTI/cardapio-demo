@@ -75,7 +75,7 @@ async function iniciarSuperAdmin(){
     return;
   }
   gate.style.display = "none";
-  app.style.display = "grid";
+  app.style.display = "flex";
   vincularNav();
   iniciarPainel();
 }
@@ -233,6 +233,39 @@ function renderListaSecao(){
   }).join("");
 }
 
+/* ---------- financeiro ---------- */
+function renderFinanceiro(){
+  const lista = restaurantesFiltrados();
+  const ativosPagos = lista.filter(r => r.status === "ativo");
+  const mrr = ativosPagos.reduce((acc, r) => acc + r.valor, 0);
+  const trial = lista.filter(r => r.status === "trial").length;
+  const inad = lista.filter(r => r.status === "inadimplente").length;
+  const susp = lista.filter(r => r.status === "suspenso").length;
+  document.getElementById("fin-mrr").textContent = formatarMoeda(mrr);
+  document.getElementById("fin-trial").textContent = trial;
+  document.getElementById("fin-inadimplentes").textContent = inad;
+  document.getElementById("fin-suspensos").textContent = susp;
+  const tbody = document.getElementById("tbody-financeiro");
+  if(!tbody) return;
+  tbody.innerHTML = lista.map(r => `
+    <tr>
+      <td style="font-weight:700; color:var(--text-admin);">${escapeHtml(r.nome)}</td>
+      <td style="font-size:12px; color:var(--muted-admin);">${r.status}</td>
+      <td style="font-size:12px; font-variant-numeric:tabular-nums; color:var(--text-admin);">${formatarMoeda(r.valor)}</td>
+      <td><span class="tag-chip ${chipClass(r.status)}">${chipLabel(r.status)}</span></td>
+      <td style="font-size:12px; color:var(--muted-admin);">${formatarData(r.dataVencimento)}</td>
+    </tr>
+  `).join("");
+}
+
+/* ---------- white-label / temas ---------- */
+function renderWhitelabel(){
+  // Placeholder para configurações de white-label.
+  // Os inputs estão no HTML; a leitura/salva persiste via localStorage quando Supabase estiver offline.
+  const temaSalvo = localStorage.getItem("petry3d_wl_tema") || "escuro";
+  document.getElementById("wl-tema-padrao").value = temaSalvo;
+}
+
 /* ---------- navegação por abas ---------- */
 function abrirSecao(sec){
   secaoAtual = sec;
@@ -243,10 +276,12 @@ function abrirSecao(sec){
   const ativo = document.querySelector(`nav a[data-sec="${sec}"]`);
   if(ativo) ativo.classList.add("ativa");
   const tit = document.getElementById("pagina-titulo");
-  if(tit) tit.textContent = sec==="visao" ? "Visão Geral" : sec==="restaurantes" ? "Restaurantes" : sec;
+  if(tit) tit.textContent = sec==="visao" ? "Visão Geral" : sec==="restaurantes" ? "Restaurantes" : sec==="financeiro" ? "Financeiro & Cobrança" : sec==="whitelabel" ? "White-Label & Temas" : sec;
   try {
     if(sec==="visao") renderVisao();
     if(sec==="restaurantes") renderListaSecao();
+    if(sec==="financeiro") renderFinanceiro();
+    if(sec==="whitelabel") renderWhitelabel();
   } catch(e){
     console.warn("[SuperAdmin] abrirSecao("+sec+") falhou:", e.message);
   }
@@ -485,3 +520,5 @@ window.excluirRestaurante = excluirRestaurante;
 window.mostrarToast = mostrarToast;
 window.abrirSecao = abrirSecao;
 window.vincularNav = vincularNav;
+window.renderFinanceiro = renderFinanceiro;
+window.renderWhitelabel = renderWhitelabel;

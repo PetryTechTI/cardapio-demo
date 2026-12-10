@@ -50,6 +50,7 @@ body {
   flex-direction: column;
   min-height: 0; /* permite que o main encolha e role internamente */
 }
+main { flex: 1; min-width: 0; overflow-y: auto; }
 aside {
   width: 260px;
   flex-shrink: 0;
