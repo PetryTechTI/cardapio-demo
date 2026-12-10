@@ -527,7 +527,7 @@ function fecharInfos(){
   if(infosPanel) infosPanel.classList.remove("shown");
   document.body.style.overflow="";
 }
-if(btnInfos) btnInfos.addEventListener("click",abrirInfos);
+if(btnInfos) btnInfos.addEventListener("click",(e)=>{ e.stopPropagation(); abrirInfos(); });
 if(btnFecharInfos) btnFecharInfos.addEventListener("click",fecharInfos);
 if(infosOverlay) infosOverlay.addEventListener("click",fecharInfos);
 document.addEventListener("keydown",(e)=>{
@@ -661,6 +661,9 @@ function initScrollReveal(){
   processarURLInicial();
   await initComanda();
   initFooterBar();
+  // Carrinho do header (desktop): abre o painel lateral do carrinho
+  const carrinhoHeader=document.getElementById("carrinho-header");
+  if(carrinhoHeader){ carrinhoHeader.addEventListener("click",(e)=>{ e.preventDefault(); e.stopPropagation(); if(typeof abrirCarrinho==="function") abrirCarrinho(); }); }
   initScrollReveal();
   // Hero: garante que o quadro de preview 3D nunca fique vazio/preto. Se o
   // model-viewer não carregar o .glb, exibe a imagem de fallback (prato-hero.svg).

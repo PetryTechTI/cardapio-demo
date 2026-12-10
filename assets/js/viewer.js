@@ -10,6 +10,13 @@ const fecharViewerBotao=document.getElementById("fechar-viewer-botao");
 const modal=document.getElementById("modal-detalhes");
 const btnFecharModal=document.getElementById("fechar-modal");
 const btnFecharModalTexto=document.getElementById("btn-fechar-modal-texto");
+const modalNome=document.getElementById("modal-nome");
+const modalPreco=document.getElementById("modal-preco");
+const modalDimensao=document.getElementById("modal-dimensao");
+const modalDesc=document.getElementById("modal-desc");
+const modalBadge=document.getElementById("modal-badge");
+const modalTags=document.getElementById("modal-tags");
+const modalQtd=document.getElementById("modal-qtd");
 
 if(!window.isSecureContext){ setTimeout(()=>mostrarToast("AR requer HTTPS. Publique no GitHub Pages/Netlify/Vercel."),1500); }
 const tv=TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"];
