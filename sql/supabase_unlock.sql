@@ -132,6 +132,17 @@ create table if not exists public.avaliacoes (
   created_at  timestamptz default now()
 );
 
+-- Chamados de garcom (usado pelo recurso "Chamar Garçom" do modo mesa).
+-- Idempotente: nao recria se ja existir.
+create table if not exists public.chamados_garcom (
+  id              bigint primary key generated always as identity,
+  restaurante_id  bigint references public.restaurante(id),
+  mesa            text not null,
+  status          text default 'aguardando',
+  created_at      timestamptz default now(),
+  updated_at      timestamptz default now()
+);
+
 -- ------------------------------------------------------------
 -- 2. GRANT - anon e authenticated podem ler/gravar nas tabelas
 -- ------------------------------------------------------------
