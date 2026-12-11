@@ -1,4 +1,4 @@
-const CACHE_NAME = "cardapio-petry-v9";
+const CACHE_NAME = "cardapio-petry-v10";
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();
