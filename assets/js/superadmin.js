@@ -13,23 +13,23 @@ let secaoAtual = "visao";
 /* ---------- cardápios modelo (nichos) ---------- */
 const PRATOS_MODELO = {
   bistro: [
-    { id: 1, cat: "destaques", nome: "Moqueca de Peixe", preco: "R$ 68,00", tag: "mais-pedido", has3d: true, glb: "prato.glb", dieta: "sem-lactose", descricao: "Peixe fresco com leite de coco, dendê e farofa de banana. Acompanha arroz e pirão.", dimensao: "Prato 27 cm", imagem: "" },
-    { id: 2, cat: "pratos", nome: "Salmão Grelhado", preco: "R$ 54,00", tag: "", has3d: true, glb: "prato.glb", dieta: "sem-lactose", descricao: "Salmão ao molho de maracujá com legumes grelhados e arroz branco.", dimensao: "Prato 26 cm", imagem: "" },
-    { id: 3, cat: "pratos", nome: "Risoto de Frutos do Mar", preco: "R$ 62,00", tag: "", has3d: true, glb: "prato.glb", dieta: "contem-gluten", descricao: "Arbóreo com camarão, lula e mexilhões ao molho de bisque.", dimensao: "Prato 27 cm", imagem: "" },
-    { id: 4, cat: "pratos", nome: "Polvo à Lagareiro", preco: "R$ 74,00", tag: "", has3d: true, glb: "prato.glb", dieta: "sem-lactose", descricao: "Polvo ao forno com batata a murro, alho, azeite e coentro.", dimensao: "Prato 28 cm", imagem: "" },
+    { id: 1, cat: "destaques", nome: "Moqueca de Peixe", preco: "R$ 68,00", tag: "mais-pedido", has3d: true, glb: "assets/models/prato.glb", dieta: "sem-lactose", descricao: "Peixe fresco com leite de coco, dendê e farofa de banana. Acompanha arroz e pirão.", dimensao: "Prato 27 cm", imagem: "" },
+    { id: 2, cat: "pratos", nome: "Salmão Grelhado", preco: "R$ 54,00", tag: "", has3d: true, glb: "assets/models/prato.glb", dieta: "sem-lactose", descricao: "Salmão ao molho de maracujá com legumes grelhados e arroz branco.", dimensao: "Prato 26 cm", imagem: "" },
+    { id: 3, cat: "pratos", nome: "Risoto de Frutos do Mar", preco: "R$ 62,00", tag: "", has3d: true, glb: "assets/models/prato.glb", dieta: "contem-gluten", descricao: "Arbóreo com camarão, lula e mexilhões ao molho de bisque.", dimensao: "Prato 27 cm", imagem: "" },
+    { id: 4, cat: "pratos", nome: "Polvo à Lagareiro", preco: "R$ 74,00", tag: "", has3d: true, glb: "assets/models/prato.glb", dieta: "sem-lactose", descricao: "Polvo ao forno com batata a murro, alho, azeite e coentro.", dimensao: "Prato 28 cm", imagem: "" },
     { id: 5, cat: "sobremesas", nome: "Petit Gateau de Chocolate", preco: "R$ 22,00", tag: "", has3d: false, glb: "", dieta: "contem-gluten", descricao: "Bolo quente com centro cremoso, servido com sorvete de creme.", dimensao: "Porção 120 ml", imagem: "" }
   ],
   burger: [
-    { id: 1, cat: "lanches", nome: "X-Bacon", preco: "R$ 28,00", tag: "", has3d: true, glb: "ham__cheese_sandwich.glb", dieta: "contem-gluten", descricao: "Carne 150g, queijo prato, bacon crocante e molho especial.", dimensao: "Lanche 14 cm", imagem: "" },
-    { id: 2, cat: "lanches", nome: "X-Tudo", preco: "R$ 34,00", tag: "mais-pedido", has3d: true, glb: "ham__cheese_sandwich.glb", dieta: "contem-gluten", descricao: "Carne 150g, queijo, presunto, ovo, bacon, alface, tomate e maionese.", dimensao: "Lanche 16 cm", imagem: "" },
-    { id: 3, cat: "pizzas", nome: "Pizza Margherita", preco: "R$ 42,00", tag: "novo", has3d: true, glb: "prato.glb", dieta: "vegetariano", descricao: "Molho de tomate, muçarela de búfala e manjericão fresco. Forno a lenha.", dimensao: "Diâmetro 30 cm", imagem: "" },
+    { id: 1, cat: "lanches", nome: "X-Bacon", preco: "R$ 28,00", tag: "", has3d: true, glb: "assets/models/ham__cheese_sandwich.glb", dieta: "contem-gluten", descricao: "Carne 150g, queijo prato, bacon crocante e molho especial.", dimensao: "Lanche 14 cm", imagem: "" },
+    { id: 2, cat: "lanches", nome: "X-Tudo", preco: "R$ 34,00", tag: "mais-pedido", has3d: true, glb: "assets/models/ham__cheese_sandwich.glb", dieta: "contem-gluten", descricao: "Carne 150g, queijo, presunto, ovo, bacon, alface, tomate e maionese.", dimensao: "Lanche 16 cm", imagem: "" },
+    { id: 3, cat: "pizzas", nome: "Pizza Margherita", preco: "R$ 42,00", tag: "novo", has3d: true, glb: "assets/models/prato.glb", dieta: "vegetariano", descricao: "Molho de tomate, muçarela de búfala e manjericão fresco. Forno a lenha.", dimensao: "Diâmetro 30 cm", imagem: "" },
     { id: 4, cat: "pizzas", nome: "Pizza Calabresa", preco: "R$ 44,00", tag: "", has3d: false, glb: "", dieta: "contem-gluten", descricao: "Calabresa, cebola e queijo mussarela. Forno a lenha.", dimensao: "Diâmetro 30 cm", imagem: "" },
     { id: 5, cat: "pizzas", nome: "Pizza Quatro Queijos", preco: "R$ 48,00", tag: "", has3d: false, glb: "", dieta: "vegetariano", descricao: "Mussarela, gorgonzola, parmesão e catupiry. Forno a lenha.", dimensao: "Diâmetro 30 cm", imagem: "" },
     { id: 6, cat: "bebidas", nome: "Refrigerante Lata", preco: "R$ 6,00", tag: "", has3d: false, glb: "", dieta: "vegano", descricao: "Lata 350 ml gelada.", dimensao: "Lata 350 ml", imagem: "" }
   ],
   sushi: [
-    { id: 1, cat: "destaques", nome: "Sashimi Misto", preco: "R$ 58,00", tag: "mais-pedido", has3d: true, glb: "prato.glb", dieta: "sem-lactose", descricao: "Seleção de peixes frescos crus em lâminas, com shoyo e gengibre.", dimensao: "Prato 24 cm", imagem: "" },
-    { id: 2, cat: "pratos", nome: "Combo Sushi 12 peças", preco: "R$ 42,00", tag: "", has3d: true, glb: "extra_chocolate_marshmallow_cupcake.glb", dieta: "", descricao: "Sushi de salmão, atum e camarão com shoyo.", dimensao: "Porção 12 peças", imagem: "" },
+    { id: 1, cat: "destaques", nome: "Sashimi Misto", preco: "R$ 58,00", tag: "mais-pedido", has3d: true, glb: "assets/models/prato.glb", dieta: "sem-lactose", descricao: "Seleção de peixes frescos crus em lâminas, com shoyo e gengibre.", dimensao: "Prato 24 cm", imagem: "" },
+    { id: 2, cat: "pratos", nome: "Combo Sushi 12 peças", preco: "R$ 42,00", tag: "", has3d: true, glb: "assets/models/extra_chocolate_marshmallow_cupcake.glb", dieta: "", descricao: "Sushi de salmão, atum e camarão com shoyo.", dimensao: "Porção 12 peças", imagem: "" },
     { id: 3, cat: "pratos", nome: "Hot Roll", preco: "R$ 34,00", tag: "", has3d: false, glb: "", dieta: "contem-gluten", descricao: "Salmão, cream cheese e pepino empanado, ao molho tarê.", dimensao: "Porção 8 peças", imagem: "" },
     { id: 4, cat: "pratos", nome: "Temaki de Salmão", preco: "R$ 26,00", tag: "", has3d: false, glb: "", dieta: "", descricao: "Cone de alga com arroz, salmão e cream cheese.", dimensao: "Unidade", imagem: "" },
     { id: 5, cat: "pratos", nome: "Lamen Tonkotsu", preco: "R$ 38,00", tag: "", has3d: false, glb: "", dieta: "contem-gluten", descricao: "Caldo de suíno por 12h, macarrão, ovo, cebolinha e nori.", dimensao: "Tigela 900 ml", imagem: "" }
@@ -104,7 +104,7 @@ async function iniciarSuperAdmin(){
   const gate = document.getElementById("gate-negado");
   const app = document.getElementById("app");
   const badge = document.getElementById("sa-usuario-badge");
-  badge.textContent = window.SA_USUARIO.email || "—";
+  if (badge) badge.textContent = window.SA_USUARIO.email || "—";
   const motivo = document.getElementById("gate-motivo");
 
   if (!ehSuper) {
@@ -172,7 +172,8 @@ async function carregarRestaurantes(){
 function normalizarRestaurante(r){
   const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
   const venc = r.data_vencimento ? new Date(r.data_vencimento) : null;
-  let status = r.status_assinatura || (r.ativo !== false ? "ativo" : "suspenso");
+  const statusBanco = r.status_assinatura ?? r.status;
+  let status = statusBanco || (r.ativo !== false ? "ativo" : "suspenso");
   if (status === "trial" && venc && venc < hoje) status = "inadimplente";
   return {
     id: r.id || Date.now(),
@@ -185,8 +186,8 @@ function normalizarRestaurante(r){
     tema: String(r.tema || "escuro"),
     status,
     ativo: r.ativo !== false,
-    dataVencimento: r.data_vencimento || null,
-    valor: Number(r.valor_mensalidade || 0) || 0,
+    dataVencimento: r.data_vencimento ?? (r.dataVencimento || null),
+    valor: Number(r.valor_mensalidade ?? (r.valor || 0)) || 0,
     owner_id: r.owner_id || null,
     created_at: r.created_at || new Date().toISOString()
   };
@@ -355,7 +356,17 @@ function renderDiagnostico(resultados, todosOk){
 }
 
 /* ---------- busca/filtro ---------- */
+function limparBuscaSA(){
+  const el = document.getElementById("sa-busca");
+  if (el) el.value = "";
+  aplicarFiltro();
+}
+
 function aplicarFiltro(texto){
+  if (texto === undefined) {
+    const el = document.getElementById("sa-busca");
+    texto = el ? el.value : "";
+  }
   filtroAtivo = (texto || "").trim().toLowerCase();
   renderListaSecao();
 }
@@ -400,6 +411,24 @@ function renderVisao(){
   }
 }
 
+/* ---------- botões de status por linha (tabela Restaurantes) ---------- */
+function acaoButtonsHTML(r){
+  const id = r.id;
+  const botoes = [];
+  if (r.status === "trial") {
+    botoes.push(`<button class="btn-sm" style="color:var(--success-admin);" onclick="acaoRapida(${id},'ativo')" title="Ativar por 30 dias">Ativo +30d</button>`);
+    botoes.push(`<button class="btn-sm" style="color:var(--sa-suspenso);" onclick="acaoRapida(${id},'suspenso')" title="Suspender restaurante">Suspender</button>`);
+  } else if (r.status === "ativo") {
+    botoes.push(`<button class="btn-sm" style="color:var(--sa-inadimplente);" onclick="acaoRapida(${id},'inadimplente')" title="Marcar como inadimplente">Inadimplente</button>`);
+    botoes.push(`<button class="btn-sm" style="color:var(--sa-suspenso);" onclick="acaoRapida(${id},'suspenso')" title="Suspender restaurante">Suspender</button>`);
+    botoes.push(`<button class="btn-sm" style="color:var(--sa-trial);" onclick="acaoRapida(${id},'trial')" title="Definir trial (7 dias)">Trial</button>`);
+  } else {
+    botoes.push(`<button class="btn-sm" style="color:var(--success-admin);" onclick="acaoRapida(${id},'ativo')" title="Reativar por 30 dias">Ativo +30d</button>`);
+    botoes.push(`<button class="btn-sm" style="color:var(--sa-trial);" onclick="acaoRapida(${id},'trial')" title="Definir trial (7 dias)">Trial</button>`);
+  }
+  return botoes.join("");
+}
+
 function renderListaSecao(){
   const tbody = document.getElementById("tbody-restaurantes");
   const vazio = document.getElementById("vazio-restaurantes");
@@ -427,17 +456,19 @@ function renderListaSecao(){
         </td>
         <td style="font-size:12px; font-variant-numeric:tabular-nums; color:var(--text-admin);">${formatarMoeda(r.valor)}</td>
         <td style="font-size:12px; font-variant-numeric:tabular-nums; color:var(--muted-admin);">${r.status === "ativo" ? formatarMoeda(r.valor) : "—"}</td>
-        <td style="text-align:right;">
-          <a href="index.html?r=${encodeURIComponent(r.slug)}" target="_blank" class="acao" title="Cardápio">Cardápio</a>
-          <a href="admin.html?r=${encodeURIComponent(r.slug)}" target="_blank" class="acao" title="Editar cardápio">Editar</a>
-          <span class="acao" onclick="abrirModalEditar(${r.id})" title="Configurações">⚙</span>
-          <div style="display:flex; gap:4px; flex-wrap:wrap; margin-top:6px;">
-            ${r.status === "trial" ? `<button class="acao btn-sm" onclick="acaoRapida('ativo')" title="Ativo +30d" style="color:var(--gold-admin);">Ativo +30d</button>` : ""}
-            ${r.status === "ativo" ? `<button class="acao btn-sm" onclick="acaoRapida('inadimplente')" title="Inadimplente" style="color:var(--sa-inadimplente);">Inadimplente</button>` : ""}
-            ${(r.status === "inadimplente" || r.status === "suspenso") ? `<button class="acao btn-sm" onclick="acaoRapida('ativo')" title="Reativar / Ativo +30d" style="color:var(--success-admin);">Reativar</button>` : ""}
-            ${r.status !== "suspenso" ? `<button class="acao btn-sm" onclick="acaoRapida('suspenso')" title="Suspender" style="color:var(--sa-suspenso);">Suspender</button>` : ""}
+        <td style="text-align:right; vertical-align: middle;">
+          <div class="sa-acoes">
+            <div class="sa-acoes-linha">
+              <a href="index.html?r=${encodeURIComponent(r.slug)}" target="_blank" rel="noopener noreferrer" class="acao" title="Abrir cardápio público">Cardápio</a>
+              <a href="admin.html?r=${encodeURIComponent(r.slug)}" target="_blank" rel="noopener noreferrer" class="acao" title="Abrir painel do restaurante">Admin</a>
+              <span class="acao" onclick="abrirModalEditar(${r.id})" title="Editar configurações">⚙ Editar</span>
+              <button class="acao sa-excluir" onclick="excluirRestaurante(${r.id})" title="Excluir restaurante">🗑️ Excluir</button>
+            </div>
+            <div class="sa-acoes-linha">
+              <span class="sa-status"><strong>Status:</strong> ${chipLabel(r.status)}</span>
+              ${acaoButtonsHTML(r)}
+            </div>
           </div>
-          <button class="acao" onclick="excluirRestaurante(${r.id})" title="Excluir restaurante" style="color:var(--error-admin); cursor:pointer;">🗑️</button>
         </td>
       </tr>
     `;
@@ -450,14 +481,19 @@ function renderFinanceiro(){
   const ativosPagos = lista.filter(r => r.status === "ativo");
   const mrr = ativosPagos.reduce((acc, r) => acc + r.valor, 0);
   const trial = lista.filter(r => r.status === "trial").length;
+  const mrrPotencial = trial ? lista.filter(r => r.status === "trial").reduce((acc, r) => acc + r.valor, 0) : 0;
   const inad = lista.filter(r => r.status === "inadimplente").length;
   const susp = lista.filter(r => r.status === "suspenso").length;
-  document.getElementById("fin-mrr").textContent = formatarMoeda(mrr);
-  document.getElementById("fin-trial").textContent = trial;
-  document.getElementById("fin-inadimplentes").textContent = inad;
-  document.getElementById("fin-suspensos").textContent = susp;
-  const mrrPotencial = lista.filter(r => r.status === "trial").reduce((acc, r) => acc + r.valor, 0);
-  document.getElementById("fin-mrr-potencial").textContent = formatarMoeda(mrrPotencial);
+
+  const elMRR = document.getElementById("fin-mrr");
+  if (elMRR) elMRR.textContent = formatarMoeda(mrr);
+  const elPot = document.getElementById("fin-mrr-potencial");
+  if (elPot) elPot.textContent = formatarMoeda(mrrPotencial);
+  const elTotal = document.getElementById("fin-total");
+  if (elTotal) elTotal.textContent = lista.length;
+  const elIS = document.getElementById("fin-inad-susp");
+  if (elIS) elIS.textContent = (inad + susp) || "0";
+
   const tbody = document.getElementById("tbody-financeiro");
   if(!tbody) return;
   tbody.innerHTML = lista.map(r => {
@@ -472,7 +508,7 @@ function renderFinanceiro(){
       <td><span class="tag-chip ${chipClass(r.status)}">${chipLabel(r.status)}</span></td>
       <td style="font-size:12px; color:var(--muted-admin);">${formatarData(r.dataVencimento)}</td>
       <td style="text-align:right;">
-        ${telefone ? `<a href="${waUrl}" target="_blank" class="acao" title="Cobrar via WhatsApp">💬 Cobrar</a>` : `<span class="acao" style="color:var(--muted-admin);">—</span>`}
+        ${telefone ? `<a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="acao sa-wa" title="Cobrar via WhatsApp">💬 Cobrar</a>` : `<span class="acao" style="color:var(--muted-admin);">—</span>`}
       </td>
     </tr>
   `;
@@ -481,10 +517,13 @@ function renderFinanceiro(){
 
 /* ---------- white-label / temas ---------- */
 function renderWhitelabel(){
-  // Placeholder para configurações de white-label.
-  // Os inputs estão no HTML; a leitura/salva persiste via localStorage quando Supabase estiver offline.
   const temaSalvo = localStorage.getItem("petry3d_wl_tema") || "escuro";
-  document.getElementById("wl-tema-padrao").value = temaSalvo;
+  const dominioSalvo = localStorage.getItem("petry3d_wl_dominio") || "";
+  const elTema = document.getElementById("wl-tema-padrao");
+  const elDom = document.getElementById("wl-dominio-padrao");
+  if (elDom) elDom.value = dominioSalvo;
+
+  const previewAtivo = localStorage.getItem("petry3d_wl_preview") || "";
 
   // Lista de temas disponíveis em assets/css/themes/
   const temas = [
@@ -493,19 +532,41 @@ function renderWhitelabel(){
     { arquivo: "burger-ember",  nome: "Burger Ember", desc: "Brasa laranja e ouro quente (Dark & Gold)." },
     { arquivo: "sushi-obsidian",nome: "Sushi Obsidian", desc: "Obsidiana escura, verde esmeralda e azul profundo." }
   ];
+  if (elTema) {
+    elTema.innerHTML = temas.map(t =>
+      `<option value="${escapeHtml(t.arquivo)}" ${t.arquivo === temaSalvo ? "selected" : ""}>${escapeHtml(t.nome)}</option>`
+    ).join("");
+    elTema.value = temaSalvo;
+  }
   const listaEl = document.getElementById("wl-lista-temas");
   if(listaEl){
-    listaEl.innerHTML = temas.map(t => `
-      <div style="display:flex; align-items:center; gap:12px; padding:10px 14px; border:1px solid var(--border-admin); border-radius:12px; background:var(--surface-admin); margin-bottom:8px;">
+    listaEl.innerHTML = temas.map(t => {
+      const selecionado = (t.arquivo === temaSalvo || t.arquivo === previewAtivo);
+      const cls = selecionado ? "wl-tema-selecionado" : "";
+      const estiloBtn = selecionado ? "background:var(--gold-admin); color:#040404;" : "";
+      if (t.arquivo === "escuro") {
+        return `
+        <div class="${cls}" style="display:flex; align-items:center; gap:12px; padding:10px 14px; border:1px solid var(--border-admin); border-radius:12px; background:var(--surface-admin); margin-bottom:8px;">
+          <div style="flex:1;">
+            <div style="font-weight:800; color:var(--text-admin);">${escapeHtml(t.nome)}</div>
+            <div style="font-size:11px; color:var(--muted-admin);">${escapeHtml(t.desc)}</div>
+            <div style="font-size:11px; font-family:'Courier New',Courier,monospace; color:var(--gold-admin); margin-top:4px;">assets/css/design-tokens.css (padrão)</div>
+          </div>
+          <button class="btn btn-sm btn-outline" onclick="copiarTexto('assets/css/design-tokens.css')" style="font-size:11px; padding:6px 10px;">Copiar caminho</button>
+          <button class="btn btn-sm" style="font-size:11px; padding:6px 10px; ${estiloBtn}" onclick="aplicarTemaPreview('escuro')">Aplicar preview</button>
+        </div>`;
+      }
+      return `
+      <div class="${cls}" style="display:flex; align-items:center; gap:12px; padding:10px 14px; border:1px solid var(--border-admin); border-radius:12px; background:var(--surface-admin); margin-bottom:8px;">
         <div style="flex:1;">
           <div style="font-weight:800; color:var(--text-admin);">${escapeHtml(t.nome)}</div>
           <div style="font-size:11px; color:var(--muted-admin);">${escapeHtml(t.desc)}</div>
           <div style="font-size:11px; font-family:'Courier New',Courier,monospace; color:var(--gold-admin); margin-top:4px;">assets/css/themes/${t.arquivo}.css</div>
         </div>
         <button class="btn btn-sm btn-outline" onclick="copiarTexto('assets/css/themes/${t.arquivo}.css')" style="font-size:11px; padding:6px 10px;">Copiar caminho</button>
-        <button class="btn btn-sm" style="font-size:11px; padding:6px 10px; background:var(--gold-admin); color:#040404;" onclick="aplicarTemaPreview('${t.arquivo}')">Aplicar preview</button>
-      </div>
-    `).join("");
+        <button class="btn btn-sm" style="font-size:11px; padding:6px 10px; ${estiloBtn}" onclick="aplicarTemaPreview('${t.arquivo}')">Aplicar preview</button>
+      </div>`;
+    }).join("");
   }
 
   // Instrução CNAME / DNS para domínios customizados
@@ -513,23 +574,66 @@ function renderWhitelabel(){
   if(dnsEl){
     dnsEl.innerHTML = `
       <div style="padding:14px 18px; border:1px solid var(--border-admin); border-radius:12px; background:var(--surface-admin); margin-top:14px;">
-        <div style="font-weight:800; color:var(--gold-admin); margin-bottom:6px;">🔗 Domínio customizado (CNAME / DNS)</div>
-        <div style="font-size:12px; color:var(--muted-admin); line-height:1.6; margin-bottom:8px;">
-          Para whitelabel de um restaurante, crie um registro <b>CNAME</b> no DNS do domínio do cliente (ex: <code>cardapio.seumarca.com.br</code>) apontando para o endereço alvo da plataforma (ex: <code>seu-app.vercel.app</code> ou o domínio do GitHub Pages).
+        <div style="display:flex; align-items:flex-start; gap:10px;">
+          <div style="flex:1;">
+            <div style="font-weight:800; color:var(--gold-admin); margin-bottom:6px;">🔗 Domínio customizado (CNAME / DNS)</div>
+            <div style="font-size:12px; color:var(--muted-admin); line-height:1.6; margin-bottom:8px;">
+              Para whitelabel de um restaurante, crie um registro <b>CNAME</b> no DNS do domínio do cliente (ex: <code>cardapio.seumarca.com.br</code>) apontando para o endereço alvo da plataforma (ex: <code>seu-app.vercel.app</code> ou o domínio do GitHub Pages).
+            </div>
+            <div style="font-size:12px; color:var(--muted-admin); line-height:1.6;">
+              Depois, informe o domínio no cadastro/edição do restaurante (campo "Domínio customizado") e salve. O cardápio público será servido sob esse domínio com o tema selecionado.
+            </div>
+          </div>
+          <button class="btn btn-sm btn-outline" onclick="copiarInstrucaoDNS()" style="flex-shrink:0; font-size:11px; padding:8px 14px; white-space:nowrap;">Copiar instrução CNAME</button>
         </div>
-        <div style="font-size:12px; color:var(--muted-admin); line-height:1.6;">
-          Depois, informe o domínio no cadastro/edição do restaurante (campo "Domínio customizado") e salve. O cardápio público será servido sob esse domínio com o tema selecionado.
+        <div style="margin-top:10px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <div style="font-size:12px; color:var(--muted-admin);">Domínio padrão vinculado: <strong style="color:var(--text-admin);">${escapeHtml(dominioSalvo || "—")}</strong></div>
         </div>
       </div>`;
   }
+}
+
+function salvarWhiteLabel(){
+  const elTema = document.getElementById("wl-tema-padrao");
+  const elDom = document.getElementById("wl-dominio-padrao");
+  const tema = elTema ? (elTema.value || "escuro") : "escuro";
+  const dominio = elDom ? elDom.value.trim() : "";
+  localStorage.setItem("petry3d_wl_tema", tema);
+  localStorage.setItem("petry3d_wl_dominio", dominio || "");
+  mostrarToast("Configurações de white-label salvas (tema: " + tema + ")", "sucesso");
 }
 
 function copiarTexto(texto){
   navigator.clipboard.writeText(texto).then(()=>mostrarToast("Copiado: "+texto, "sucesso")).catch(()=>mostrarToast("Não foi possível copiar", "erro"));
 }
 
+function copiarInstrucaoDNS(){
+  const el = document.getElementById("wl-dns-instrucao");
+  if (!el) return;
+  navigator.clipboard.writeText(el.textContent).then(()=>mostrarToast("Instrução CNAME copiada para a área de transferência", "sucesso"))
+  .catch(()=>mostrarToast("Não foi possível copiar a instrução", "erro"));
+}
+
 function aplicarTemaPreview(arquivo){
-  mostrarToast("Tema preview: " + arquivo + " (aplicado ao cardápio do restaurante ao salvar)", "info");
+  const link = document.getElementById("wl-preview-link");
+  if (arquivo === "escuro") {
+    if (link) link.remove();
+    localStorage.removeItem("petry3d_wl_preview");
+    mostrarToast("Preview: tema padrão Escuro (Dark & Gold)", "info");
+  } else {
+    const href = "assets/css/themes/" + arquivo + ".css";
+    if (link) link.href = href;
+    else {
+      const l = document.createElement("link");
+      l.id = "wl-preview-link";
+      l.rel = "stylesheet";
+      l.href = href;
+      document.head.appendChild(l);
+    }
+    localStorage.setItem("petry3d_wl_preview", arquivo);
+    mostrarToast("Pré-visualizando tema: " + arquivo, "info");
+  }
+  renderWhitelabel();
 }
 
 /* ---------- navegação por abas ---------- */
@@ -675,20 +779,22 @@ function abrirModalEditar(id){
 }
 function fecharModalEditar(){ document.getElementById("modal-editar").style.display = "none"; editandoId = null; }
 
-async function acaoRapida(novoStatus){
-  if (editandoId == null) return;
-  const r = restaurantes.find(x => x.id === editandoId);
+async function acaoRapida(id, novoStatus){
+  const r = restaurantes.find(x => x.id === id);
   if (!r) return;
   let novaVenc = r.dataVencimento;
+  const rotulos = { ativo: "Ativo (+30d)", inadimplente: "Inadimplente", suspenso: "Suspenso", trial: "Trial (7d)" };
   if (novoStatus === "ativo" && r.status !== "ativo") {
     const d = new Date(); d.setDate(d.getDate() + 30); novaVenc = d.toISOString();
+  } else if (novoStatus === "trial" && r.status !== "trial") {
+    const d = new Date(); d.setDate(d.getDate() + 7); novaVenc = d.toISOString();
   }
   const payload = {
     id: r.id, slug: r.slug, nome: r.nome, telefone: r.telefone, pix: r.pix,
-    emailDono: r.emailDono, dominio: r.dominio, status: novoStatus,
+    emailDono: r.emailDono, dominio: r.dominio, tema: r.tema, status: novoStatus,
     ativo: novoStatus !== "suspenso", dataVencimento: novaVenc, valor: r.valor
   };
-  await salvarEdicaoPayload(payload, true);
+  await salvarEdicaoPayload(payload, true, "Status de " + escapeHtml(r.nome) + " → " + (rotulos[novoStatus] || novoStatus));
 }
 
 async function salvarEdicao(){
@@ -713,12 +819,17 @@ async function salvarEdicao(){
   await salvarEdicaoPayload(payload);
 }
 
-async function salvarEdicaoPayload(payload, fechar = true){
+async function salvarEdicaoPayload(payload, fechar = true, textoToast = "Alterações salvas"){
+  const idx = restaurantes.findIndex(x => x.id === payload.id);
+  const existente = idx >= 0 ? restaurantes[idx] : null;
+
   if (supabaseClient.disponivel()) {
     try {
       await supabaseClient.restaurante.salvar({
         id: payload.id, slug: payload.slug, nome: payload.nome, telefone: payload.telefone,
-        mesa: "", pix: payload.pix, pratos: [], owner_id: payload.owner_id || null,
+        mesa: "", pix: payload.pix,
+        pratos: (existente && Array.isArray(existente.pratos) ? existente.pratos : []),
+        owner_id: payload.owner_id || null,
         dominio_customizado: payload.dominio || null, tema: payload.tema || "escuro",
         status_assinatura: payload.status,
         data_vencimento: payload.dataVencimento,
@@ -727,18 +838,20 @@ async function salvarEdicaoPayload(payload, fechar = true){
       });
     } catch (e) {
       console.warn("[SuperAdmin] atualizar falhou:", e.message);
-      mostrarToast("Atualização salva apenas localmente", "info");
+      mostrarToast("Supabase indisponível — alteração salva apenas localmente", "info");
     }
   }
-  const idx = restaurantes.findIndex(x => x.id === payload.id);
+
   if (idx >= 0) {
     restaurantes[idx] = normalizarRestaurante({ ...restaurantes[idx], ...payload, data_vencimento: payload.dataVencimento });
+    if (existente && Array.isArray(existente.pratos)) restaurantes[idx].pratos = existente.pratos;
   }
   salvarListaLocal();
   renderVisao();
   renderListaSecao();
+  renderFinanceiro();
   if (fechar) fecharModalEditar();
-  mostrarToast("Alterações salvas", "sucesso");
+  mostrarToast(textoToast, "sucesso");
 }
 
 async function excluirRestaurante(id){
@@ -818,6 +931,10 @@ window.abrirSecao = abrirSecao;
 window.vincularNav = vincularNav;
 window.renderFinanceiro = renderFinanceiro;
 window.renderWhitelabel = renderWhitelabel;
+window.limparBuscaSA = limparBuscaSA;
+window.salvarWhiteLabel = salvarWhiteLabel;
+window.aplicarTemaPreview = aplicarTemaPreview;
+window.copiarInstrucaoDNS = copiarInstrucaoDNS;
 window.executarDiagnosticoSA = executarDiagnosticoSA;
 window.toggleDrawerSA = toggleDrawerSA;
 window.abrirDrawerSA = abrirDrawerSA;
