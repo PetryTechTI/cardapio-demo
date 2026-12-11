@@ -21,6 +21,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <link rel="manifest" href="manifest.json">
   <link rel="preload" href="assets/img/pratos/moqueca-de-peixe.jpg" as="image">
+  <link rel="preload" href="assets/models/apple-pie.glb" as="fetch" crossorigin="anonymous">
   <link rel="preload" href="assets/img/pratos/pizza-margherita.jpg" as="image">
   <link rel="preload" href="assets/img/pratos/sashimi.jpg" as="image">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -127,7 +128,26 @@
       <div class="hero-preview">
         <div class="hero-halo"></div>
         <div class="hero-reflection"></div>
-        <img class="hero-imagem" src="assets/img/pratos/moqueca-de-peixe.jpg" alt="Prato" onerror="this.style.display='none';">
+        <model-viewer
+          id="hero-model"
+          src="assets/models/apple-pie.glb"
+          alt="Prato em 3D"
+          auto-rotate
+          rotation-per-second="10deg"
+          camera-controls
+          touch-action="pan-y"
+          shadow-intensity="0.5"
+          exposure="1"
+          ar
+          ar-modes="webxr scene-viewer quick-look"
+          ar-scale="fixed"
+          poster="assets/img/pratos/moqueca-de-peixe.jpg"
+          loading="eager"
+          reveal="auto">
+        </model-viewer>
+        <div class="hero-fallback" style="display:none;">
+          <img class="hero-imagem" src="assets/img/pratos/moqueca-de-peixe.jpg" alt="Prato" onerror="this.style.display='none';">
+        </div>
       </div>
     </div>
   </section>
@@ -700,6 +720,17 @@
       }
       window.aplicarEstadoLojaPublico = aplicarEstadoLojaPublico;
       aplicarEstadoLojaPublico();
+    })();
+
+    // Hero: fallback visual limpo se o modelo 3D falhar (nunca retângulo preto vazio)
+    (function(){
+      const model = document.getElementById('hero-model');
+      const fallback = document.querySelector('.hero-fallback');
+      if(!model || !fallback) return;
+      model.addEventListener('error', function(){
+        model.style.display = 'none';
+        fallback.style.display = 'block';
+      });
     })();
   </script>
 </body>
