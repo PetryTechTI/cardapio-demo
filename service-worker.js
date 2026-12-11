@@ -56,9 +56,15 @@ self.addEventListener("fetch", (e) => {
     return;
   }
 
-  // .glb e imagens pesadas: cache-first.
-  if (isGlb || isImagem) {
+  // .glb: cache-first (modelos 3D pesados, nao mudam).
+  // Imagens: rede primeiro em modo demo/piloto para nao servir versao antiga em cache;
+  // cai no cache apenas quando a rede falha (off-line).
+  if (isGlb) {
     e.respondWith(cachePrimeiro(e.request));
+    return;
+  }
+  if (isImagem) {
+    e.respondWith(redePrimeiro(e.request));
     return;
   }
 

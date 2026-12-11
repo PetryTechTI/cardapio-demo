@@ -2703,7 +2703,7 @@ body.tema-claro .prato-skeleton .sk-qtd { background: var(--surface-2); }
   transition: var(--transition-fast);
 }
 .footer-item:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-.footer-item-active { color: var(--gold); }
+.footer-item-active { color: var(--gold); background: rgba(212,175,55,0.14); border: 1px solid rgba(212,175,55,0.4); box-shadow: 0 0 18px rgba(212,175,55,0.25); }
 .footer-contador {
   position: absolute; top: 4px; right: 2px;
   width: 18px; height: 18px; border-radius: 50%; background: var(--gold);
@@ -2719,6 +2719,12 @@ body.tema-claro .prato-skeleton .sk-qtd { background: var(--surface-2); }
   .footer-bar { display: flex; }
   .footer-item{ font-size: 9px; padding: 6px 3px; gap: 4px; }
   .footer-contador{ width: 16px; height: 16px; font-size: 9px; top: 3px; right: 1px; }
+
+  /* Header mobile: ate 2 faixas alinhadas, sem espremer logo nem busca */
+  header { flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 6% 12px; }
+  .busca { flex: 1 1 160px; max-width: none; margin: 0 4px; }
+  .header-direita { gap: 6px; }
+  .header-esquerda { gap: 10px; }
 }
 
 /* ── Mobile-first: telas pequenas 360–430px (iPhone SE, Android compacto) ── */
