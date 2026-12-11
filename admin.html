@@ -81,16 +81,6 @@
     <aside id="sidebar-admin">
       <div class="aside-top">
         <div class="logo">PETRY<span>3D</span></div>
-        <div class="toggle-loja-wrap" style="margin-top:14px; padding:12px; background:var(--surface); border:1px solid var(--border); border-radius:14px; text-align:center;">
-          <label style="display:flex; align-items:center; justify-content:center; gap:10px; font-size:13px; font-weight:800; color:var(--text); cursor:pointer; width:100%;">
-            <span style="font-size:16px;">🏪</span>
-            <span>Loja</span>
-            <span class="toggle-loja" id="toggle-loja" style="display:inline-block; width:48px; height:26px; background:var(--gold-dim); border-radius:13px; position:relative; transition:background 0.3s;">
-              <span class="toggle-loja-botao" id="toggle-loja-botao" style="position:absolute; top:2px; left:2px; width:22px; height:22px; background:#fff; border-radius:50%; transition:transform 0.3s;"></span>
-            </span>
-            <span id="texto-loja">FECHADO</span>
-          </label>
-        </div>
       </div>
       <nav>
         <div class="grupo">Operação</div>
@@ -248,8 +238,12 @@
         <div style="margin-top:20px;">
           <p style="color:var(--muted); font-size:12px; margin-bottom:8px;">Após editar, clique em "Salvar pratos". Modelos .glb são enviados para o Supabase Storage e salvos no prato.</p>
           <div class="form-group" style="margin-bottom:12px;">
-            <label>Upload modelo 3D (.glb, máximo 15 MB)</label>
-            <input type="file" id="input-upload-glb" accept=".glb,model/gltf-binary">
+            <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:0.5px;">
+              Selecionar modelo 3D (.glb, máximo 15 MB)
+              <input type="file" id="input-upload-glb" accept=".glb,model/gltf-binary" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0;">
+            </label>
+            <button type="button" class="btn btn-outline" onclick="document.getElementById('input-upload-glb').click()" style="margin-left:8px;">Selecionar arquivo .glb</button>
+            <div id="arquivo-glb-selecionado" style="font-size:11px; color:var(--muted); margin-top:4px;"></div>
             <div id="upload-status" style="font-size:11px; color:var(--muted); margin-top:4px;"></div>
           </div>
           <!-- Pré-visualização ao vivo do modelo 3D (arraste ou selecione um .glb) -->
@@ -587,6 +581,7 @@
                 <option value="cpf">CPF</option>
                 <option value="cnpj">CNPJ</option>
                 <option value="celular">Celular</option>
+                <option value="email">E-mail</option>
                 <option value="aleatoria">Aleatória</option>
               </select>
             </div>

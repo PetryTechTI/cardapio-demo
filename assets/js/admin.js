@@ -346,7 +346,7 @@ function preencherFormulario(){
   const d = carregarDados();
   document.getElementById("input-nome").value = d.nome;
   document.getElementById("input-endereco").value = d.endereco;
-  document.getElementById("input-endereçomaps").value = d.enderecoMaps;
+  document.getElementById("input-endereçomaps").value = d.enderecoMaps || PADRAO.enderecoMaps || "";
   document.getElementById("input-horario").value = d.horario;
   document.getElementById("input-telefone").value = d.telefone;
   document.getElementById("input-mesa").value = d.mesa;
@@ -611,7 +611,10 @@ function processarUploadArquivo(file, resolve, status){
   const input = document.getElementById("input-upload-glb");
   const status = document.getElementById("upload-status");
   input.onchange = (e)=>{
-    if(e.target.files.length){ processarArquivo(e.target.files[0]); }
+    const file = e.target.files[0];
+    const nomeEl = document.getElementById("arquivo-glb-selecionado");
+    if(nomeEl) nomeEl.textContent = file ? "Selecionado: " + file.name : "";
+    if(file){ processarArquivo(file); }
   };
 
   function processarArquivo(file){
@@ -2127,6 +2130,9 @@ async function inicializarAdmin(){
   // Régua de cobrança: banner discreto quando a assinatura está inadimplente.
   // Inadimplente NÃO bloqueia o cardápio público (apenas 'suspenso' bloqueia em core.js).
   atualizarBannerInadimplente();
+
+  // Renderiza o QR Code do cardápio ao carregar (e sempre que a aba QR é aberta, em abrirSecao).
+  atualizarLink();
 }
 
 inicializarAdmin();
