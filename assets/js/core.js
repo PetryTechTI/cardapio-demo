@@ -368,7 +368,6 @@ const TRADUCOES = {
     "toast-pdf-erro": "Erro ao gerar PDF",
     "toast-comanda-gerada": "Comanda de cozinha gerada",
     "toast-comanda-erro": "Erro ao gerar comanda de cozinha",
-    "toast-ar-requer-https": "AR requer HTTPS. Publique no GitHub Pages/Netlify/Vercel.",
     "toast-reserva-confirmada": "Reserva confirmada",
     "label-forma-pagamento": "Forma de pagamento",
     "pagamento-pix": "Pix",
