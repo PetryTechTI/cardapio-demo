@@ -621,3 +621,9 @@ function gerarPDFComanda(){
     mostrarToast(gcd["toast-comanda-erro"]);
   });
 }
+
+// Cupons cadastrados no admin (Restaurante > Cupons) validos no carrinho
+// O admin dispara "petry3d_cupons_atualizados" ao salvar; recarrega o carrinho aqui
+window.addEventListener("petry3d_cupons_atualizados", ()=>{
+  try{ atualizarCarrinho(); }catch(e){}
+});

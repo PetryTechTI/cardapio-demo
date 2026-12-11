@@ -82,6 +82,73 @@ let mesas = [];
 let cupons = [];
 let secaoAtual = "visao";
 
+/* ============ ESTADO DO RESTAURANTE ATIVO (painel admin) ============
+   O admin NÃO carrega core.js, portanto mantém seu próprio registro do
+   restaurante ativo em window.RESTAURANTE, preenchido por carregarDadosAdmin().
+   Todos os dados são lidos/gravados pelo owner_id (ou slug) — nunca via ?r=.
+   Campos espelham preencherRestauranteDoRegistro() do core.js para que o
+   cardápio público (index.html) exiba exatamente o que o dono salva aqui.
+*/
+window.RESTAURANTE = {
+  id: null, slug: null, nome: "", descricao: "", mesa: "",
+  endereco: "", enderecoMaps: "", horario: "", telefone: "", pix: "",
+  pixTipo: "cpf", ativo: true, owner_id: null,
+  status_assinatura: "trial", data_vencimento: null,
+  tema_arquivo: null, tema_config: {}, pratos: []
+};
+
+// Carrega o registro do restaurante ativo (Supabase primeiro, localStorage como fallback)
+// e popula window.RESTAURANTE + pratosAdmin. Retorna true quando há registro.
+async function carregarDadosAdmin(slug){
+  if(!slug) return false;
+  let dados = null;
+  if(supabaseClient.disponivel()){
+    try{
+      dados = await supabaseClient.restaurante.carregar(slug);
+    }catch(e){ console.warn("[Admin] carregarDadosAdmin supabase falhou:", e.message); dados = null; }
+  }
+  if(!dados || !dados.nome){
+    try{ dados = JSON.parse(localStorage.getItem(CHAVE) || "null"); }catch(e){ dados = null; }
+    if(!dados || !dados.nome){
+      dados = { ...PADRAO, slug };
+    }
+  }
+  window.RESTAURANTE.id = dados.id || null;
+  window.RESTAURANTE.slug = dados.slug || slug;
+  window.RESTAURANTE.nome = dados.nome || "";
+  window.RESTAURANTE.descricao = dados.descricao || "";
+  window.RESTAURANTE.mesa = dados.mesa || PADRAO.mesa;
+  window.RESTAURANTE.endereco = dados.endereco || PADRAO.endereco;
+  window.RESTAURANTE.enderecoMaps = dados.enderecoMaps || PADRAO.enderecoMaps;
+  window.RESTAURANTE.horario = dados.horario || PADRAO.horario;
+  window.RESTAURANTE.telefone = dados.telefone || PADRAO.telefone;
+  window.RESTAURANTE.pix = dados.pix || "";
+  window.RESTAURANTE.pixTipo = dados.pixTipo || "cpf";
+  window.RESTAURANTE.ativo = dados.ativo !== false;
+  window.RESTAURANTE.owner_id = dados.owner_id || null;
+  window.RESTAURANTE.status_assinatura = dados.status_assinatura || "trial";
+  window.RESTAURANTE.data_vencimento = dados.data_vencimento || null;
+  window.RESTAURANTE.tema_arquivo = dados.tema_arquivo || null;
+  window.RESTAURANTE.tema_config = typeof dados.tema_config === "string"
+    ? JSON.parse(dados.tema_config || "{}")
+    : (dados.tema_config || {});
+  if(Array.isArray(dados.pratos) && dados.pratos.length){
+    pratosAdmin = dados.pratos.map(p => ({
+      id: p.id, nome: p.nome, preco: p.preco, cat: p.cat || "pratos", tag: p.tag || "",
+      has3d: !!p.has3d, glb: p.glb || "", modelo_url: p.modelo_url || "",
+      descricao: p.descricao || "", dimensao: p.dimensao || "", imagem: p.imagem || "",
+      disponivel: p.disponivel !== false, esgotadoHoje: !!p.esgotadoHoje
+    }));
+  } else {
+    pratosAdmin = (Array.isArray(pratosAdmin) && pratosAdmin.length) ? pratosAdmin : [...PADRAO.pratos];
+  }
+  if(dados.id) window.RESTAURANTE_ATIVO_ID = dados.id;
+  if(dados.slug) window.RESTAURANTE_ATIVO_SLUG = dados.slug;
+  window.RESTAURANTE_ATIVO_SLUG = window.RESTAURANTE_ATIVO_SLUG || slug;
+  try{ localStorage.setItem(CHAVE, JSON.stringify(window.RESTAURANTE)); }catch(e){}
+  return true;
+}
+
 function carregarDados(){
   const salvo = localStorage.getItem(CHAVE);
   if(salvo){
@@ -166,8 +233,16 @@ async function carregarMesas(){
   }
   try{
     const salvo = localStorage.getItem(CHAVE_MESAS);
-    if(salvo){ mesas = JSON.parse(salvo); if(!Array.isArray(mesas)) mesas = []; }
-    else mesas = [];
+    const todas = salvo ? JSON.parse(salvo) : [];
+    if(!Array.isArray(todas)) mesas = [];
+    else if(restauranteId){
+      // Multi-tenant: cada restaurante vê apenas suas próprias mesas
+      mesas = todas.filter(m => m.restaurante_id === restauranteId).map(m => ({
+        id: m.id, numero: m.numero, ativa: m.ativa === true, restaurante_id: m.restaurante_id
+      }));
+    } else {
+      mesas = todas.map(m => ({ id: m.id, numero: m.numero, ativa: m.ativa === true, restaurante_id: m.restaurante_id }));
+    }
   }catch(e){ mesas = []; }
 }
 async function salvarMesas(){
@@ -212,6 +287,8 @@ async function salvarCupons(){
       await supabaseClient.cupons.salvar(cupons, restauranteId);
     }catch(e){ console.warn("[Supabase] salvarCupons falhou:", e.message); }
   }
+  // Notifica outras abas (ex: cardápio público aberto) de que os cupons mudaram
+  try{ window.dispatchEvent(new Event("petry3d_cupons_atualizados")); }catch(e){}
 }
 
 /* ============ HORÁRIO (corrigido: Brasília) ============ */
@@ -360,88 +437,65 @@ function renderTabelaPratos(){
 let editandoId = null;
 async function editarPrato(id){
   editandoId = id;
-  const p = pratosAdmin.find(x=>x.id===id);
-  if(!p) return;
-  const nome = prompt("Nome do prato:", p.nome);
-  if(nome===null) return;
-  const preco = prompt("Preço (ex: R$ 48,00):", p.preco);
-  if(preco===null) return;
-  const cat = prompt("Categoria (destaques/pratos/lanches/pizzas/sobremesas/bebidas):", p.cat);
-  if(cat===null) return;
-  const desc = prompt("Descrição:", p.descricao);
-  if(desc===null) return;
-  const dim = prompt("Dimensão:", p.dimensao);
-  if(dim===null) return;
-  const tag = prompt("Tag (exclusivo/novo/mais-pedido ou deixe vazio):", p.tag||"");
-  if(tag===null) return;
-  const temGlb = confirm("Fazer upload de um novo arquivo .glb para este prato?");
-  let glb = p.glb;
-  let modeloUrl = p.modelo_url || "";
-  if(temGlb){
-    const urlGlb = await uploadArquivoGlb();
-    if(urlGlb !== null){
-      if(p.modelo_url && p.modelo_url.includes("supabase.co/storage/v1/object/public/modelos-3d/") && p.modelo_url !== urlGlb){
-        await excluirArquivoGlbStorage(p.modelo_url);
-      }
-      modeloUrl = urlGlb;
-    }
-  } else {
-    const glbTexto = prompt("Arquivo .glb (nome ou data URL):", p.glb);
-    if(glbTexto===null) return;
-    glb = glbTexto.trim();
-  }
-  const imagem = prompt("URL da foto do prato (deixe vazio para usar placeholder):", p.imagem||"");
-  if(imagem===null) return;
-  const has3d = confirm("Este prato tem modelo 3D/AR?");
-  const idx = pratosAdmin.findIndex(x=>x.id===id);
-  pratosAdmin[idx] = { id, nome, preco, cat:cat.trim()||p.cat, tag:tag.trim()||"", has3d, glb:glb||"", modelo_url: modeloUrl||"", descricao:desc||"", dimensao:dim||"", imagem:imagem.trim()||"", disponivel:p.disponivel!==false };
-  renderTabelaPratos();
-  mostrarToast("Prato editado (salve para persistir)");
+  abrirModalPrato(id);
 }
 
 async function adicionarPrato(){
-  const nome = prompt("Nome do novo prato:");
-  if(!nome || nome.trim()==="") return;
-  const preco = prompt("Preço (ex: R$ 48,00):", "R$ 0,00");
-  if(preco===null) return;
-  const cat = prompt("Categoria (destaques/pratos/lanches/pizzas/sobremesas/bebidas):", "pratos");
-  if(cat===null) return;
-  const desc = prompt("Descrição:", "");
-  if(desc===null) return;
-  const dim = prompt("Dimensão:", "");
-  if(dim===null) return;
-  const tag = prompt("Tag (exclusivo/novo/mais-pedido ou deixe vazio):", "");
-  if(tag===null) return;
-  const temGlb = confirm("Fazer upload de um arquivo .glb para este prato?");
-  let glb = "";
-  let modeloUrl = "";
-  if(temGlb){
-    const urlGlb = await uploadArquivoGlb();
-    if(urlGlb !== null) {
-      glb = "";
-      modeloUrl = urlGlb;
-    }
+  editandoId = null;
+  abrirModalPrato(null);
+}
+
+/* ---------- Modal Dark & Gold de cadastro/edição de prato ---------- */
+function abrirModalPrato(id){
+  const p = id ? pratosAdmin.find(x=>x.id===id) : null;
+  const el = document.getElementById("modal-prato");
+  if(!el) return;
+  document.getElementById("prato-titulo").textContent = p ? "Editar prato" : "Novo prato";
+  document.getElementById("prato-id").value = p ? p.id : "";
+  document.getElementById("prato-nome").value = p ? p.nome : "";
+  document.getElementById("prato-preco").value = p ? p.preco : "";
+  document.getElementById("prato-cat").value = p ? p.cat : "pratos";
+  document.getElementById("prato-desc").value = p ? p.descricao || "" : "";
+  document.getElementById("prato-dim").value = p ? p.dimensao || "" : "";
+  document.getElementById("prato-tag").value = p ? p.tag || "" : "";
+  document.getElementById("prato-glb").value = p ? p.glb : "";
+  document.getElementById("prato-has3d").checked = p ? !!p.has3d : false;
+  document.getElementById("prato-imagem").value = p ? p.imagem || "" : "";
+  el.classList.add("ativo");
+}
+function fecharModalPrato(){
+  const el = document.getElementById("modal-prato");
+  if(el) el.classList.remove("ativo");
+  editandoId = null;
+}
+async function salvarPratoModal(){
+  const idInput = document.getElementById("prato-id");
+  const nome = document.getElementById("prato-nome").value.trim();
+  const preco = document.getElementById("prato-preco").value.trim();
+  const cat = document.getElementById("prato-cat").value;
+  const desc = document.getElementById("prato-desc").value.trim();
+  const dim = document.getElementById("prato-dim").value.trim();
+  const tag = document.getElementById("prato-tag").value.trim();
+  const glb = document.getElementById("prato-glb").value.trim();
+  const has3d = document.getElementById("prato-has3d").checked;
+  const imagem = document.getElementById("prato-imagem").value.trim();
+  if(!nome){ mostrarToast("Informe o nome do prato", "erro"); return; }
+  if(!preco){ mostrarToast("Informe o preço do prato", "erro"); return; }
+  const prato = {
+    id: idInput.value ? Number(idInput.value) : (pratosAdmin.length ? Math.max(...pratosAdmin.map(x=>x.id)) + 1 : 1),
+    nome, preco, cat: cat || "pratos", tag: tag || "", has3d,
+    glb: glb || "", modelo_url: "", descricao: desc || "", dimensao: dim || "",
+    imagem: imagem || "", disponivel: true, esgotadoHoje: false
+  };
+  if(idInput.value){
+    const idx = pratosAdmin.findIndex(x=>x.id === prato.id);
+    if(idx >= 0) pratosAdmin[idx] = { ...pratosAdmin[idx], ...prato, id: prato.id };
+  } else {
+    pratosAdmin.push(prato);
   }
-  const imagem = prompt("URL da foto do prato (deixe vazio para usar placeholder):", "");
-  if(imagem===null) return;
-  const has3d = confirm("Este prato tem modelo 3D/AR?");
-  const novoId = pratosAdmin.length > 0 ? Math.max(...pratosAdmin.map(p=>p.id)) + 1 : 1;
-  pratosAdmin.push({
-    id: novoId,
-    nome: nome.trim(),
-    preco: preco.trim(),
-    cat: cat.trim()||"pratos",
-    tag: tag.trim()||"",
-    has3d,
-    glb,
-    modelo_url: modeloUrl,
-    descricao: desc.trim()||"",
-    dimensao: dim.trim()||"",
-    imagem: imagem.trim()||"",
-    disponivel: true
-  });
   renderTabelaPratos();
-  mostrarToast("Prato adicionado (salve para persistir)");
+  fecharModalPrato();
+  mostrarToast((idInput.value ? "Prato editado" : "Prato adicionado") + " — clique em Salvar pratos para persistir");
 }
 
 /* ============ SUPABASE STORAGE — MODELOS 3D ============ */
@@ -1121,7 +1175,7 @@ async function adicionarMesa(){
   const num = el.value.trim();
   if(!num){ mostrarToast("Informe o número da mesa"); el.focus(); return; }
   if(mesas.find(m=>m.numero===num)){ mostrarToast("Esta mesa já existe"); return; }
-  mesas.push({ id:Date.now(), numero:num, ativa:false });
+  mesas.push({ id:Date.now(), numero:num, ativa:false, restaurante_id: window.RESTAURANTE_ATIVO_ID || null });
   await salvarMesas();
   el.value="";
   renderMesas();
@@ -2163,13 +2217,24 @@ function aplicarEstadoLoja(aberto){
 }
 
 // Régua de cobrança: exibe/oculta banner de inadimplência no topo do painel do dono.
+// Inadimplente NÃO bloqueia o cardápio público (apenas 'suspenso' bloqueia em core.js).
+// Exibe apenas um aviso discreto no topo do admin.html, sem travar quando não há registro.
 function atualizarBannerInadimplente(){
   const banner = document.getElementById("banner-inadimplente");
+  const texto = document.getElementById("texto-banner-inadimplente");
   if(!banner) return;
-  if(RESTAURANTE && RESTAURANTE.status_assinatura === "inadimplente"){
-    banner.style.display = "flex";
-  } else {
+  const inadimplente = window.RESTAURANTE && window.RESTAURANTE.status_assinatura === "inadimplente";
+  if(!inadimplente){
     banner.style.display = "none";
+    return;
+  }
+  banner.style.display = "flex";
+  if(texto){
+    let msg = "Mensalidade pendente — regularize sua assinatura para evitar a suspensão do cardápio público.";
+    if(window.RESTAURANTE.data_vencimento){
+      msg += " (vencia em " + new Date(window.RESTAURANTE.data_vencimento).toLocaleDateString("pt-BR") + ")";
+    }
+    texto.textContent = msg;
   }
 }
 

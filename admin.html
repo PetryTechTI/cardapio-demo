@@ -270,6 +270,71 @@
         </div>
       </section>
 
+      <!-- Modal: cadastro/edição de prato (Dark & Gold) -->
+      <div id="modal-prato" class="modal-prato">
+        <div class="modal-prato-backdrop" onclick="fecharModalPrato()"></div>
+        <div class="modal-prato-card" onclick="event.stopPropagation()">
+          <div class="modal-prato-header">
+            <div class="modal-prato-titulo" id="prato-titulo">Novo prato</div>
+            <button class="btn-fechar-modal-prato" onclick="fecharModalPrato()">✕</button>
+          </div>
+          <div class="modal-prato-body">
+            <div class="form-group" style="margin-bottom:12px;">
+              <label>Nome do prato</label>
+              <input type="text" id="prato-nome" placeholder="Ex: Moqueca de Peixe" style="width:100%; padding:10px 14px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:13px;">
+            </div>
+            <div class="row" style="gap:10px; margin-bottom:12px;">
+              <div class="form-group" style="flex:1;">
+                <label>Preço</label>
+                <input type="text" id="prato-preco" placeholder="R$ 48,00" style="width:100%; padding:10px 14px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:13px;">
+              </div>
+              <div class="form-group" style="flex:1;">
+                <label>Categoria</label>
+                <select id="prato-cat" style="width:100%; padding:10px 14px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:13px;">
+                  <option value="destaques">Destaques</option>
+                  <option value="pratos">Pratos</option>
+                  <option value="lanches">Lanches</option>
+                  <option value="pizzas">Pizzas</option>
+                  <option value="sobremesas">Sobremesas</option>
+                  <option value="bebidas">Bebidas</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:12px;">
+              <label>Descrição</label>
+              <textarea id="prato-desc" rows="2" placeholder="Descrição do prato..." style="width:100%; padding:10px 14px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:13px;"></textarea>
+            </div>
+            <div class="form-group" style="margin-bottom:12px;">
+              <label>Dimensão</label>
+              <input type="text" id="prato-dim" placeholder="Ex: Prato 27 cm" style="width:100%; padding:10px 14px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:13px;">
+            </div>
+            <div class="row" style="gap:10px; margin-bottom:12px;">
+              <div class="form-group" style="flex:1;">
+                <label>Tag</label>
+                <input type="text" id="prato-tag" placeholder="exclusivo, novo, mais-pedido" style="width:100%; padding:10px 14px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:13px;">
+              </div>
+              <div class="form-group" style="flex:1;">
+                <label>Arquivo .glb (nome ou data URL)</label>
+                <input type="text" id="prato-glb" placeholder="prato.glb" style="width:100%; padding:10px 14px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:13px;">
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:12px;">
+              <label>Foto do prato (URL)</label>
+              <input type="text" id="prato-imagem" placeholder="https://.../foto.jpg (deixe vazio para placeholder)" style="width:100%; padding:10px 14px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:13px;">
+            </div>
+            <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text); cursor:pointer;">
+              <input type="checkbox" id="prato-has3d" style="accent-color:var(--gold);">
+              <span>Este prato tem modelo 3D / AR</span>
+            </label>
+          </div>
+          <input type="hidden" id="prato-id">
+          <div class="modal-prato-actions">
+            <button class="btn btn-outline" onclick="fecharModalPrato()">Cancelar</button>
+            <button class="btn" onclick="salvarPratoModal()">Salvar prato</button>
+          </div>
+        </div>
+      </div>
+
       <!-- Pedidos -->
       <section id="sec-pedidos" class="section">
         <div class="page-head">

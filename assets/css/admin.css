@@ -811,3 +811,49 @@ header.scrolled {
   .placa-qr { background:#fff !important; border:1px solid #000 !important; }
   body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* ── MODAL DE PRATO (Dark & Gold) ────────────────────────────────────────── */
+.modal-prato {
+  display: none; position: fixed; inset: 0; z-index: 850;
+  background: rgba(5,5,5,0.75); backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  align-items: center; justify-content: center; padding: 24px;
+  touch-action: none;
+}
+.modal-prato.ativo { display: flex; }
+.modal-prato-backdrop {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+}
+.modal-prato-card {
+  position: relative; background: var(--surface-2-admin);
+  border: 1px solid var(--glass-border-admin);
+  border-radius: var(--radius-admin);
+  width: 92%; max-width: 520px; max-height: 92vh;
+  display: flex; flex-direction: column; overflow: hidden;
+  animation: modalUp 0.5s cubic-bezier(0.4,0,0.2,1);
+  box-shadow: var(--shadow-admin);
+}
+.modal-prato-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 22px; border-bottom: 1px solid var(--glass-border-admin);
+  flex-shrink: 0;
+}
+.modal-prato-titulo {
+  font-family: var(--font-family-display); font-size: 19px; font-weight: 800;
+  color: var(--gold-admin); letter-spacing: 0.5px;
+}
+.btn-fechar-modal-prato {
+  background: transparent; border: none; color: var(--text-admin);
+  font-size: 22px; line-height: 1; padding: 2px 8px; border-radius: 8px;
+  min-width: 44px; min-height: 44px; display: inline-flex;
+  align-items: center; justify-content: center; cursor: pointer;
+}
+.btn-fechar-modal-prato:hover { color: var(--gold-admin); }
+.modal-prato-body { padding: 20px 22px; overflow-y: auto; flex: 1; }
+.modal-prato-actions {
+  display: flex; gap: 10px; justify-content: flex-end;
+  padding: 16px 22px; border-top: 1px solid var(--glass-border-admin);
+  flex-shrink: 0;
+}
+.modal-prato-actions .btn-outline { width: auto; }
+.modal-prato-actions .btn { width: auto; }
