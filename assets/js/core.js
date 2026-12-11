@@ -153,7 +153,13 @@ async function resolverPorHostname(){
       if(error || !data) return null;
       WHITELABEL.restaurante = data;
       return data;
-    }catch(e){ console.warn("[Whitelabel] resolverPorHostname falhou:", e.message); }
+    }catch(e){
+      const msg = String(e.message||"");
+      // Falhas 400/406 do Supabase (ex: IP como dominio_customizado, configuracao
+      // nao retorna objeto unico) caem silenciosamente no modo demo/fallback local.
+      if(msg.includes("400")||msg.includes("406")){ return null; }
+      console.warn("[Whitelabel] resolverPorHostname falhou:", e.message);
+    }
   }
   return null;
 }
