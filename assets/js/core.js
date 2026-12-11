@@ -180,7 +180,13 @@ function preencherRestauranteDoRegistro(dados){
   RESTAURANTE.tema_config = typeof dados.tema_config === "string"
     ? JSON.parse(dados.tema_config || "{}")
     : (dados.tema_config || {});
-  if(Array.isArray(dados.pratos) && dados.pratos.length) PRATOS = dados.pratos;
+  if(Array.isArray(dados.pratos) && dados.pratos.length) {
+    PRATOS = dados.pratos.map(p => {
+      const padrao = PRATOS_PADRAO.find(x => x.id === p.id);
+      if(!padrao) return p;
+      return { ...padrao, ...p, imagem: p.imagem || padrao.imagem };
+    });
+  }
 }
 
 /* ============ SANITIZAÇÃO (previne XSS) ============ */
