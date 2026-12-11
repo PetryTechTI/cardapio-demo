@@ -58,7 +58,7 @@ function criarCard(p){
   let badgeTopRight = "";
   if(esgotadoHoje) badgeTopRight = "<div class='badge-esgotado-hoje'>"+tr("esgotado-hoje")+"</div>";
   else if(indisponivel) badgeTopRight = "<div class='badge-indisponivel'>"+tr("indisponivel")+"</div>";
-  else if(p.has3d && !modo2d) badgeTopRight = "<div class='badge-3d'>3D</div>";
+  else if(p.has3d && p.glb && p.glb.endsWith(".glb") && !modo2d) badgeTopRight = "<div class='badge-3d'>3D</div>";
   else if(!p.imagem) badgeTopRight = "<div class='badge-sem3d'>"+tr("sem-3d")+"</div>";
   if(esgotadoHoje) card.classList.add("esgotado-hoje");
   const badgeDestaque = (p.tag==="mais-pedido" || p.tag==="novo") ? "<span class='tag-destaque'>"+tr(p.tag==="mais-pedido"?"tag-mais-pedido":"tag-novo")+"</span>" : "";
@@ -115,10 +115,10 @@ function abrirBottomSheet(p){
   if(nomeEl) nomeEl.textContent=p.nome;
   if(precoEl) precoEl.textContent=p.preco;
   if(descEl) descEl.textContent=p.descricao||"";
-  if(badgeEl){ badgeEl.textContent=p.has3d?"3D":""; badgeEl.style.display=p.has3d?"block":"none"; }
+  if(badgeEl){ const tem3d = !!(p.has3d && p.glb && p.glb.endsWith(".glb")); badgeEl.textContent=tem3d?"3D":""; badgeEl.style.display=tem3d?"block":"none"; }
   tagsEl.innerHTML=""; if(p.tag){ const t=document.createElement("span"); t.className="tag "+p.tag; t.textContent=tagLabel(p.tag); tagsEl.appendChild(t); }
   if(dietaEl){ dietaEl.textContent=p.dieta?escapeHtml(dietaLabel(p.dieta)):""; dietaEl.style.display=p.dieta?"inline-block":"none"; }
-  if(p.imagem){ imgReal.src=p.imagem; imgReal.style.display="block"; placeholder.style.display="none"; imgReal.onload=()=>imgReal.classList.add("loaded"); }
+  if(p.imagem){ imgReal.src=p.imagem; imgReal.style.display="block"; placeholder.style.display="none"; imgReal.onload=()=>imgReal.classList.add("loaded"); imgReal.onerror=()=>{ imgReal.style.display="none"; placeholder.style.display="block"; }; }
   else { imgReal.style.display="none"; placeholder.style.display="block"; }
   const overlay=document.getElementById("bottom-sheet-overlay");
   const sheet=document.getElementById("bottom-sheet");

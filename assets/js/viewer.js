@@ -97,7 +97,7 @@ function fecharViewerFn(){
 function abrirDetalhes(p){
   pratoSelecionado=p; modalNome.textContent=p.nome; modalPreco.textContent=p.preco;
   modalDimensao.textContent=p.dimensao||""; modalDesc.textContent=p.descricao;
-  modalBadge.textContent=p.has3d?"3D":""; modalBadge.style.display=p.has3d?"block":"none";
+  const tem3d = !!(p.has3d && p.glb && p.glb.endsWith(".glb")); modalBadge.textContent=tem3d?"3D":""; modalBadge.style.display=tem3d?"block":"none";
   modalTags.innerHTML=""; if(p.tag){ const t=document.createElement("span"); t.className="tag "+p.tag; t.textContent=tagLabel(p.tag); modalTags.appendChild(t); }
   const obsEl=document.getElementById("modal-obs"); if(obsEl) obsEl.value="";
   // Imagem real ou placeholder (nunca deixa o modal preto)

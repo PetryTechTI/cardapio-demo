@@ -2739,8 +2739,9 @@ body.tema-claro .prato-skeleton .sk-qtd { background: var(--surface-2); }
 /* Mobile: barra visível */
 @media (max-width: 768px){
   .footer-bar { display: flex; }
-  .footer-item{ font-size: 9px; padding: 6px 3px; gap: 4px; }
-  .footer-contador{ width: 16px; height: 16px; font-size: 9px; top: 3px; right: 1px; }
+  .footer-item{ font-size: 8.5px; padding: 5px 2px; gap: 0; }
+  .footer-item .footer-label{ white-space: nowrap; overflow: visible; }
+  .footer-contador{ width: 18px; height: 18px; min-width: 18px; font-size: 9px; top: 2px; right: 1px; overflow: visible; }
 
   /* Header mobile: ate 2 faixas alinhadas, sem espremer logo nem busca */
   header { flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 6% 12px; }
@@ -2763,8 +2764,9 @@ body.tema-claro .prato-skeleton .sk-qtd { background: var(--surface-2); }
   .prato-nome { font-size: 1rem; }
   .busca input { padding: 8px 12px; font-size: 12px; }
   .viewer-wrapper { width: 96vw; height: 82vh; }
-  .footer-item { font-size: 9px; padding: 5px 2px; gap: 2px; }
-  .footer-contador{ width: 18px; height: 18px; min-width: 18px; font-size: 10px; top: 2px; right: 1px; }
+  .footer-item { font-size: 8.5px; padding: 5px 2px; gap: 0; }
+  .footer-item .footer-label{ white-space: nowrap; overflow: visible; }
+  .footer-contador{ width: 18px; height: 18px; min-width: 18px; font-size: 10px; top: 2px; right: 1px; overflow: visible; }
 }
 
 /* ── Bloco 3 — Mesa vs Delivery, garçom, observações, estado da loja ── */
