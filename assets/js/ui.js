@@ -161,6 +161,8 @@ function renderizarExec(categoria="todos",busca=""){
     const mc=(categoria==="todos"||p.cat===categoria);
     const mb=pratoCorrespondeBusca(p, busca);
     if(!mc||!mb) return;
+    // Destaques exibe apenas itens com modelo 3D valido (.glb) — nao mostra pratos sem 3D.
+    if(p.cat==="destaques" && !(p.has3d && p.glb && p.glb.endsWith(".glb"))) return;
     const grid=document.getElementById("grid-"+p.cat); const secao=document.getElementById("secao-"+p.cat);
     if(grid&&secao){
       const card=criarCard(p); card.style.animationDelay=(i*0.08)+"s"; grid.appendChild(card);

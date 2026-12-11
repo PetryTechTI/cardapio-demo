@@ -2732,7 +2732,7 @@ body.tema-claro .prato-skeleton .sk-qtd { background: var(--surface-2); }
   body { padding-bottom: env(safe-area-inset-bottom); }
   .footer-bar { padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
   header { padding-left: 5%; padding-right: 5%; }
-  .hero { padding-top: 44px; padding-bottom: 32px; }
+  .hero { padding-top: 44px; padding-bottom: 44px; }
   .hero-banner { max-height: 120px; }
   .pratos-grid { gap: 16px; }
   .prato-card { padding: 12px; }
@@ -2741,7 +2741,8 @@ body.tema-claro .prato-skeleton .sk-qtd { background: var(--surface-2); }
   .prato-nome { font-size: 1rem; }
   .busca input { padding: 8px 12px; font-size: 12px; }
   .viewer-wrapper { width: 96vw; height: 82vh; }
-  .footer-item { font-size: 10px; padding: 6px 4px; }
+  .footer-item { font-size: 9px; padding: 5px 2px; gap: 2px; }
+  .footer-contador{ width: 18px; height: 18px; min-width: 18px; font-size: 10px; top: 2px; right: 1px; }
 }
 
 /* ── Bloco 3 — Mesa vs Delivery, garçom, observações, estado da loja ── */
