@@ -690,6 +690,26 @@ header.header-oculto { transform: translateY(-100%); }
 .btn-surpresa:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 14px 30px rgba(212,175,55,0.5); }
 .btn-surpresa:active { transform: translateY(0) scale(0.98); }
 
+/* ── Hero: empilha info e preview no mobile para não espremer o texto ── */
+@media (max-width: 768px){
+  .hero-card{
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    padding: 16px 16px;
+  }
+  .hero-info{min-width: 0;}
+  .hero-info h1{ text-wrap: balance; line-height: 1.2; }
+  .hero-info p{ max-width: none; }
+  .hero-preview{
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4/3;
+    min-width: 0;
+  }
+  #hero-model{ width: 100%; height: 100%; }
+}
+
 /* ── LAYOUT DO CARDÁPIO ──────────────────────────────────────────────────── */
 main { max-width: 1150px; margin: 0 auto; padding: 0 6% 90px; }
 .secao {
@@ -2697,6 +2717,8 @@ body.tema-claro .prato-skeleton .sk-qtd { background: var(--surface-2); }
 /* Mobile: barra visível */
 @media (max-width: 768px){
   .footer-bar { display: flex; }
+  .footer-item{ font-size: 9px; padding: 6px 3px; gap: 4px; }
+  .footer-contador{ width: 16px; height: 16px; font-size: 9px; top: 3px; right: 1px; }
 }
 
 /* ── Mobile-first: telas pequenas 360–430px (iPhone SE, Android compacto) ── */

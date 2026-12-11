@@ -80,7 +80,7 @@ function criarCard(p){
   const imagemSegura = p.imagem && (imgStr.startsWith("http") || imgStr.startsWith("/") || imgStr.startsWith(".") || imgStr.indexOf("://")<0) ? imgStr : "";
   const svgPlaceholder = `<svg width="100%" height="100%" viewBox="0 0 170 170" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="170" height="170" fill="#0a0a08"/><path d="M85 50c-19 0-35 14.5-35 33s16 33 35 33 35-14.5 35-33-16-33-35-33ZM85 92c-11 0-20-7-20-16s9-16 20-16 20 7 20 16-9 16-20 16Z" fill="#2a2a22"/><circle cx="85" cy="115" r="14" fill="#1a1a16"/><circle cx="60" cy="115" r="8" fill="#1a1a16"/><circle cx="110" cy="115" r="8" fill="#1a1a16"/></svg>`;
   const imgHtml = p.imagem && imagemSegura
-    ? `<img class="prato-imagem-real" src="${escapeHtml(imagemSegura)}" alt="${escapeHtml(p.nome)}" loading="lazy" decoding="async" onload="this.classList.add('loaded')" onerror="this.style.display='none';this.parentElement.querySelector('.placeholder-2d').style.display='grid';"><div class="placeholder-2d" aria-hidden="true" style="display:none;position:absolute;inset:0;">${svgPlaceholder}</div>`
+    ? `<img class="prato-imagem-real" src="${escapeHtml(imagemSegura)}" alt="${escapeHtml(p.nome)}" loading="eager" decoding="async" onload="this.classList.add('loaded')" onerror="this.style.display='none';this.parentElement.querySelector('.placeholder-2d').style.display='grid';"><div class="placeholder-2d" aria-hidden="true" style="display:none;position:absolute;inset:0;">${svgPlaceholder}</div>`
     : `<div class="placeholder-2d" aria-hidden="true">${svgPlaceholder}</div>`;
   const dietaLin = p.dieta ? `<div class="prato-dieta-small">${escapeHtml(dietaLabel(p.dieta))}</div>` : "";
   card.innerHTML=`

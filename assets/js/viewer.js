@@ -83,6 +83,10 @@ function abrirViewer(p){
   viewerNome.textContent=p.nome; viewerPreco.textContent=p.preco;
   viewer.poster=p.imagem||"";
   viewer.src=p.modelo_url||p.glb||"assets/models/prato.glb";
+  // Escala calibrada para modelos de comida (evita modelo gigante na mesa AR)
+  if(p.glb&&(p.glb.includes("apple-pie.glb")||p.glb.includes("bacon-strips.glb"))){
+    viewer.scale="0.28 0.28 0.28";
+  }
   const url=new URL(window.location); url.searchParams.set("prato",p.id); window.history.pushState({},"",url);
   document.body.style.overflow="hidden";
 }
