@@ -1322,6 +1322,28 @@ footer a:hover { color: var(--gold-light); transform: translateY(-1px); text-dec
   border: 1px solid var(--border); background: #000; color: var(--text);
   font-size: 14px; font-family: 'Inter', sans-serif;
 }
+
+/* Inputs e selects do carrinho — padrão Dark & Gold, sem fundo branco nativo do iOS */
+#carrinho-conteudo input[type="text"],
+#carrinho-conteudo input[type="number"],
+#carrinho-conteudo input[type="time"],
+#carrinho-conteudo input[type="email"],
+#carrinho-conteudo input[type="tel"],
+#carrinho-conteudo select,
+#carrinho-conteudo textarea {
+  width: 100%; -webkit-appearance: none; appearance: none;
+  padding: 12px 16px; border-radius: 12px;
+  border: 1px solid var(--border); background: #000; color: var(--text);
+  font-size: 14px; font-family: 'Inter', sans-serif;
+}
+#carrinho-conteudo select { background-image: none; }
+#carrinho-conteudo input::placeholder { color: var(--muted); opacity: 0.7; }
+#carrinho-conteudo input:focus,
+#carrinho-conteudo select:focus,
+#carrinho-conteudo textarea:focus {
+  outline: none; border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(197,160,89,0.15); background: #0a0a08;
+}
 .btn-finalizar {
   width: 100%; background: linear-gradient(135deg, var(--gold), var(--gold-dim));
   color: #040404; border: 0; padding: 18px; border-radius: 14px;

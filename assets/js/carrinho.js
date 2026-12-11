@@ -316,10 +316,8 @@ let horarioAgendamento = "";
 
 const btnModalidadeMesa=document.getElementById("modalidade-mesa");
 const btnModalidadeDelivery=document.getElementById("modalidade-delivery");
-const btnModalidadeRetirada=document.getElementById("modalidade-retirada");
 const camposMesa=document.getElementById("campos-mesa");
 const camposDelivery=document.getElementById("campos-delivery");
-const camposRetirada=document.getElementById("campos-retirada");
 const inputEndereco=document.getElementById("carrinho-input-endereco");
 const inputBairro=document.getElementById("carrinho-input-bairro");
 const inputHorario=document.getElementById("carrinho-input-horario");
@@ -340,10 +338,10 @@ function modalidadeLabel(m){
 function selecionarModalidade(m){
   if(!ehModalidadeAceita(m)) return;
   modalidadeSelecionada=m;
-  [btnModalidadeMesa,btnModalidadeDelivery,btnModalidadeRetirada].forEach(b=>{
+  [btnModalidadeMesa,btnModalidadeDelivery].forEach(b=>{
     if(b&&b.dataset.modalidade===m) b.classList.add("active"); else if(b) b.classList.remove("active");
   });
-  [camposMesa,camposDelivery,camposRetirada].forEach(c=>{ if(c) c.classList.remove("visivel"); });
+  [camposMesa,camposDelivery].forEach(c=>{ if(c) c.classList.remove("visivel"); });
   const ativo=document.getElementById("campos-"+m);
   if(ativo) ativo.classList.add("visivel");
   // Preenche ajuda rápida
@@ -367,7 +365,6 @@ function atualizarEstadoFinalizar(){
 // Listeners e inicialização da modalidade (elementos e funções declarados acima)
 if(btnModalidadeMesa) btnModalidadeMesa.addEventListener("click",()=>selecionarModalidade("mesa"));
 if(btnModalidadeDelivery) btnModalidadeDelivery.addEventListener("click",()=>selecionarModalidade("delivery"));
-if(btnModalidadeRetirada) btnModalidadeRetirada.addEventListener("click",()=>selecionarModalidade("retirada"));
 if(inputEndereco) inputEndereco.addEventListener("input",()=>{ enderecoEntrega=inputEndereco.value.trim(); atualizarEstadoFinalizar(); });
 const selectBairro=document.getElementById("carrinho-select-bairro");
 if(selectBairro){
@@ -382,16 +379,26 @@ if(selectBairro){
     mostrarTaxaEntregaUI();
   });
 }
-if(inputHorario) inputHorario.addEventListener("input",()=>{ horarioAgendamento=inputHorario.value.trim(); atualizarEstadoFinalizar(); });
 function montarBairroSelect(){
   const sel=document.getElementById("carrinho-select-bairro");
   if(!sel) return;
+  const t=TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"];
+  const placeholder=t["label-escolha-bairro"]||t["label-bairro"]||"Selecione o bairro...";
   const bairros=Array.isArray(CONFIG.bairros)?CONFIG.bairros:[];
-  sel.innerHTML='<option value="">'+(TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"])["label-escolha-bairro"]||"Escolha o bairro"+"</option>";
+  sel.innerHTML=`<option value="">${placeholder}</option>`;
+  if(!bairros.length){
+    // Fallback em Português quando o dono não configurou bairros: nunca exibe undefined.
+    ["Centro"].forEach(nome=>{
+      const opt=document.createElement("option");
+      opt.value=nome; opt.textContent=nome; sel.appendChild(opt);
+    });
+  }
   bairros.forEach(b=>{
+    const nome=String(b&&b.nome?b.nome:"");
+    if(!nome) return;
     const opt=document.createElement("option");
-    opt.value=b.nome;
-    opt.textContent=b.nome+(b.taxa?` (${formatarPreco(Number(b.taxa))})`:"");
+    opt.value=nome;
+    opt.textContent=nome+(b.taxa?` (${formatarPreco(Number(b.taxa||0))})`:"");
     sel.appendChild(opt);
   });
 }
