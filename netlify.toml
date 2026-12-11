@@ -1,0 +1,9 @@
+[build]
+  command = "node scripts/generate-config.js"
+  publish = "."
+
+# O Supabase funciona no frontend com a anon key pública, mas as credenciais
+# nunca são commitadas (assets/js/config.js está no .gitignore).
+# Em produção no Netlify, defina SUPABASE_URL e SUPABASE_ANON_KEY como
+# variáveis de ambiente do site (Site settings → Environment variables).
+# O build as injeta em assets/js/config.js sem expor segredos no repositório.

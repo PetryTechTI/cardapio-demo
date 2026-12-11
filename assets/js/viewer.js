@@ -30,6 +30,10 @@ const qrOverlay=document.getElementById("viewer-qr-overlay");
 const qrPanel=document.getElementById("viewer-qr-panel");
 const qrContainer=document.getElementById("viewer-qrcode");
 const qrUrlEl=document.getElementById("viewer-qr-url");
+// Garante que o popover QR nunca esteja exposto antes de um clique explícito
+// no botao "Ver na minha mesa" (viewer.js: arButton). Nunca abre sozinho no load.
+if(qrOverlay){ qrOverlay.style.display="none"; }
+if(qrPanel){ qrPanel.style.display="none"; }
 
 function mostrarQrPopover(url){
   qrUrlEl.textContent=url;
