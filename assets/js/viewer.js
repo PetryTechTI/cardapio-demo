@@ -18,7 +18,6 @@ const modalBadge=document.getElementById("modal-badge");
 const modalTags=document.getElementById("modal-tags");
 const modalQtd=document.getElementById("modal-qtd");
 
-if(!window.isSecureContext){ setTimeout(()=>mostrarToast("AR requer HTTPS. Publique no GitHub Pages/Netlify/Vercel."),1500); }
 const tv=TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"];
 viewer.addEventListener("load",()=>{ loading.style.display="none"; progress.style.display="none"; progressFill.style.width="0%"; arButton.disabled=false; arButton.textContent="◈ "+tv["ver-na-mesa"]; });
 viewer.addEventListener("progress",(e)=>{ const pct=Math.round(((e&&e.detail&&e.detail.totalProgress)||0)*100); progress.style.display=pct<100?"block":"none"; progressFill.style.width=pct+"%"; });

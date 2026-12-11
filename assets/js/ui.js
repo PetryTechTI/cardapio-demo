@@ -644,7 +644,14 @@ if(btnTopo){
 
 /* ============ ENTRADA / SAÍDA ============ */
 if(entrada){
-  setTimeout(()=>{ entrada.classList.add("saida"); setTimeout(()=>{ entrada.style.display="none"; },700); },2500);
+  const params = new URLSearchParams(location.search);
+  const isDemo = params.has("r");
+  // Em demos (?r=) a entrada é quase instantânea; caso contrário, curta.
+  const duracao = isDemo ? 400 : 900;
+  setTimeout(()=>{
+    entrada.classList.add("saida");
+    setTimeout(()=>{ entrada.style.display="none"; }, duracao);
+  }, duracao);
 }
 
 /* ============ MODALS PARA FECHAR AO RECARREGAR ============ */
