@@ -314,6 +314,44 @@ begin
 end $$;
 
 -- ------------------------------------------------------------
--- 9. Confirmacao
+-- 9. Storage - buckets para modelos (.glb) e imagens de pratos
 -- ------------------------------------------------------------
-select 'Supabase UNLOCK aplicado: GRANT + RLS em restaurante/pedidos/comandas/etc., tabela superadmins, RPC is_superadmin() e semente testpetrytech@gmail.com (ativo).' as status;
+-- O cardapio petry 3D referencia modelos e imagens por caminhos locais
+-- (assets/models/, assets/img/pratos/), mas o Storage do Supabase e usado
+-- para upload de fotos/arquivos pelo dono do restaurante. Garante a
+-- existencia dos buckets esperados sem falhar o script se o Storage
+-- ainda nao estiver provisionado no projeto.
+do $$
+declare
+  bucket text;
+begin
+  for bucket in select unnest(array['modelos','imagens']) loop
+    begin
+      insert into storage.buckets (id, name, public)
+      values (bucket, bucket, true)
+      on conflict (id) do nothing;
+    exception when others then
+      raise notice 'Bucket %: nao foi possível garantir criacao automaticamente (verifique no painel do Supabase). Detalhe: %', bucket, sqlerrm;
+    end;
+  end loop;
+end $$;
+
+-- Leitura publica dos objetos dos buckets (qualquer cliente pode ver as fotos/modelos).
+-- Idempotente: remove e recria a policy a cada execucao.
+do $$
+begin
+  if exists (select 1 from pg_tables where schemaname = 'storage' and tablename = 'objects') then
+    drop policy if exists storage_objects_select_public on storage.objects;
+    create policy storage_objects_select_public on storage.objects
+      for select using ( bucket_id in ('modelos','imagens') );
+  end if;
+end $$;
+
+-- ------------------------------------------------------------
+-- 10. Confirmacao
+-- ------------------------------------------------------------
+select 'Supabase UNLOCK aplicado: GRANT + RLS em restaurante/pedidos/comandas/etc., tabela superadmins, RPC is_superadmin(), semente testpetrytech@gmail.com (ativo) e buckets storage.modelos / storage.imagens.' as status;
+
+select id, name, public from storage.buckets
+where id in ('modelos','imagens')
+order by id;

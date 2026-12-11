@@ -244,6 +244,13 @@
   </footer>
 
   <script>
+    // Aviso quando o usuario chega da tentativa de acesso ao Super Admin sem sessao.
+    const params = new URLSearchParams(location.search);
+    if(params.get("sa") === "1"){
+      const av = document.getElementById("aviso-erro");
+      if(av){ av.textContent = "Acesso ao Super Admin exige login. Entre com a conta da plataforma (testpetrytech@gmail.com)."; av.classList.add("show"); }
+    }
+
     const avisoErro = document.getElementById("aviso-erro");
     const avisoSucesso = document.getElementById("aviso-sucesso");
     const form = document.getElementById("form-login");

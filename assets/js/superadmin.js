@@ -61,32 +61,43 @@ function mostrarToast(texto, tipo = "info"){
 }
 
 /* ---------- auth gate ---------- */
+// Tipo de erro de acesso do Super Admin, para mostrar ao usuario com clareza:
+// "nao-logado" -> nao ha sessao (redireciona ao login)
+// "sem-permissao" -> esta logado, mas nao e super admin (RLS/tabela superadmins)
+// "rpc-ausente" -> a funcao is_superadmin() nao existe no banco
+window.SA_ERRO_ACESSO = null;
+
 async function iniciarSuperAdmin(){
   await supabaseClient.init();
   const sb = supabaseClient.cliente();
   const { data: { session }, error } = await sb.auth.getSession();
   if (error || !session) {
+    window.SA_ERRO_ACESSO = { tipo: "nao-logado" };
     localStorage.removeItem("petry3d_login_sessao");
     localStorage.removeItem("petry3d_login_expira");
-    location.replace("admin-login.html");
+    location.replace("admin-login.html?sa=1");
     return;
   }
   window.SA_USUARIO = { id: session.user.id, email: session.user.email };
   let ehSuper = false;
   let rpcErro = null;
+  let rpcAusente = false;
   try {
     const { data: eh, error: rpcErr } = await sb.rpc("is_superadmin");
     ehSuper = !rpcErr && eh === true;
     rpcErro = rpcErr;
   } catch (e) {
     rpcErro = e;
+    const msg = String(e.message || e);
+    // Postgres 42883 / PostgREST PGRST205: funcao nao encontrada
+    rpcAusente = /function|does not exist|PGRST205|42883|is_superadmin/i.test(msg);
     console.warn("[SuperAdmin] RPC is_superadmin indisponível:", e.message);
     console.info("[SuperAdmin] Dica: rode o script sql/supabase_unlock.sql no SQL Editor do Supabase para criar a tabela public.superadmins e a função is_superadmin().");
   }
-  // Fallback: se o RPC não existir (BD não configurado), valida por e-mail do dono da SaaS.
+  // Fallback: se o RPC nao existir (BD não configurado), valida por e-mail do dono da SaaS.
   if(!ehSuper && window.SA_USUARIO && window.SA_USUARIO.email){
     ehSuper = window.SA_USUARIO.email.toLowerCase() === (window.SUPER_ADMIN_EMAIL || "").toLowerCase();
-    if(ehSuper) console.info("[SuperAdmin] Acesso liberado por correspondência de e-mail (RPC indisponível).");
+    if(ehSuper && rpcAusente) console.info("[SuperAdmin] Acesso liberado por correspondência de e-mail (RPC indisponível).");
   }
   window.EH_SUPER_ADMIN = ehSuper;
 
@@ -94,12 +105,28 @@ async function iniciarSuperAdmin(){
   const app = document.getElementById("app");
   const badge = document.getElementById("sa-usuario-badge");
   badge.textContent = window.SA_USUARIO.email || "—";
+  const motivo = document.getElementById("gate-motivo");
 
   if (!ehSuper) {
     gate.style.display = "flex";
     app.style.display = "none";
+    if (motivo) {
+      const email = window.SA_USUARIO ? window.SA_USUARIO.email : "—";
+      if (rpcAusente) {
+        window.SA_ERRO_ACESSO = { tipo: "rpc-ausente", email };
+        motivo.innerHTML = "<b>Função is_superadmin() não encontrada no banco de dados.</b><br>" +
+          "O Super Admin exige a tabela <code>public.superadmins</code> e a função RPC <code>is_superadmin()</code>.<br>" +
+          "Rode o script <b>sql/supabase_unlock.sql</b> no SQL Editor do Supabase e tente novamente.";
+      } else {
+        window.SA_ERRO_ACESSO = { tipo: "sem-permissao", email };
+        motivo.innerHTML = "Você está logado como <b>" + escapeHtml(email) + "</b>, mas esta conta não tem permissão de Super Admin.<br>" +
+          "Somente o dono da SaaS (<b>" + escapeHtml(window.SUPER_ADMIN_EMAIL || "") + "</b>) acessa este painel.<br>" +
+          "Se for o dono, cadastre este e-mail em <code>public.superadmins</code> (ativo = true) ou rode o script <b>sql/supabase_unlock.sql</b>.";
+      }
+    }
     return;
   }
+  window.SA_ERRO_ACESSO = null;
   gate.style.display = "none";
   app.style.display = "flex";
   vincularNav();
