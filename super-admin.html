@@ -180,6 +180,60 @@
     /* ── Botão de cobrança via WhatsApp (Financeiro) ────────────────── */
     .sa-wa { color: var(--success-admin); }
     .sa-wa:hover { color: #2ecc71; }
+
+    /* ============ SUPER-ADMIN — Mobile (375px–430px / <=768px) ============ */
+    @media (max-width: 768px){
+      /* Barra de busca: empilha e nunca estoura a tela */
+      .sa-busca { flex-direction: column; align-items: stretch; gap: 8px; }
+      .sa-busca label { white-space: normal; text-align: left; font-size: 11px; }
+      .sa-busca #sa-busca { min-width: 0 !important; max-width: none !important; width: 100%; }
+
+      /* Remove min-width fixo inline (alertas, diagnostico, whitelabel) */
+      .form-group { min-width: 0 !important; width: 100% !important; }
+
+      /* Header: quebra linha sem estourar */
+      .header-actions { flex-wrap: wrap; gap: 8px; }
+      #pagina-titulo { font-size: 17px; }
+      .btn-voltar { font-size: 11px; padding: 8px 12px; }
+
+      /* KPIs: 1 coluna */
+      .sa-kpi { grid-template-columns: 1fr !important; }
+
+      /* Tabelas -> um card por linha (sem scroll horizontal da tela) */
+      .tabela-wrap { overflow-x: visible; }
+      .tabela { display: block; width: 100%; }
+      .tabela thead { display: none; }
+      .tabela tbody { display: block; }
+      .tabela tr { display: block; width: 100%; margin-bottom: 14px; border: 1px solid var(--border-admin); border-radius: 14px; overflow: hidden; background: var(--surface-admin); }
+      .tabela td { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border: none; border-bottom: 1px solid var(--border-admin); font-size: 13px; }
+      .tabela td:last-child { border-bottom: none; }
+      .tabela td::before {
+        content: attr(data-label);
+        font-size: 10px; font-weight: 800; color: var(--muted-admin);
+        text-transform: uppercase; letter-spacing: 0.6px;
+        flex-shrink: 0; white-space: nowrap;
+      }
+
+      /* Ações das linhas: empilham, botões cheios e com alvo de toque */
+      .tabela td .sa-acoes { flex-direction: column; align-items: stretch; gap: 6px; width: 100%; }
+      .tabela td .sa-acoes-linha { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+      .tabela td .sa-acoes .acao, .tabela td .sa-acoes .btn-sm { width: 100% !important; justify-content: center; }
+      .tabela td .sa-status { width: 100%; text-align: left; }
+
+      /* Modais mais cheios na tela */
+      .modal-sa-card { width: 94%; max-width: 520px; }
+      .modal-sa-actions { flex-direction: column; }
+      .modal-sa-actions .btn { width: 100% !important; }
+
+      .page-title { font-size: 22px; }
+      main { padding: 16px; }
+      .section { padding: 20px 16px; }
+    }
+    @media (max-width: 600px){
+      main { padding: 12px; }
+      .page-title { font-size: 20px; }
+      .sa-busca #sa-busca { font-size: 13px; padding: 10px 14px; }
+    }
   </style>
 </head>
 <body>

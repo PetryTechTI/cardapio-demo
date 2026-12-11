@@ -446,17 +446,17 @@ function renderListaSecao(){
       : `<span class="acao" style="color:var(--muted-admin);">—</span>`;
     return `
       <tr>
-        <td style="font-weight:700; color:var(--text-admin);">${escapeHtml(r.nome)}</td>
-        <td style="font-family:'Courier New',Courier,monospace; font-size:12px; color:var(--muted-admin);">${escapeHtml(r.slug)}</td>
-        <td style="font-size:12px; color:var(--text-admin);">${dominioLink}</td>
-        <td><span class="tag-chip ${chipClass(r.status)}">${chipLabel(r.status)}</span></td>
-        <td style="font-size:12px; color:var(--muted-admin);">
+        <td data-label="Nome" style="font-weight:700; color:var(--text-admin);">${escapeHtml(r.nome)}</td>
+        <td data-label="Slug" style="font-family:'Courier New',Courier,monospace; font-size:12px; color:var(--muted-admin);">${escapeHtml(r.slug)}</td>
+        <td data-label="Domínio" style="font-size:12px; color:var(--text-admin);">${dominioLink}</td>
+        <td data-label="Status"><span class="tag-chip ${chipClass(r.status)}">${chipLabel(r.status)}</span></td>
+        <td data-label="Vencimento" style="font-size:12px; color:var(--muted-admin);">
           ${formatarData(r.dataVencimento)}
           ${r.status === "trial" ? "<br><span style='font-size:10px; color:var(--sa-trial); font-weight:800;'>Trial: " + diasRestantesTrial(r) + " dia(s)</span>" : ""}
         </td>
-        <td style="font-size:12px; font-variant-numeric:tabular-nums; color:var(--text-admin);">${formatarMoeda(r.valor)}</td>
-        <td style="font-size:12px; font-variant-numeric:tabular-nums; color:var(--muted-admin);">${r.status === "ativo" ? formatarMoeda(r.valor) : "—"}</td>
-        <td style="text-align:right; vertical-align: middle;">
+        <td data-label="Valor mensal" style="font-size:12px; font-variant-numeric:tabular-nums; color:var(--text-admin);">${formatarMoeda(r.valor)}</td>
+        <td data-label="MRR contrib." style="font-size:12px; font-variant-numeric:tabular-nums; color:var(--muted-admin);">${r.status === "ativo" ? formatarMoeda(r.valor) : "—"}</td>
+        <td data-label="Ações" style="text-align:right; vertical-align: middle;">
           <div class="sa-acoes">
             <div class="sa-acoes-linha">
               <a href="index.html?r=${encodeURIComponent(r.slug)}" target="_blank" rel="noopener noreferrer" class="acao" title="Abrir cardápio público">Cardápio</a>
@@ -502,12 +502,12 @@ function renderFinanceiro(){
     const waUrl = telefone ? ("https://wa.me/"+telefone+"?text="+msg) : "#";
     return `
     <tr>
-      <td style="font-weight:700; color:var(--text-admin);">${escapeHtml(r.nome)}</td>
-      <td style="font-size:12px; color:var(--muted-admin);">${r.status}</td>
-      <td style="font-size:12px; font-variant-numeric:tabular-nums; color:var(--text-admin);">${formatarMoeda(r.valor)}</td>
-      <td><span class="tag-chip ${chipClass(r.status)}">${chipLabel(r.status)}</span></td>
-      <td style="font-size:12px; color:var(--muted-admin);">${formatarData(r.dataVencimento)}</td>
-      <td style="text-align:right;">
+      <td data-label="Nome" style="font-weight:700; color:var(--text-admin);">${escapeHtml(r.nome)}</td>
+      <td data-label="Vencimento" style="font-size:12px; color:var(--muted-admin);">${r.status}</td>
+      <td data-label="Valor mensal" style="font-size:12px; font-variant-numeric:tabular-nums; color:var(--text-admin);">${formatarMoeda(r.valor)}</td>
+      <td data-label="Status"><span class="tag-chip ${chipClass(r.status)}">${chipLabel(r.status)}</span></td>
+      <td data-label="Vencimento" style="font-size:12px; color:var(--muted-admin);">${formatarData(r.dataVencimento)}</td>
+      <td data-label="Ações" style="text-align:right;">
         ${telefone ? `<a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="acao sa-wa" title="Cobrar via WhatsApp">💬 Cobrar</a>` : `<span class="acao" style="color:var(--muted-admin);">—</span>`}
       </td>
     </tr>
