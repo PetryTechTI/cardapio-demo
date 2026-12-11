@@ -261,7 +261,7 @@
       <button class="modal-close" id="fechar-modal" aria-label="Fechar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       <div class="modal-img" id="modal-img-container">
         <div class="placeholder-3d">🍽️</div>
-        <img class="modal-imagem-real" id="modal-imagem-real" src="" alt="" style="display:none;">
+        <img class="modal-imagem-real" id="modal-imagem-real" src="" alt="" style="display:none;" onerror="this.style.display='none'; document.getElementById('modal-img-container').querySelector('.placeholder-3d').style.display='flex';">
         <div class="modal-badge" id="modal-badge">3D</div>
       </div>
       <div class="modal-info">
@@ -271,12 +271,17 @@
         <p class="modal-preco" id="modal-preco">R$ 0,00</p>
         <p class="modal-dimensao" id="modal-dimensao">Dimensão</p>
         <p class="modal-desc" id="modal-desc">Descrição do prato.</p>
+        <div class="modal-obs">
+          <label for="modal-obs" data-i18n="label-observacoes">Observações (opcional)</label>
+          <textarea id="modal-obs" rows="2" placeholder="Ex: sem cebola, ponto médio..."></textarea>
+        </div>
         <div class="modal-opcoes">
           <label for="modal-qtd" data-i18n="label-quantidade">Quantidade</label>
-          <select id="modal-qtd">
-            <option value="1">1</option><option value="2">2</option>
-            <option value="3">3</option><option value="4">4</option><option value="5">5</option>
-          </select>
+          <div class="modal-qtd" id="modal-qtd">
+            <button type="button" class="qtd-btn qtd-minus" aria-label="Diminuir quantidade">−</button>
+            <span class="qtd-valor" id="modal-qtd-valor">1</span>
+            <button type="button" class="qtd-btn qtd-plus" aria-label="Aumentar quantidade">+</button>
+          </div>
         </div>
         <div class="modal-acoes">
           <button class="btn btn-fechar-modal" id="btn-fechar-modal-texto">Não, obrigado</button>

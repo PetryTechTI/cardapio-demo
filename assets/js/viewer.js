@@ -81,18 +81,30 @@ function abrirDetalhes(p){
   modalDimensao.textContent=p.dimensao||""; modalDesc.textContent=p.descricao;
   modalBadge.textContent=p.has3d?"3D":""; modalBadge.style.display=p.has3d?"block":"none";
   modalTags.innerHTML=""; if(p.tag){ const t=document.createElement("span"); t.className="tag "+p.tag; t.textContent=tagLabel(p.tag); modalTags.appendChild(t); }
-  // Imagem real ou placeholder
+  const obsEl=document.getElementById("modal-obs"); if(obsEl) obsEl.value="";
+  // Imagem real ou placeholder (nunca deixa o modal preto)
   const imgContainer=document.getElementById("modal-img-container");
   const imgReal=document.getElementById("modal-imagem-real");
   const placeholder=imgContainer.querySelector(".placeholder-3d");
+  imgReal.onload=null; imgReal.onerror=null;
   if(p.imagem){
     imgReal.src=p.imagem; imgReal.style.display="block";
     placeholder.style.display="none";
-    imgReal.onload=()=>imgReal.classList.add("loaded");
+    imgReal.onload=()=>{ imgReal.classList.add("loaded"); imgReal.style.display="block"; placeholder.style.display="none"; };
+    imgReal.onerror=()=>{ imgReal.style.display="none"; placeholder.style.display="flex"; };
   } else {
-    imgReal.style.display="none"; placeholder.style.display="block";
+    imgReal.style.display="none"; placeholder.style.display="flex";
   }
-  modalQtd.value=1; modal.classList.add("ativo"); document.body.style.overflow="hidden";
+  // Quantidade com botões − 1 +
+  const qtdEl=document.getElementById("modal-qtd-valor");
+  if(qtdEl) qtdEl.textContent="1";
+  const btnMinus=document.getElementById("modal-qtd").querySelector(".qtd-minus");
+  const btnPlus=document.getElementById("modal-qtd").querySelector(".qtd-plus");
+  const onMinus=()=>{ const v=parseInt(qtdEl.textContent,10)||1; qtdEl.textContent=Math.max(1,v-1); };
+  const onPlus=()=>{ const v=parseInt(qtdEl.textContent,10)||1; qtdEl.textContent=v+1; };
+  btnMinus.removeEventListener("click",onMinus); btnPlus.removeEventListener("click",onPlus);
+  btnMinus.addEventListener("click",onMinus); btnPlus.addEventListener("click",onPlus);
+  modal.classList.add("ativo"); document.body.style.overflow="hidden";
 }
 function fecharDetalhes(){ modal.classList.remove("ativo"); document.body.style.overflow=""; }
 

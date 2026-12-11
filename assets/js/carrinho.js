@@ -409,7 +409,7 @@ function mostrarTaxaEntregaUI(){
 function initModalidade(){ selecionarModalidade(modalidadeSelecionada); montarBairroSelect(); mostrarTaxaEntregaUI(); }
 initModalidade();
 const btnAddCarrinho=document.getElementById("btn-add-carrinho");
-btnAddCarrinho.addEventListener("click",()=>{ if(!pratoSelecionado) return; const qtd=parseInt(document.getElementById("modal-qtd").value,10)||1; adicionarAoCarrinho(pratoSelecionado,qtd); });
+btnAddCarrinho.addEventListener("click",()=>{ if(!pratoSelecionado) return; const qtd=parseInt(document.getElementById("modal-qtd-valor").textContent,10)||1; const obs=document.getElementById("modal-obs")?.value.trim()||""; adicionarAoCarrinho(pratoSelecionado,qtd,[],obs); });
 document.getElementById("btn-limpar-carrinho").addEventListener("click",()=>{
   const lc=TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"];
   if(carrinho.length===0){ mostrarToast(lc["toast-carrinho-ja-vazio"]); return; }
