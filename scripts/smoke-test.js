@@ -135,6 +135,39 @@ testar("imagens existem em assets/img/pratos/", () => {
   return true;
 });
 
+// ------------------------------------------------------ 4b. caminhos referenciados
+testar("todos os caminhos de assets referenciados existem no disco", () => {
+  const faltando = [];
+  const referenciados = new Set();
+  const regex = /["'](assets\/(?:models|img|images)\/[^"']+)["']/g;
+  function varrer(dir){
+    const entries = fs.readdirSync(dir, { withFileTypes: true });
+    for(const entry of entries){
+      const full = path.join(dir, entry.name);
+      if(entry.isDirectory()){
+        if(entry.name === "node_modules" || entry.name.startsWith(".")) continue;
+        varrer(full);
+      } else if(entry.name.endsWith(".html") || entry.name.endsWith(".js")){
+        if(full === path.join(RAIZ, "scripts/smoke-test.js")) continue;
+        let conteudo;
+        try{ conteudo = fs.readFileSync(full, "utf8"); } catch(e){ continue; }
+        let m;
+        while((m = regex.exec(conteudo)) !== null){
+          referenciados.add(m[1]);
+        }
+      }
+    }
+  }
+  varrer(RAIZ);
+  for(const ref of referenciados){
+    if(!existe(ref)) faltando.push(ref);
+  }
+  if(faltando.length){
+    console.log(`     ${referenciados.size} caminhos referenciados, ${faltando.length} ausentes`);
+  }
+  return faltando.length === 0 ? true : "caminhos ausentes: " + faltando.join(", ");
+});
+
 // ----------------------------------------------------------------- 5. stage git
 testar("assets/js/config.js e cmdline.txt NAO estao no stage do git", () => {
   let staged;

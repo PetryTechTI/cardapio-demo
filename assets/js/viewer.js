@@ -22,7 +22,18 @@ if(!window.isSecureContext){ setTimeout(()=>mostrarToast("AR requer HTTPS. Publi
 const tv=TRADUCOES[CONFIG.idioma]||TRADUCOES["pt-BR"];
 viewer.addEventListener("load",()=>{ loading.style.display="none"; progress.style.display="none"; progressFill.style.width="0%"; arButton.disabled=false; arButton.textContent="◈ "+tv["ver-na-mesa"]; });
 viewer.addEventListener("progress",(e)=>{ const pct=Math.round(((e&&e.detail&&e.detail.totalProgress)||0)*100); progress.style.display=pct<100?"block":"none"; progressFill.style.width=pct+"%"; });
-viewer.addEventListener("error",()=>{ loading.style.display="flex"; progress.style.display="none"; loading.innerHTML="<div style='font-size:24px;'>⚠️</div><div data-i18n='erro-carregar-3d'>Não foi possível carregar o modelo 3D.</div><div style='font-size:11px;' data-i18n='instrucao-glb'>Confirme se o arquivo prato.glb está na mesma pasta.</div>"; arButton.textContent=tv["modelo-indisponivel"]; aplicarIdioma(CONFIG.idioma); });
+let viewerFallbackTentado=false;
+viewer.addEventListener("error",()=>{
+  if(!viewerFallbackTentado && viewer.getAttribute("src")!==FALLBACK_GLB){
+    viewerFallbackTentado=true;
+    viewer.src=FALLBACK_GLB;
+    return;
+  }
+  loading.style.display="flex"; progress.style.display="none";
+  loading.innerHTML="<div style='font-size:24px;'>⚠️</div><div data-i18n='erro-carregar-3d'>Não foi possível carregar o modelo 3D.</div><div style='font-size:11px;' data-i18n='instrucao-glb'>Confirme se o arquivo prato.glb está na mesma pasta.</div>";
+  arButton.textContent=tv["modelo-indisponivel"]; aplicarIdioma(CONFIG.idioma);
+});
+const FALLBACK_GLB="assets/models/prato.glb";
 const ua=navigator.userAgent; const isAndroid=/Android/i.test(ua); const isIOS=/iPad|iPhone|iPod/.test(ua); const isMobile=isAndroid||isIOS;
 const progress=document.getElementById("viewer-progress");
 const progressFill=document.querySelector(".viewer-progress-fill");
