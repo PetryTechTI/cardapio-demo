@@ -248,8 +248,8 @@
     </div>
   </section>
 
-  <!-- Seção de prova social: Avaliações de Clientes -->
-  <section class="secao secao-avaliacoes" id="secao-avaliacoes-vitrine">
+  <!-- Seção de prova social: Avaliações de Clientes (oculta até haver avaliações aprovadas) -->
+  <section class="secao secao-avaliacoes" id="secao-avaliacoes-vitrine" style="display:none">
     <div class="secao-titulo-wrap">
       <h2 data-i18n="vitrine-titulo">Avaliações de Clientes</h2>
     </div>
@@ -728,6 +728,22 @@
         console.log("Erro ao registrar SW:", err);
       });
     }
+  </script>
+
+  <!-- Botão flutuante WhatsApp (contato direto, sempre visível) -->
+  <a href="#" class="fab-whatsapp" id="fab-whatsapp" aria-label="Falar pelo WhatsApp" title="Falar pelo WhatsApp">
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="#fff"><path d="M16.75 13.52C16.53 13.4 16.3 13.28 16.07 13.17c-2.67-1.29-7.12-1.33-9.81-.2-2.64 1.11-3.14 3.39-3.07 3.55.12.25.51.93 1.06 1.4.22.24.68.54 1.07.72 3.05 1.48 6.14 1.29 8.77-.47 2.62-1.76 3.06-4.66 2.72-5.06-.31-.38-.62-.77-.74-1.17zM12 2c5.52 0 10 4.48 10 10s-4.48 10-10 10S2 17.52 2 12 6.48 2 12 2m0 2a8 8 0 0 0-8 8c0 2.6 1.25 4.9 3.16 6.47a12.6 12.6 0 0 1 1.36 1.15c.22.24.49.6.87.87a12.5 12.5 0 0 1 1.15 1.36C7.1 21.75 9.4 23 12 23a8 8 0 0 0 8-8c0-4.42-3.58-8-8-8z"/></svg>
+  </a>
+
+  <script>
+    // Monta o link do WhatsApp com o número do restaurante (se houver) e mensagem pré-preenchida
+    (function(){
+      const fab=document.getElementById('fab-whatsapp');
+      if(!fab) return;
+      const numero = (typeof RESTAURANTE !== 'undefined' && RESTAURANTE.whatsapp) ? String(RESTAURANTE.whatsapp).replace(/\D/g,'') : '';
+      const msg = encodeURIComponent('Olá! Gostaria de fazer um pedido pelo cardápio 3D.');
+      fab.href = (numero ? 'https://wa.me/' + numero : 'https://wa.me/') + '?text=' + msg;
+    })();
   </script>
 </body>
 </html>

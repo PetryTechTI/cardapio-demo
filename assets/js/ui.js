@@ -791,4 +791,23 @@ function initScrollReveal(){
     model.addEventListener("load",showModel);
     model.addEventListener("error",showFallback);
   })();
+
+  /* ============ RIPPLE premium nos botões .btn ============ */
+  function initRipple(){
+    document.querySelectorAll(".btn").forEach(btn=>{
+      btn.addEventListener("click",(e)=>{
+        const rect=btn.getBoundingClientRect();
+        const size=Math.max(rect.width,rect.height);
+        const x=e.clientX-rect.left-size/2;
+        const y=e.clientY-rect.top-size/2;
+        const ripple=document.createElement("span");
+        ripple.className="btn-ripple";
+        ripple.style.width=ripple.style.height=size+"px";
+        ripple.style.left=x+"px"; ripple.style.top=y+"px";
+        btn.appendChild(ripple);
+        setTimeout(()=>ripple.remove(),700);
+      },{passive:true});
+    });
+  }
+  initRipple();
 })();

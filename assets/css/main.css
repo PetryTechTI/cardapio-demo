@@ -252,6 +252,42 @@
   animation: pulseSlow 2.5s ease-in-out infinite;
 }
 
+/* ── Ripple premium nos botões (feedback tátil ao clicar) ── */
+.btn { position: relative; overflow: hidden; }
+.btn-ripple {
+  position: absolute; border-radius: 50%; left: var(--x); top: var(--y);
+  background: rgba(255, 255, 255, 0.35); transform: scale(0); opacity: 1;
+  pointer-events: none; animation: ripple 0.7s ease-out;
+}
+@keyframes ripple { to { transform: scale(2.4); opacity: 0; } }
+.btn:active { transform: scale(0.98); }
+
+/* ── Botão flutuante WhatsApp (contato direto, sempre visível) ── */
+.fab-whatsapp{
+  position:fixed; right: 20px; bottom: 20px; z-index: 1100;
+  width: 56px; height: 56px; border-radius: 50%; background: var(--gold);
+  display: grid; place-items: center; text-decoration: none;
+  box-shadow: 0 4px 20px rgba(212,175,55,0.35);
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.fab-whatsapp:hover{ transform: translateY(-2px); box-shadow: 0 8px 28px rgba(212,175,55,0.5); }
+.fab-whatsapp:active{ transform: scale(0.92); }
+@media (max-width: 768px){
+  .fab-whatsapp{ right: 16px; bottom: 90px; width: 52px; height: 52px; }
+}
+
+/* ── Estado vazio do cardápio público ── */
+.estado-vazio{
+  grid-column: 1/-1; text-align: center; padding: 5rem 1rem 3rem; color: var(--muted);
+}
+.estado-vazio-titulo{
+  font-size: 1.6rem; font-family: var(--font-family-display); color: var(--texto);
+  margin: 0 0 .5rem; letter-spacing: .2px;
+}
+.estado-vazio-limpar{
+  margin-top: .9rem;
+}
+
 /* ── HEADER: topo limpo — identidade | busca | carrinho/comanda/reserva ── */
 header {
   position: sticky; top: 0; z-index: 200;
