@@ -450,6 +450,15 @@ header.header-oculto { transform: translateY(-100%); }
   background: linear-gradient(135deg, var(--gold), var(--gold-dim));
   color: #030302; border-color: var(--gold);
   box-shadow: 0 8px 20px rgba(212,175,55,0.3);
+  animation: pillElastic 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes pillElastic {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.14); }
+  100% { transform: scale(1.04); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .filtro-bar .pill.active { animation: none; }
 }
 .filtro-sep {
   width: 1px; height: 24px; background: var(--border);
@@ -457,8 +466,6 @@ header.header-oculto { transform: translateY(-100%); }
 }
 .filtro-preco { flex-shrink: 0; margin-left: auto; }
 .filtro-preco .filtro-select-wrap { min-width: 150px; }
-  box-shadow: 0 8px 24px rgba(197, 160, 89, 0.16);
-}
 .carrinho-icone { font-size: 15px; }
 .carrinho-label { letter-spacing: 0.5px; }
 .carrinho-contador {
@@ -468,6 +475,12 @@ header.header-oculto { transform: translateY(-100%); }
   animation: carrinhoPulse 2s ease-in-out infinite;
 }
 .carrinho-contador.vazio { animation: none; opacity: 0.5; }
+@keyframes addBump {
+  0% { transform: scale(1); background: var(--gold); box-shadow: 0 0 0 rgba(212,175,55,0); }
+  50% { transform: scale(1.35); background: #f4d16f; box-shadow: 0 0 26px rgba(212,175,55,0.8); }
+  100% { transform: scale(1); background: var(--gold); box-shadow: 0 0 0 rgba(212,175,55,0); }
+}
+.carrinho-contador.add-anim { animation: addBump 0.55s ease both; }
 .carrinho-contador:not(.vazio) {
   box-shadow: 0 0 15px rgba(197, 160, 89, 0.5);
   border-color: var(--gold);
@@ -518,8 +531,8 @@ header.header-oculto { transform: translateY(-100%); }
 
 /* ── FILTRO BAR ──────────────────────────────────────────────────────────── */
 .filtro-bar {
-  position: sticky; top: 0; z-index: 150;
-  display: flex; gap: 14px; overflow-x: auto;
+  position: sticky; top: 0; z-index: 250;
+  display: flex; flex-wrap: wrap; gap: 14px; overflow-x: auto;
   padding: 14px 6% 0; background: var(--glass-bg);
   backdrop-filter: blur(20px) saturate(180%);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
@@ -528,6 +541,17 @@ header.header-oculto { transform: translateY(-100%); }
   align-items: center;
 }
 .filtro-bar::-webkit-scrollbar { display: none; }
+
+/* Mobile: PREÇO vai para a própria linha abaixo das pills, sem espremer nada */
+@media (max-width: 768px) {
+  .filtro-bar { gap: 10px; padding: 12px 6% 0; }
+  .filtro-sep { display: none; }
+  .filtro-preco { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+  .filtro-preco .filtro-grupo-label { align-self: flex-start; }
+  .filtro-select-wrap { min-width: auto; width: 100%; }
+  .filtro-select-btn { min-width: auto; width: 100%; justify-content: center; }
+  .filtro-select-list { left: 0; right: 0; width: 100%; }
+}
 
 .filtro-grupo {
   display: flex; align-items: center; gap: 8px;
@@ -741,6 +765,18 @@ main { max-width: 1150px; margin: 0 auto; padding: 0 6% 90px; }
 }
 .pratos-grid.layout-lista .prato-card .prato-img { width: 160px; height: 160px; min-height: auto; flex-shrink: 0; }
 
+/* ── Scroll Reveal: seções (cascade opacidade + translateY) ───────────────── */
+.secao {
+  opacity: 0; transform: translateY(34px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.secao.visible { opacity: 1; transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) {
+  .secao { opacity: 1; transform: none; transition: none; }
+  .prato-card::after { display: none !important; }
+  .viewer-progress-fill::after { display: none !important; }
+}
+
 /* ── CARDS DE PRATO (redesenhados) ───────────────────────────────────────── */
 .prato-card {
   background: linear-gradient(180deg, var(--surface), var(--surface-2));
@@ -753,6 +789,14 @@ main { max-width: 1150px; margin: 0 auto; padding: 0 6% 90px; }
   position: relative; z-index: 1;
   height: auto; min-height: 170px;
 }
+/* Brilho dourado radial que segue o cursor (desktop) */
+.prato-card::after {
+  content: ''; position: absolute; inset: 0; border-radius: var(--card-radius);
+  background: radial-gradient(700px circle at var(--mx, 50%) var(--my, 50%), rgba(212,175,55,0.22), transparent 55%);
+  opacity: 0; transition: opacity 0.4s ease; pointer-events: none; z-index: 0;
+}
+.prato-card:hover::after { opacity: 1; }
+
 .prato-card::before {
   content: ''; position: absolute; inset: 0; border-radius: var(--card-radius);
   padding: 1px; background: linear-gradient(135deg, var(--gold-dim), transparent, var(--gold-dim));
@@ -770,6 +814,9 @@ main { max-width: 1150px; margin: 0 auto; padding: 0 6% 90px; }
 .prato-card:active {
   transform: scale(0.98);
   box-shadow: var(--shadow-card);
+}
+@media (max-width: 768px) {
+  .prato-card:active { transform: scale(0.97); }
 }
 
 .prato-info {
@@ -1054,7 +1101,26 @@ main { max-width: 1150px; margin: 0 auto; padding: 0 6% 90px; }
   background: rgba(255,255,255,0.12); z-index: 6;
 }
 .viewer-progress-bar { width: 100%; height: 100%; background: rgba(212,175,55,0.25); overflow: hidden; }
-.viewer-progress-fill { height: 100%; width: 0%; background: var(--gold); transition: width 0.08s ease; }
+.viewer-progress-fill { height: 100%; width: 0%; background: var(--gold); transition: width 0.08s ease; position: relative; overflow: hidden; }
+.viewer-progress-fill::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.7), transparent);
+  transform: translateX(-110%); animation: viewerShimmer 2.2s ease-in-out infinite;
+}
+@keyframes viewerShimmer { 100% { transform: translateX(220%); } }
+
+/* Pedestal/halo ouro respirando ao redor do viewer 3D */
+.viewer-wrapper::before {
+  content: ''; position: absolute; inset: -16px; border-radius: 30px;
+  background: radial-gradient(circle at 50% 38%, rgba(212,175,55,0.30), transparent 62%);
+  opacity: 0; z-index: -1; transition: opacity 0.5s ease;
+  animation: haloBreathe 5s ease-in-out infinite;
+}
+#viewer-overlay.ativo .viewer-wrapper::before { opacity: 0.85; }
+@keyframes haloBreathe {
+  0%, 100% { transform: scale(1); opacity: 0.5; }
+  50% { transform: scale(1.10); opacity: 0.85; }
+}
 
 /* Popover QR Code desktop — Ver em AR na Mesa */
 .viewer-qr-overlay { display:none; position:fixed; inset:0; background:rgba(5,5,5,0.7); backdrop-filter:blur(6px); z-index:900; align-items:center; justify-content:center; }

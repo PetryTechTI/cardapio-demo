@@ -21,6 +21,29 @@ let buscaAtual="";
 let filtroPreco=""; let ordenacao=""; let filtroDieta="";
 const CHAVE_CATEGORIA="petry3d_categoria";
 
+/* ============ CURSOR: --mx/--my brilho dourado dos cards (desktop) ============ */
+const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)');
+document.addEventListener('mousemove', (e) => {
+  if (prefersReduced.matches) return;
+  document.documentElement.style.setProperty('--mx', e.clientX + 'px');
+  document.documentElement.style.setProperty('--my', e.clientY + 'px');
+});
+
+/* ============ HEADER: backdrop-filter dourado ao rolar ============ */
+const headerEl = document.querySelector('header');
+let scrollTicking = false;
+function atualizarHeaderScroll(){
+  if(!headerEl) return;
+  headerEl.classList.toggle('scrolled', window.scrollY > 44);
+  scrollTicking = false;
+}
+window.addEventListener('scroll', () => {
+  if(!scrollTicking){
+    window.requestAnimationFrame(atualizarHeaderScroll);
+    scrollTicking = true;
+  }
+}, { passive: true });
+
 /* ============ PRECO / FILTROS ============ */
 function precoNumero(p){ return parseFloat(p.preco.replace("R$","").replace(".","").replace(",",".")); }
 function passaFiltroPreco(p){
