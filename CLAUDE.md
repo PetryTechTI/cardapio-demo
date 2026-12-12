@@ -17,7 +17,7 @@ Crie e salve o arquivo `CLAUDE.md` na raiz do repositório (`cardapio_demo`) com
    - **Nunca** commitar `assets/js/config.js` nem `cmdline.txt`.
 
 4. Mídia, 3D/AR & Cache:
-   - Modelos `.glb` (`assets/models/`): usar apenas os 5 modelos reais de comida comprimidos (`prato.glb`, `cheese_board.glb`, `ham__cheese_sandwich.glb`, `steak_sandwich_scaniverse_lidar.glb`, `extra_chocolate_marshmallow_cupcake.glb`); **nunca** usar `94896da583dd41d99a8c25558bb3ae98.glb` em pratos.
+   - Modelos `.glb` (`assets/models/`): usar apenas modelos reais de comida comprimidos e válidos (`prato.glb`, `cheese_board.glb`, `ham__cheese_sandwich.glb`, `steak_sandwich_scaniverse_lidar.glb`, `extra_chocolate_marshmallow_cupcake.glb`, `apple-pie.glb`, `bacon-strips.glb`, `agave-plant.glb`); **nunca** usar `94896da583dd41d99a8c25558bb3ae98.glb` em pratos.
    - `<model-viewer>`: manter `ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed"`, `poster`, barra de progresso dourada e QR Code local no desktop.
    - Fotos: usar caminhos locais em `assets/img/pratos/` (evitar URLs externas bloqueadas).
    - `sw.js`: manter Network-First para HTML/CSS/JS.
