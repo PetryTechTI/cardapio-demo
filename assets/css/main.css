@@ -227,7 +227,7 @@
 /* ── LOADING / ENTRADA ───────────────────────────────────────────────────── */
 #entrada {
   position: fixed; inset: 0; background: var(--bg-custom);
-  z-index: 9999; display: grid; place-items: center;
+  z-index: 9999; display: none; place-items: center;
   transition: opacity 0.7s ease, visibility 0.7s ease;
 }
 .entrada-card { text-align: center; opacity: 0; transform: translateY(18px);
