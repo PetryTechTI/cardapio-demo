@@ -214,6 +214,9 @@ window.renderProvaSocial = async function(containerId, restauranteId){
     }catch(e){ console.warn("[Prova social] carregar avaliações falhou:", e.message); }
   }
 
+  // Sem avaliações: oculta todo o bloco de prova social (evita "⭐ 0.0/5.0 (0 avaliações)")
+  if(!dados.length){ container.style.display = "none"; return; }
+
   const media = dados.length
     ? (dados.reduce((s,a)=>s+Number(a.nota||0),0)/dados.length).toFixed(1)
     : "0.0";

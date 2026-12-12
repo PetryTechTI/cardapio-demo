@@ -725,7 +725,7 @@ function aplicarConfiguracao(){
   }
   if(mesaEl) mesaEl.textContent=RESTAURANTE.mesa;
   if(enderecoEl) enderecoEl.textContent=RESTAURANTE.endereco;
-  if(horarioEl) horarioEl.textContent=RESTAURANTE.horario;
+  if(horarioEl) horarioEl.textContent=RESTAURANTE.horario || "Aberto 24h / 7 dias";
   if(telefoneEl) telefoneEl.textContent=formatarTelefone(RESTAURANTE.telefone);
   if(contatoTopo){
     contatoTopo.innerHTML="";
