@@ -164,13 +164,15 @@
   content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
   width: 3px; height: 18px; background: var(--gold); border-radius: 0 2px 2px 0;
 }
+.filtro-select-wrap { position: relative; z-index: 200; overflow: visible; }
 .filtro-select-list {
   position: absolute; top: calc(100% + 8px); left: 0; right: 0;
   background: var(--surface); border: 1px solid var(--border-gold);
   border-radius: var(--radius-lg); box-shadow: var(--shadow);
-  z-index: 60; display: none; flex-direction: column; max-height: 240px; overflow-y: auto;
+  z-index: 9999; display: none; flex-direction: column; max-height: 240px; overflow-y: auto;
   margin-top: 0;
 }
+.filtro-select-btn[aria-expanded="true"] { z-index: 10000; position: relative; }
 .filtro-select-list[open], .filtro-select-list.shown { display: flex; }
 .filtro-select-list button[role="option"] {
   width: 100%; text-align: left; padding: 10px 16px; color: var(--text);
