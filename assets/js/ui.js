@@ -468,14 +468,15 @@ document.querySelectorAll('.pill[data-cat]').forEach(pill=>{
 buscaEl.addEventListener("input",()=>{ renderizar(getCategoriaAtiva(),buscaEl.value.trim()); });
 /* ============ PREÇO: dropdown custom (Dark & Gold) ============ */
 const btnPreco=document.querySelector('.filtro-select-btn[data-filtro="preco"]');
-const listPreco=document.querySelector('.filtro-select-list');
-const displayPreco=document.querySelector('.filtro-select-display');
+const wrapPreco=btnPreco?btnPreco.closest('.filtro-select-wrap'):null;
+const listPreco=wrapPreco?wrapPreco.querySelector('.filtro-select-list'):null;
+const displayPreco=btnPreco?btnPreco.querySelector('.filtro-select-display'):null;
 function abrirListaPreco(){ if(listPreco){ listPreco.classList.add('shown'); listPreco.setAttribute('open',''); listPreco.style.display='flex'; } if(btnPreco) btnPreco.setAttribute('aria-expanded','true'); }
 function fecharListaPreco(){ if(listPreco){ listPreco.classList.remove('shown'); listPreco.removeAttribute('open'); listPreco.style.display='none'; } if(btnPreco) btnPreco.setAttribute('aria-expanded','false'); }
 if(btnPreco&&listPreco&&displayPreco){
   btnPreco.addEventListener("click",(e)=>{ e.stopPropagation(); listPreco.classList.contains('shown')?fecharListaPreco():abrirListaPreco(); });
   listPreco.querySelectorAll('button[role="option"]').forEach(opt=>{
-    opt.addEventListener("click",()=>{
+    opt.addEventListener("click",(e)=>{ e.stopPropagation();
       filtroPreco=opt.value;
       ordenacao="";
       displayPreco.textContent=opt.textContent.trim();

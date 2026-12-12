@@ -2764,7 +2764,7 @@ body.tema-claro .prato-skeleton .sk-qtd { background: var(--surface-2); }
   .prato-nome { font-size: 1rem; }
   .busca input { padding: 8px 12px; font-size: 12px; }
   .viewer-wrapper { width: 96vw; height: 82vh; }
-  .footer-item { font-size: 8.5px; padding: 5px 2px; gap: 0; }
+  .footer-item { font-size: 8px; gap: 0; padding: 4px 2px; }
   .footer-item .footer-label{ white-space: nowrap; overflow: visible; }
   .footer-contador{ width: 18px; height: 18px; min-width: 18px; font-size: 10px; top: 2px; right: 1px; overflow: visible; }
 }
