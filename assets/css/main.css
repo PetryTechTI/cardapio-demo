@@ -2283,10 +2283,16 @@ body.modo-2d #viewer-overlay .viewer-close { top: -10px; right: -10px; }
 
 @media (max-width: 640px) {
   header {
-    flex-wrap: wrap; align-items: center; gap: 6px;
-    padding: 8px 5% 10px; border-bottom: none;
+    flex-wrap: wrap; align-items: center; gap: 8px;
+    padding: 10px 5% 12px; border-bottom: none;
     min-height: auto;
   }
+  /* Cada bloco do header ocupa sua própria linha no mobile, nada espremido */
+  .header-esquerda, .busca, .header-direita { width: 100%; }
+  .header-esquerda { justify-content: flex-start; gap: 8px; margin-bottom: 6px; }
+  .busca { justify-content: flex-start; margin-bottom: 8px; }
+  .header-direita { justify-content: space-between; gap: 8px; }
+  .busca input { width: 100%; padding: 8px 12px; font-size: 13px; }
   .logo { font-size: 17px; letter-spacing: 3px; margin-bottom: 4px; }
   .logo::after { width: 4px; height: 4px; }
   .contato-topo { display: none; order: 1; }
