@@ -226,30 +226,31 @@
 
 /* ── LOADING / ENTRADA ───────────────────────────────────────────────────── */
 #entrada {
-  position: fixed; inset: 0; background: var(--bg-custom);
-  z-index: 9999; display: none; place-items: center;
-  transition: opacity 0.7s ease, visibility 0.7s ease;
+  position: fixed; inset: 0;
+  background: radial-gradient(circle at 50% 38%, rgba(212,175,55,0.10), transparent 55%), var(--bg-custom);
+  z-index: 9999; display: grid; place-items: center;
+  cursor: pointer; transition: opacity 0.45s ease, visibility 0.45s ease;
 }
-.entrada-card { text-align: center; opacity: 0; transform: translateY(18px);
-  animation: entradaUp 1.15s cubic-bezier(0.4, 0, 0.2, 1) forwards 0.15s; }
-.entrada-icone {
-  font-size: 52px; margin-bottom: 14px;
-  filter: drop-shadow(0 0 24px rgba(197, 160, 89, 0.4));
+#entrada.saida { opacity: 0; visibility: hidden; pointer-events: none; }
+.entrada-card { text-align: center; transform: scale(0.92);
+  animation: entradaUp 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+.entrada-glow {
+  position: absolute; inset: -25%; border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, rgba(212,175,55,0.16), transparent 55%);
+  animation: haloBreathe 5s ease-in-out infinite; pointer-events: none; z-index: -1;
 }
 .entrada-logo {
-  font-family: var(--font-family-display); font-size: 44px; font-weight: 800;
-  letter-spacing: 9px; color: var(--gold); margin-bottom: 8px; display: block;
+  font-family: var(--font-family-display); font-size: 52px; font-weight: 800;
+  letter-spacing: 10px; color: var(--gold); margin-bottom: 10px; display: block;
   background: linear-gradient(135deg, var(--gold), var(--gold-dim));
   -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-  background-clip: text;
+  background-clip: text; filter: drop-shadow(0 0 28px rgba(212,175,55,0.4));
 }
-.entrada-tagline {
-  font-size: 13px; color: var(--muted); text-transform: uppercase;
-  letter-spacing: 2.5px; font-weight: 800; margin-bottom: 6px;
+.entrada-dica {
+  font-size: 12px; color: var(--muted); text-transform: uppercase;
+  letter-spacing: 2.5px; font-weight: 700;
+  animation: pulseSlow 2.5s ease-in-out infinite;
 }
-.entrada-sub { font-size: 11px; color: var(--muted); letter-spacing: 0.4px; }
-@keyframes entradaUp { to { opacity: 1; transform: translateY(0); } }
-.saida { opacity: 0; visibility: hidden; pointer-events: none; }
 
 /* ── HEADER: topo limpo — identidade | busca | carrinho/comanda/reserva ── */
 header {

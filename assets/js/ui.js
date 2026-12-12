@@ -659,15 +659,35 @@ if(btnTopo){
   btnTopo.addEventListener("click",()=>{ window.scrollTo({top:0,behavior:"smooth"}); });
 }
 
-/* ============ ENTRADA / SAÍDA ============ */
+/* ============ ENTRADA / SAÍDA (white-label, rápida, <= 700ms) ============ */
 if(entrada){
+  let saindo = false;
   const params = new URLSearchParams(location.search);
   const isDemo = params.has("r");
-  // Em demos (?r=) a entrada é quase instantânea; caso contrário, curta.
-  const duracao = isDemo ? 400 : 900;
-  setTimeout(()=>{
+  const duracao = Math.min(isDemo ? 400 : 700, 700);
+  const nomeEl = document.getElementById("entrada-logo");
+  // White-label: exibe apenas o nome do restaurante ativo (sem terceiros, sem "Máquina Neural")
+  if(nomeEl && typeof RESTAURANTE !== "undefined"){
+    const texto = RESTAURANTE.nome || "Cardápio 3D";
+    const span = nomeEl.querySelector("span");
+    if(span){
+      const textoNode = nomeEl.firstChild;
+      if(textoNode && textoNode.nodeType === Node.TEXT_NODE) textoNode.textContent = texto;
+      span.textContent = "3D";
+    } else {
+      nomeEl.textContent = texto;
+    }
+  }
+  // Clique para entrar na hora — não bloqueia o cardápio
+  const entrar = () => {
+    if(saindo) return; saindo = true;
     entrada.classList.add("saida");
-    setTimeout(()=>{ entrada.style.display="none"; }, duracao);
+    setTimeout(()=>{ entrada.style.display="none"; }, 300);
+  };
+  entrada.addEventListener("click", entrar, { once: true });
+  // Saída automática rápida (<= 700ms)
+  setTimeout(()=>{
+    if(!saindo){ saindo = true; entrada.classList.add("saida"); setTimeout(()=>{ entrada.style.display="none"; }, 300); }
   }, duracao);
 }
 
