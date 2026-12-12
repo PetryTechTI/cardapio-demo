@@ -65,14 +65,14 @@ const PADRAO = {
   enderecoMaps: "Cabo Frio, Rua da Abobrinha, 7, RJ", horario: "24h / 7 dias",
   telefone: "5522999999999", mesa: "Sua Mesa", modelo: "prato.glb", pix: "",
   pratos: [
-    { id:1, nome:"Moqueca de Peixe", cat:"destaques", preco:"R$ 48,00", tag:"chef", has3d:false, glb:"prato.glb", modelo_url:"", descricao:"Peixe fresco com leite de coco, dendê e farofa de banana. Acompanha arroz e pirão.", dimensao:"Prato 27 cm", imagem:"", disponivel:true, esgotadoHoje:false },
-    { id:2, nome:"Pizza Margherita", cat:"destaques", preco:"R$ 42,00", tag:"novo", has3d:false, glb:"prato.glb", modelo_url:"", descricao:"Molho de tomate, muçarela de búfala e manjericão fresco. Forno a lenha.", dimensao:"Diâmetro 30 cm", imagem:"", disponivel:true, esgotadoHoje:false },
-    { id:3, nome:"Feijoada Completa", cat:"pratos", preco:"R$ 52,00", tag:"chef", has3d:false, glb:"prato.glb", modelo_url:"", descricao:"Feijão preto com carnes suínas, acompanhamentos e farofa.", dimensao:"Prato 27 cm", imagem:"", disponivel:true, esgotadoHoje:false },
-    { id:4, nome:"Strogonoff de Frango", cat:"pratos", preco:"R$ 38,00", tag:"", has3d:false, glb:"prato.glb", modelo_url:"", descricao:"Frango ao molho cremoso com batata palha e arroz branco.", dimensao:"Prato 24 cm", imagem:"", disponivel:true, esgotadoHoje:false },
-    { id:5, nome:"X-Bacon", cat:"lanches", preco:"R$ 26,00", tag:"", has3d:false, glb:"ham__cheese_sandwich.glb", modelo_url:"", descricao:"Carne 150g, queijo prato, bacon crocante e molho especial.", dimensao:"Lanche 14 cm", imagem:"", disponivel:true, esgotadoHoje:false },
-    { id:6, nome:"Pizza Calabresa", cat:"pizzas", preco:"R$ 44,00", tag:"", has3d:false, glb:"prato.glb", modelo_url:"", descricao:"Calabresa, cebola e queijo mussarela. Forno a lenha.", dimensao:"Diâmetro 30 cm", imagem:"", disponivel:true, esgotadoHoje:false },
-    { id:7, nome:"Pudim de Leite", cat:"sobremesas", preco:"R$ 14,00", tag:"", has3d:false, glb:"extra_chocolate_marshmallow_cupcake.glb", modelo_url:"", descricao:"Pudim clássico com calda de caramelo.", dimensao:"Porção 100 ml", imagem:"", disponivel:true, esgotadoHoje:false },
-    { id:8, nome:"Refrigerante Lata", cat:"bebidas", preco:"R$ 6,00", tag:"", has3d:false, glb:"", modelo_url:"", descricao:"Lata 350 ml gelada.", dimensao:"Lata 350 ml", imagem:"", disponivel:true, esgotadoHoje:false },
+    { id:1, nome:"Moqueca de Peixe", cat:"pratos", preco:"R$ 48,00", tag:"mais-pedido", has3d:false, glb:"assets/models/prato.glb", modelo_url:"", descricao:"Peixe fresco com leite de coco, dendê e farofa de banana. Acompanha arroz e pirão.", dimensao:"Prato 27 cm", imagem:"assets/img/pratos/moqueca-de-peixe.jpg", disponivel:true, esgotadoHoje:false },
+    { id:2, nome:"Pizza Margherita", cat:"pizzas", preco:"R$ 42,00", tag:"novo", has3d:false, glb:"assets/models/cheese_board.glb", modelo_url:"", descricao:"Molho de tomate, muçarela de búfala e manjericão fresco. Forno a lenha.", dimensao:"Diâmetro 30 cm", imagem:"assets/img/pratos/pizza-margherita.jpg", disponivel:true, esgotadoHoje:false },
+    { id:3, nome:"Feijoada Completa", cat:"pratos", preco:"R$ 52,00", tag:"mais-pedido", has3d:false, glb:"assets/models/steak_sandwich_scaniverse_lidar.glb", modelo_url:"", descricao:"Feijão preto com carnes suínas, acompanhamentos e farofa.", dimensao:"Prato 27 cm", imagem:"assets/img/pratos/feijoada.jpg", disponivel:true, esgotadoHoje:false },
+    { id:4, nome:"Strogonoff de Frango", cat:"pratos", preco:"R$ 38,00", tag:"", has3d:false, glb:"assets/models/prato.glb", modelo_url:"", descricao:"Frango ao molho cremoso com batata palha e arroz branco.", dimensao:"Prato 24 cm", imagem:"assets/img/pratos/strogonoff.jpg", disponivel:true, esgotadoHoje:false },
+    { id:5, nome:"X-Bacon", cat:"destaques", preco:"R$ 26,00", tag:"", has3d:true, glb:"assets/models/bacon-strips.glb", modelo_url:"", descricao:"Carne 150g, queijo prato, bacon crocante e molho especial.", dimensao:"Lanche 14 cm", imagem:"assets/img/pratos/x-bacon.jpg", disponivel:true, esgotadoHoje:false },
+    { id:6, nome:"Pizza Calabresa", cat:"pizzas", preco:"R$ 44,00", tag:"", has3d:false, glb:"assets/models/prato.glb", modelo_url:"", descricao:"Calabresa, cebola e queijo mussarela. Forno a lenha.", dimensao:"Diâmetro 30 cm", imagem:"assets/img/pratos/pizza-calabresa.jpg", disponivel:true, esgotadoHoje:false },
+    { id:7, nome:"Pudim de Leite", cat:"destaques", preco:"R$ 14,00", tag:"", has3d:true, glb:"assets/models/apple-pie.glb", modelo_url:"", descricao:"Pudim clássico com calda de caramelo.", dimensao:"Porção 100 ml", imagem:"assets/img/pratos/pudim-de-leite.jpg", disponivel:true, esgotadoHoje:false },
+    { id:8, nome:"Refrigerante Lata", cat:"bebidas", preco:"R$ 6,00", tag:"", has3d:false, glb:"", modelo_url:"", descricao:"Lata 350 ml gelada.", dimensao:"Lata 350 ml", imagem:"assets/img/pratos/refrigerante.jpg", disponivel:true, esgotadoHoje:false },
   ]
 };
 
@@ -2359,22 +2359,14 @@ function limparCacheSW(){
   location.reload();
 }
 
+// Service Worker unificado: apenas sw.js (registrado no index.html do cardapio público).
+// O admin não registra SW próprio com escopo raiz para não interceptar o cardápio público.
+// Desregistra SWs antigos (service-worker.js) deixados por versões anteriores.
 if("serviceWorker" in navigator){
   navigator.serviceWorker.getRegistrations().then((regs)=>{
-    const antigos = regs.filter((r)=>!r.active || !r.active.scriptURL.includes("v3"));
-    if(antigos.length>0){
-      const aviso=document.getElementById("sw-aviso");
-      if(aviso) aviso.style.display="block";
-    }
     regs.forEach((r)=>r.unregister().then(()=>{
       console.log("SW antigo desregistrado:", r.scope);
     }));
-  });
-  navigator.serviceWorker.register("./service-worker.js?v=5", { scope: "./" }).then((reg)=>{
-    console.log("SW admin registrado (v3):", reg.scope);
-    if(reg.waiting) reg.waiting.postMessage({ type: "SKIP_WAITING" });
-  }).catch((err)=>{
-    console.log("Erro ao registrar SW admin:", err);
   });
 }
 

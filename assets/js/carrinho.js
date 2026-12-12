@@ -316,6 +316,7 @@ let horarioAgendamento = "";
 
 const btnModalidadeMesa=document.getElementById("modalidade-mesa");
 const btnModalidadeDelivery=document.getElementById("modalidade-delivery");
+const btnModalidadeRetirada=document.getElementById("modalidade-retirada");
 const camposMesa=document.getElementById("campos-mesa");
 const camposDelivery=document.getElementById("campos-delivery");
 const inputEndereco=document.getElementById("carrinho-input-endereco");
@@ -338,7 +339,7 @@ function modalidadeLabel(m){
 function selecionarModalidade(m){
   if(!ehModalidadeAceita(m)) return;
   modalidadeSelecionada=m;
-  [btnModalidadeMesa,btnModalidadeDelivery].forEach(b=>{
+  [btnModalidadeMesa,btnModalidadeDelivery,btnModalidadeRetirada].forEach(b=>{
     if(b&&b.dataset.modalidade===m) b.classList.add("active"); else if(b) b.classList.remove("active");
   });
   [camposMesa,camposDelivery].forEach(c=>{ if(c) c.classList.remove("visivel"); });
@@ -365,6 +366,7 @@ function atualizarEstadoFinalizar(){
 // Listeners e inicialização da modalidade (elementos e funções declarados acima)
 if(btnModalidadeMesa) btnModalidadeMesa.addEventListener("click",()=>selecionarModalidade("mesa"));
 if(btnModalidadeDelivery) btnModalidadeDelivery.addEventListener("click",()=>selecionarModalidade("delivery"));
+if(btnModalidadeRetirada) btnModalidadeRetirada.addEventListener("click",()=>selecionarModalidade("retirada"));
 if(inputEndereco) inputEndereco.addEventListener("input",()=>{ enderecoEntrega=inputEndereco.value.trim(); atualizarEstadoFinalizar(); });
 const selectBairro=document.getElementById("carrinho-select-bairro");
 if(selectBairro){

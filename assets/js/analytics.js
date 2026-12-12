@@ -277,7 +277,8 @@ const Analytics = (() => {
 
     const gruposCanal = { Mesa: { qtd: 0, total: 0 }, Delivery: { qtd: 0, total: 0 }, Retirada: { qtd: 0, total: 0 } };
     janela.forEach(p => {
-      const canal = (p.mesa && String(p.mesa).trim() !== "") ? "Mesa" : "Retirada";
+      const m = String(p.modalidade || "");
+      const canal = m === "delivery" ? "Delivery" : (m === "mesa" ? "Mesa" : "Retirada");
       gruposCanal[canal].qtd += 1;
       gruposCanal[canal].total += parseMoeda(p.total);
     });

@@ -81,14 +81,14 @@ values (
   '',
   'demo',
   '[
-    {"id":1,"cat":"destaques","nome":"Moqueca de Peixe","preco":"R$ 48,00","tag":"mais-pedido","has3d":true,"glb":"prato.glb","dieta":"sem-lactose","descricao":"Peixe fresco com leite de coco, dendê e farofa de banana. Acompanha arroz e pirão.","dimensao":"Prato 27 cm","imagem":""},
-    {"id":2,"cat":"destaques","nome":"Pizza Margherita","preco":"R$ 42,00","tag":"novo","has3d":true,"glb":"prato.glb","dieta":"vegetariano","descricao":"Molho de tomate, muçarela de búfala e manjericão fresco. Forno a lenha.","dimensao":"Diâmetro 30 cm","imagem":""},
-    {"id":3,"cat":"pratos","nome":"Feijoada Completa","preco":"R$ 52,00","tag":"mais-pedido","has3d":true,"glb":"prato.glb","dieta":"contem-gluten","descricao":"Feijão preto com carnes suínas, acompanhamentos e farofa.","dimensao":"Prato 27 cm","imagem":""},
-    {"id":4,"cat":"pratos","nome":"Strogonoff de Frango","preco":"R$ 38,00","tag":"","has3d":true,"glb":"prato.glb","dieta":"sem-lactose","descricao":"Frango ao molho cremoso com batata palha e arroz branco.","dimensao":"Prato 24 cm","imagem":""},
-    {"id":5,"cat":"lanches","nome":"X-Bacon","preco":"R$ 26,00","tag":"","has3d":true,"glb":"ham__cheese_sandwich.glb","dieta":"contem-gluten","descricao":"Carne 150g, queijo prato, bacon crocante e molho especial.","dimensao":"Lanche 14 cm","imagem":""},
-    {"id":6,"cat":"pizzas","nome":"Pizza Calabresa","preco":"R$ 44,00","tag":"","has3d":true,"glb":"prato.glb","dieta":"contem-gluten","descricao":"Calabresa, cebola e queijo mussarela. Forno a lenha.","dimensao":"Diâmetro 30 cm","imagem":""},
-    {"id":7,"cat":"sobremesas","nome":"Pudim de Leite","preco":"R$ 14,00","tag":"","has3d":true,"glb":"extra_chocolate_marshmallow_cupcake.glb","dieta":"vegetariano","descricao":"Pudim clássico com calda de caramelo.","dimensao":"Porção 100 ml","imagem":""},
-    {"id":8,"cat":"bebidas","nome":"Refrigerante Lata","preco":"R$ 6,00","tag":"","has3d":false,"glb":"","dieta":"vegano","descricao":"Lata 350 ml gelada.","dimensao":"Lata 350 ml","imagem":""}
+    {"id":1,"cat":"pratos","nome":"Moqueca de Peixe","preco":"R$ 48,00","tag":"mais-pedido","has3d":false,"glb":"assets/models/prato.glb","dieta":"sem-lactose","descricao":"Peixe fresco com leite de coco, dendê e farofa de banana. Acompanha arroz e pirão.","dimensao":"Prato 27 cm","imagem":"assets/img/pratos/moqueca-de-peixe.jpg"},
+    {"id":2,"cat":"pizzas","nome":"Pizza Margherita","preco":"R$ 42,00","tag":"novo","has3d":false,"glb":"assets/models/cheese_board.glb","dieta":"vegetariano","descricao":"Molho de tomate, muçarela de búfala e manjericão fresco. Forno a lenha.","dimensao":"Diâmetro 30 cm","imagem":"assets/img/pratos/pizza-margherita.jpg"},
+    {"id":3,"cat":"pratos","nome":"Feijoada Completa","preco":"R$ 52,00","tag":"mais-pedido","has3d":false,"glb":"assets/models/steak_sandwich_scaniverse_lidar.glb","dieta":"contem-gluten","descricao":"Feijão preto com carnes suínas, acompanhamentos e farofa.","dimensao":"Prato 27 cm","imagem":"assets/img/pratos/feijoada.jpg"},
+    {"id":4,"cat":"pratos","nome":"Strogonoff de Frango","preco":"R$ 38,00","tag":"","has3d":false,"glb":"assets/models/prato.glb","dieta":"sem-lactose","descricao":"Frango ao molho cremoso com batata palha e arroz branco.","dimensao":"Prato 24 cm","imagem":"assets/img/pratos/strogonoff.jpg"},
+    {"id":5,"cat":"destaques","nome":"X-Bacon","preco":"R$ 26,00","tag":"","has3d":true,"glb":"assets/models/bacon-strips.glb","dieta":"contem-gluten","descricao":"Carne 150g, queijo prato, bacon crocante e molho especial.","dimensao":"Lanche 14 cm","imagem":"assets/img/pratos/x-bacon.jpg"},
+    {"id":6,"cat":"pizzas","nome":"Pizza Calabresa","preco":"R$ 44,00","tag":"","has3d":false,"glb":"assets/models/prato.glb","dieta":"contem-gluten","descricao":"Calabresa, cebola e queijo mussarela. Forno a lenha.","dimensao":"Diâmetro 30 cm","imagem":"assets/img/pratos/pizza-calabresa.jpg"},
+    {"id":7,"cat":"destaques","nome":"Pudim de Leite","preco":"R$ 14,00","tag":"","has3d":true,"glb":"assets/models/apple-pie.glb","dieta":"vegetariano","descricao":"Pudim clássico com calda de caramelo.","dimensao":"Porção 100 ml","imagem":"assets/img/pratos/pudim-de-leite.jpg"},
+    {"id":8,"cat":"bebidas","nome":"Refrigerante Lata","preco":"R$ 6,00","tag":"","has3d":false,"glb":"","dieta":"vegano","descricao":"Lata 350 ml gelada.","dimensao":"Lata 350 ml","imagem":"assets/img/pratos/refrigerante.jpg"}
   ]'::jsonb
 )
 on conflict (id) do update set

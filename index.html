@@ -440,6 +440,7 @@
         <div class="modalidade-opcoes">
           <button type="button" class="modalidade-btn active" id="modalidade-mesa" data-modalidade="mesa">Mesa</button>
           <button type="button" class="modalidade-btn" id="modalidade-delivery" data-modalidade="delivery">Delivery</button>
+          <button type="button" class="modalidade-btn" id="modalidade-retirada" data-modalidade="retirada">Retirada</button>
         </div>
         <div class="modalidade-ajuda" id="modalidade-ajuda"></div>
       </div>
@@ -463,6 +464,12 @@
           <input type="text" id="carrinho-input-bairro" placeholder="Ex: Centro" data-i18n-placeholder="label-bairro" style="display:none;">
         </div>
         <div class="taxa-entrega" id="carrinho-taxa-entrega"></div>
+      </div>
+      <div class="campo-condicional" id="campos-retirada">
+        <div class="horario-agendamento">
+          <label data-i18n="label-horario-agendamento">Horário de agendamento</label>
+          <input type="text" id="carrinho-input-horario" placeholder="Ex: 19:30">
+        </div>
       </div>
       <div class="obs-input">
         <label data-i18n="label-observacoes">Observações (opcional)</label>
@@ -526,20 +533,6 @@
           <div class="config-desc" data-i18n="config-desc-tema-claro">Alternar entre escuro e claro</div>
         </div>
         <div class="toggle" id="toggle-tema"></div>
-      </div>
-    </div>
-    <div class="config-grupo">
-      <span class="config-label" data-i18n="config-label-idioma">Idioma</span>
-      <div class="config-item">
-        <div>
-          <div class="config-nome" data-i18n="config-nome-idioma">Idioma do cardápio</div>
-          <div class="config-desc" data-i18n="config-desc-idioma">Português, Inglês ou Espanhol</div>
-        </div>
-        <select class="select-config" id="select-idioma">
-          <option value="pt-BR">Português (Brasil)</option>
-          <option value="en">English</option>
-          <option value="es">Español</option>
-        </select>
       </div>
     </div>
     <div class="config-grupo">
@@ -725,6 +718,15 @@
         fallback.style.display = 'block';
       });
     })();
+
+    // Service Worker unificado — Network-First para HTML/CSS/JS, cache-first para .glb
+    if("serviceWorker" in navigator){
+      navigator.serviceWorker.register("./sw.js").then((reg)=>{
+        console.log("SW registrado:", reg.scope);
+      }).catch((err)=>{
+        console.log("Erro ao registrar SW:", err);
+      });
+    }
   </script>
 </body>
 </html>

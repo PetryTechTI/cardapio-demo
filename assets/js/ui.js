@@ -8,7 +8,6 @@ const btnTopo=document.getElementById("voltar-topo");
 const entrada=document.getElementById("entrada");
 const btnSurpresa=document.getElementById("btn-surpresa");
 const toggleTema=document.getElementById("toggle-tema");
-const selectIdioma=document.getElementById("select-idioma");
 const toggleModo=document.getElementById("toggle-modo");
 const toggleAr=document.getElementById("toggle-ar");
 const toggleQuiosque=document.getElementById("toggle-quiosque");
@@ -555,14 +554,6 @@ if(toggleTema){
     toggleTema.classList.toggle("ativo", CONFIG.tema==="claro");
     salvarConfig();
     mostrarToast(CONFIG.tema==="claro"?tr("config-nome-tema-claro"):tr("config-desc-tema-claro"));
-  });
-}
-if(selectIdioma){
-  selectIdioma.addEventListener("change",()=>{
-    CONFIG.idioma = selectIdioma.value;
-    aplicarIdioma(CONFIG.idioma);
-    renderizar(getCategoriaAtiva(), buscaEl.value.trim());
-    salvarConfig();
   });
 }
 if(toggleModo){
