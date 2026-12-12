@@ -716,15 +716,6 @@ function initFooterBar(){
 }
 window.atualizarFooterBar=atualizarFooterBar;
 
-/* ============ SERVICE WORKER ============ */
-if("serviceWorker" in navigator){
-  navigator.serviceWorker.register("./service-worker.js").then(()=>{
-    console.log("SW registrado");
-  }).catch((err)=>{
-    console.log("Erro ao registrar SW:", err);
-  });
-}
-
 /* ============ SCROLL REVEAL (IntersectionObserver com fallback) ============ */
 function initScrollReveal(){
   const targets=document.querySelectorAll(".secao");
